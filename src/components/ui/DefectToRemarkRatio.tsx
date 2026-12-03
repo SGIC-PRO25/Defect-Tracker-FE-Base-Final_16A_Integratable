@@ -1,9 +1,9 @@
 import React from 'react';
 
 interface DefectToRemarkRatioProps {
-  ratio?: string;      
-  category?: string;   
-  color?: string;      
+  ratio?: string;
+  category?: string;
+  color?: string;
 }
 
 const getCategoryBg = (color?: string) => {

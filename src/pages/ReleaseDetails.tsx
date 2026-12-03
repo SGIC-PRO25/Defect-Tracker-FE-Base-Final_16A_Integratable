@@ -3,11 +3,6 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardContent } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { getModulesByProjectId } from "../api/module/getModule";
-import { getSubmodulesByModuleId } from "../api/submodule/submoduleget";
-import { getReleaseTestCasesByFiltersGroup } from "../api/releasetestcase";
-import { getSeverities } from "../api/severity";
-import { getDefectTypes } from "../api/defectType";
 import { Modal } from "../components/ui/Modal";
 
 interface TestCase {
@@ -51,41 +46,32 @@ const ReleaseDetails: React.FC = () => {
     if (projectId) {
       setModulesLoading(true);
       setModulesError(null);
-      getModulesByProjectId(projectId)
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .then(async (res) => {
           const fetchedModules: Module[] = (res.data || []).map((mod: any) => ({
             id: String(mod.id),
             name: mod.moduleName || mod.name,
           }));
 
-          // If we don't have a releaseId yet, keep the modules as-is
-          if (!releaseId) {
+if (!releaseId) {
             setModules(fetchedModules);
             return;
           }
 
-          // Filter modules by keeping only those that have at least one submodule
-          // with test cases allocated to this release
-          const filteredModules: Module[] = [];
+const filteredModules: Module[] = [];
           for (const mod of fetchedModules) {
             try {
-              const subRes = await getSubmodulesByModuleId(Number(mod.id));
+              const subRes = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
               const submods = subRes?.data || [];
 
               if (!Array.isArray(submods) || submods.length === 0) {
                 continue;
               }
 
-              // Check test cases for submodules; include module if any submodule has data
-              let moduleHasData = false;
+let moduleHasData = false;
               for (const sm of submods) {
                 try {
-                  const response = await getReleaseTestCasesByFiltersGroup({
-                    projectId: Number(projectId),
-                    moduleId: Number(mod.id),
-                    subModuleId: Number((sm as any).subModuleId),
-                    releaseId: Number(releaseId),
-                  });
+                  const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
                   let data: any[] = [];
                   if (response && Array.isArray((response as any).data)) {
@@ -99,7 +85,7 @@ const ReleaseDetails: React.FC = () => {
                     break;
                   }
                 } catch (err) {
-                  // Ignore per-submodule failures and keep checking others
+
                   console.error("Failed to check test cases for module/submodule", mod.id, (sm as any)?.subModuleId, err);
                 }
               }
@@ -126,13 +112,13 @@ const ReleaseDetails: React.FC = () => {
   }, [projectId, releaseId]);
 
   useEffect(() => {
-    getSeverities().then(res => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then(res => {
       console.log('Loaded severities:', res.data);
       setSeverities(res.data.content);
     }).catch(err => {
       console.error('Error loading severities:', err);
     });
-    getDefectTypes().then(res => setDefectTypes(res.data.content)).catch(err => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then(res => setDefectTypes(res.data.content)).catch(err => {
       console.error('Error loading defect types:', err);
     });
   }, []);
@@ -143,31 +129,21 @@ const ReleaseDetails: React.FC = () => {
     setTestCases([]);
     setSubmodulesLoading(true);
     setSubmodulesError(null);
-    
-    
-    if (projectId && releaseId) {
+
+if (projectId && releaseId) {
       setLoading(true);
       setError(null);
-      
-      
-      
-      getSubmodulesByModuleId(Number(moduleId))
+
+Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .then(async (res) => {
           const allSubmodules = (res.data || []);
-          
-          
-          try {
+
+try {
             const allTestCases: any[] = [];
-            
-            
-            for (const sm of allSubmodules) {
+
+for (const sm of allSubmodules) {
               try {
-                const response = await getReleaseTestCasesByFiltersGroup({
-                  projectId: Number(projectId),
-                  moduleId: Number(moduleId),
-                  subModuleId: Number((sm as any).subModuleId),
-                  releaseId: Number(releaseId),
-                });
+                const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
                 let testCaseData = [];
                 if (response && Array.isArray((response as any).data)) {
@@ -176,23 +152,21 @@ const ReleaseDetails: React.FC = () => {
                   testCaseData = response as any[];
                 }
 
-                
-                allTestCases.push(...testCaseData);
+allTestCases.push(...testCaseData);
               } catch (err) {
                 console.error("Failed to fetch test cases for submodule", (sm as any)?.subModuleId, err);
-                
+
               }
             }
 
             if (allTestCases.length > 0) {
-              
-              const uniqueTestCases = allTestCases.filter((tc, index, self) => 
+
+              const uniqueTestCases = allTestCases.filter((tc, index, self) =>
                 index === self.findIndex(t => t.id === tc.id)
               );
 
-              
-              const mappedTestCases = uniqueTestCases.map((tc: any) => {
-                
+const mappedTestCases = uniqueTestCases.map((tc: any) => {
+
                 let severity = 'N/A';
                 if (tc.severity) {
                   severity = tc.severity;
@@ -202,9 +176,8 @@ const ReleaseDetails: React.FC = () => {
                   const severityObj = severities.find(s => s.id === tc.severityId);
                   severity = severityObj ? severityObj.name : 'N/A';
                 }
-                
-                
-                let type = 'N/A';
+
+let type = 'N/A';
                 if (tc.type) {
                   type = tc.type;
                 } else if (tc.testCaseType) {
@@ -213,7 +186,7 @@ const ReleaseDetails: React.FC = () => {
                   const typeObj = defectTypes.find(dt => dt.id === tc.defectTypeId);
                   type = typeObj ? typeObj.defectTypeName : 'N/A';
                 }
-                
+
                 return {
                   id: tc.id,
                   testCaseId: tc.testCaseId,
@@ -231,26 +204,20 @@ const ReleaseDetails: React.FC = () => {
             }
           } catch (err) {
             console.error("Failed to fetch test cases for module:", err);
-            
+
           }
 
-          
-          if (!projectId || !releaseId) {
+if (!projectId || !releaseId) {
             setSubmodules(allSubmodules);
             return;
           }
 
           try {
-            
+
             const checks = await Promise.all(
               allSubmodules.map(async (sm: any) => {
                 try {
-                  const response = await getReleaseTestCasesByFiltersGroup({
-                    projectId: Number(projectId),
-                    moduleId: Number(moduleId),
-                    subModuleId: Number(sm.subModuleId),
-                    releaseId: Number(releaseId),
-                  });
+                  const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
                   let data: any[] = [];
                   if (response && Array.isArray((response as any).data)) {
@@ -284,8 +251,8 @@ const ReleaseDetails: React.FC = () => {
           setLoading(false);
         });
     } else {
-      
-      getSubmodulesByModuleId(Number(moduleId))
+
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .then((res) => {
           setSubmodules(res.data || []);
         })
@@ -306,23 +273,16 @@ const ReleaseDetails: React.FC = () => {
     if (projectId && selectedModule && submoduleId && releaseId) {
       setLoading(true);
       setError(null);
-      getReleaseTestCasesByFiltersGroup({
-        projectId: Number(projectId),
-        moduleId: Number(selectedModule),
-        subModuleId: Number(submoduleId),
-        releaseId: Number(releaseId)
-      })
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .then((res) => {
-          console.log('API Response:', res); 
-          
-          
-          if (!res) {
+          console.log('API Response:', res);
+
+if (!res) {
             setError("No response received from API");
             return;
           }
-          
-          
-          let testCaseData = [];
+
+let testCaseData = [];
           if (res.data && Array.isArray(res.data)) {
             testCaseData = res.data;
           } else if (Array.isArray(res)) {
@@ -332,17 +292,16 @@ const ReleaseDetails: React.FC = () => {
             setError("Unexpected response structure from API");
             return;
           }
-          
+
           const mappedTestCases = testCaseData.map((tc: any) => {
-            
+
             console.log('Test Case:', tc.testCaseId, 'Raw severity data:', {
               severity: tc.severity,
               severityName: tc.severityName,
               severityId: tc.severityId
             });
-            
-            
-            let severity = 'N/A';
+
+let severity = 'N/A';
             if (tc.severity) {
               severity = tc.severity;
             } else if (tc.severityName) {
@@ -351,9 +310,8 @@ const ReleaseDetails: React.FC = () => {
               const severityObj = severities.find(s => s.id === tc.severityId);
               severity = severityObj ? severityObj.name : 'N/A';
             }
-            
-            
-            let type = 'N/A';
+
+let type = 'N/A';
             if (tc.type) {
               type = tc.type;
             } else if (tc.testCaseType) {
@@ -362,9 +320,9 @@ const ReleaseDetails: React.FC = () => {
               const typeObj = defectTypes.find(dt => dt.id === tc.defectTypeId);
               type = typeObj ? typeObj.defectTypeName : 'N/A';
             }
-            
+
             console.log('Mapped severity:', severity, 'Mapped type:', type);
-            
+
             return {
               id: tc.id,
               testCaseId: tc.testCaseId,
@@ -381,7 +339,7 @@ const ReleaseDetails: React.FC = () => {
           setTestCases(mappedTestCases);
         })
         .catch((err) => {
-          console.error('API Error:', err); 
+          console.error('API Error:', err);
           setError(err.message || "Failed to load test cases");
         })
         .finally(() => setLoading(false));
@@ -390,16 +348,14 @@ const ReleaseDetails: React.FC = () => {
 
   const getSeverityColor = (severity: string) => {
     if (!severity || severity === 'N/A') return "bg-gray-100 text-gray-800";
-    
-    
-    const severityObj = severities.find(s => s.name.toLowerCase() === severity.toLowerCase());
+
+const severityObj = severities.find(s => s.name.toLowerCase() === severity.toLowerCase());
     if (severityObj) {
-      
+
       return `bg-[${severityObj.color}] text-white`;
     }
-    
-    
-    const severityLower = severity.toLowerCase();
+
+const severityLower = severity.toLowerCase();
     switch (severityLower) {
       case "critical":
       case "very high":
@@ -421,7 +377,7 @@ const ReleaseDetails: React.FC = () => {
     <div className="max-w-6xl mx-auto py-8">
       <Button variant="secondary" onClick={() => navigate(-1)} className="mb-4">&larr; Back to Releases</Button>
       <h1 className="text-2xl font-bold mb-6">Release Details</h1>
-      
+
       {}
       <Card className="mb-4">
         <CardContent className="p-4">
@@ -472,7 +428,7 @@ const ReleaseDetails: React.FC = () => {
           </div>
         </CardContent>
       </Card>
-      
+
       {}
       {!modulesLoading && !modulesError && modules.length === 0 && (
         <Card className="mb-4">
@@ -484,7 +440,7 @@ const ReleaseDetails: React.FC = () => {
           </CardContent>
         </Card>
       )}
-      
+
       {}
       {selectedModule && (
         <Card className="mb-4">
@@ -537,7 +493,7 @@ const ReleaseDetails: React.FC = () => {
           </CardContent>
         </Card>
       )}
-      
+
       {}
       {selectedModule && !submodulesLoading && !submodulesError && submodules.length === 0 && (
         <Card className="mb-4">
@@ -549,7 +505,7 @@ const ReleaseDetails: React.FC = () => {
           </CardContent>
         </Card>
       )}
-      
+
       {}
       {selectedModule && (
         <Card>
@@ -560,8 +516,8 @@ const ReleaseDetails: React.FC = () => {
               <div className="p-8 text-center text-red-500">{error}</div>
             ) : testCases.length === 0 ? (
               <div className="p-8 text-center text-gray-500">
-                {selectedSubmoduleId 
-                  ? "No test cases found for the selected module and submodule." 
+                {selectedSubmoduleId
+                  ? "No test cases found for the selected module and submodule."
                   : "No test cases found for the selected module."}
               </div>
             ) : (
@@ -618,7 +574,7 @@ const ReleaseDetails: React.FC = () => {
                           if (severityObj) {
                             // Use the actual color from severities data
                             return (
-                              <span 
+                              <span
                                 className="px-2 py-1 rounded-full text-xs font-medium text-white"
                                 style={{ backgroundColor: severityObj.color }}
                               >
@@ -626,7 +582,7 @@ const ReleaseDetails: React.FC = () => {
                               </span>
                             );
                           } else {
-                            
+
                             return (
                               <span className={`px-2 py-1 rounded-full text-xs font-medium ${getSeverityColor(testCase.severity || 'low')}`}>
                                 {testCase.severity || 'N/A'}

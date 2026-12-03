@@ -3,19 +3,19 @@ import React, { useRef, useState } from 'react';
 interface ImagePickerProps {
   label?: string;
   value?: File | null;
-  existingAttachment?: string | null; 
+  existingAttachment?: string | null;
   isEditing?: boolean;
   onChange: (value: File | null) => void;
   className?: string;
 }
 
-export const ImagePicker: React.FC<ImagePickerProps> = ({ 
-  label = 'Attachment', 
-  value, 
+export const ImagePicker: React.FC<ImagePickerProps> = ({
+  label = 'Attachment',
+  value,
   existingAttachment,
   isEditing,
-  onChange, 
-  className = '' 
+  onChange,
+  className = ''
 }) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -28,8 +28,7 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
       return;
     }
 
-    // Only allow images
-    if (!file.type.startsWith('image/')) {
+if (!file.type.startsWith('image/')) {
       setPreview(null);
       onChange(null);
       return;
@@ -52,22 +51,20 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
     }
   };
 
-  // Get the file name to display
-  const getFileName = () => {
+const getFileName = () => {
     if (value?.name) {
       return value.name;
     }
-    // When editing and no new image is chosen, show placeholder instead of existing filename
+
     if (!isEditing && existingAttachment) {
-      // Extract filename from URL or path
+
       const fileName = existingAttachment.split('/').pop() || existingAttachment;
       return fileName;
     }
     return '';
   };
 
-  // Check if we have any attachment (new file or existing)
-  const hasAttachment = value || existingAttachment;
+const hasAttachment = value || existingAttachment;
 
   return (
     <div className={`space-y-2 ${className}`}>
@@ -118,7 +115,4 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
     </div>
   );
 };
-
-
-
 

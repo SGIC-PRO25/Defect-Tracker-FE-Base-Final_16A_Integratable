@@ -8,8 +8,6 @@ import { ChevronLeft, Plus, Edit2, Trash2, Flag } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Toast } from "../components/ui/Toast";
 import { HexColorPicker } from "react-colorful";
-import {
-  getAllPriorities, createPriority, updatePriority, deletePriority} from "../api/priority";
 import { usePermission } from "../context/PermissionContext";
 import { OrbitProgress } from 'react-loading-indicators';
 
@@ -22,8 +20,7 @@ interface Priority {
 const normalizeColor = (color: string): string => {
   if (!color) return "#000000";
 
-  
-  const cleanColor = color.replace(/[^0-9A-Fa-f]/g, "");
+const cleanColor = color.replace(/[^0-9A-Fa-f]/g, "");
 
    switch (cleanColor.length) {
     case 1:
@@ -54,7 +51,7 @@ const Priority: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 5;
   // const totalPages = Math.ceil(priorities.length / pageSize);
- 
+
   const [toast, setToast] = useState<{
     isOpen: boolean;
     message: string;
@@ -80,9 +77,9 @@ const Priority: React.FC = () => {
     const fetchPriorities = async (page :number, size:number) => {
       try {
         setLoading(true);
-        const data = await getAllPriorities(page,size);
+        const data = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         setTotalPages(data.data.totalPages || 0)
-        setPriorities(data.data.content || []); 
+        setPriorities(data.data.content || []);
       } catch (error) {
         setLoading(false)
         showToast('Failed to load designations.', 'error');
@@ -90,14 +87,13 @@ const Priority: React.FC = () => {
         setLoading(false)
       }
     };
-  
+
    useEffect(() => {
-    
-  
-    fetchPriorities(currentPage-1,pageSize);
+
+fetchPriorities(currentPage-1,pageSize);
     setToast({ isOpen: false, message: '', type: 'success' });
   }, [currentPage]);
-  
+
   useEffect(() => {
     if (isCreateModalOpen || isEditModalOpen) {
       const isDuplicate = priorities.some(
@@ -147,33 +143,11 @@ const Priority: React.FC = () => {
     //   setIsCreateModalOpen(false);
     //   resetForm();
     //   showToast("Priority Name already exists.", "error");
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    try {
+
+try {
       const normalizedColor = normalizeColor(formData.color);
-      const result = await createPriority({
-        name: formData.name,
-        color: normalizedColor,
-      });
-      
+      const result = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+
       await fetchPriorities(currentPage - 1, pageSize);
       setIsCreateModalOpen(false);
       resetForm();
@@ -195,53 +169,12 @@ const Priority: React.FC = () => {
       showToast("No changes were made to the priority", "error");
       return;
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    try {
-      const normalizedColor = normalizeColor(formData.color);
-      const result = await updatePriority(editingPriority.id, {
-        name: formData.name,
-        color: normalizedColor,
-      });
 
-      
-      
-      
-      
-      
-      
-      
-      await fetchPriorities(currentPage - 1, pageSize);
+try {
+      const normalizedColor = normalizeColor(formData.color);
+      const result = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+
+await fetchPriorities(currentPage - 1, pageSize);
       setIsEditModalOpen(false);
       setEditingPriority(null);
       resetForm();
@@ -252,14 +185,14 @@ const Priority: React.FC = () => {
       const errorMsg = error.response?.data?.message || "Failed to Update priority";
       showToast(errorMsg, "error");
     }
-    
+
   };
 
   const handleDelete = async () => {
     if (!deletingPriority) return;
     try {
-      const result = await deletePriority(deletingPriority.id);
-      
+      const result = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+
       await fetchPriorities(currentPage - 1, pageSize);
       setIsDeleteModalOpen(false);
       setDeletingPriority(null);
@@ -270,7 +203,7 @@ const Priority: React.FC = () => {
       const errorMsg = error.response?.data?.message || "Failed to delete priority";
             showToast(errorMsg, "error");
     }
-  
+
   };
 
   const openEditModal = (priority: Priority) => {

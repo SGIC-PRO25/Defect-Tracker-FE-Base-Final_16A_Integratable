@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 interface Submodule {
   id: string | number;
   name: string;
-  
+
 }
 
 interface SubmoduleSelectorProps {

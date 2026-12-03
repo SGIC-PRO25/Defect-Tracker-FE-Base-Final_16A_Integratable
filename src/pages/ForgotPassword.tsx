@@ -4,9 +4,6 @@ import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Lock } from 'lucide-react';
-import { forgotPassword } from '../api/forgotpassword/forgotPassword';
-
-
 
 const ForgotPassword: React.FC = () => {
   const [step, setStep] = useState<'email' | 'Success'>('email');
@@ -19,7 +16,7 @@ const ForgotPassword: React.FC = () => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    
+
     if (!email.match(/^[^@\s]+@[^@\s]+\.[^@\s]+$/)) {
       setError('Please enter a valid email address.');
       setLoading(false);
@@ -27,9 +24,9 @@ const ForgotPassword: React.FC = () => {
     }
 
     try {
-      const response = await forgotPassword(email);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       console.log("Forgot password response:", response);
-      
+
       if (response.status === 'Success') {
         setStep('Success');
         setMessage(response.data?.message)
@@ -44,9 +41,7 @@ const ForgotPassword: React.FC = () => {
     }
   };
 
-
-
-  return (
+return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center px-4">
       <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-8">
         <div className="text-center mb-8">
@@ -78,7 +73,7 @@ const ForgotPassword: React.FC = () => {
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Processing...' : 'Send Reset Link'}
             </Button>
-            
+
             <div className="text-center mt-4">
               <Link to="/login" className="text-blue-600 text-sm hover:underline">Back to Login</Link>
             </div>

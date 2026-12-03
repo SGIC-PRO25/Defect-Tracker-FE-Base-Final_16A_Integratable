@@ -1915,7 +1915,7 @@ class MockDbStore {
   getPermissions() { return [...this.permissions]; }
   getSeverities() { return [...this.severities]; }
   createSeverity(data: any) {
-    const newSev = { id: Date.now(), name: data.name, color: data.color || '#3B82F6', description: data.description || '' };
+    const newSev = { id: Date.now(), name: data.name, color: data.color || '#3B82F6', weight: data.weight, description: data.description || '' };
     this.severities.push(newSev);
     return newSev;
   }

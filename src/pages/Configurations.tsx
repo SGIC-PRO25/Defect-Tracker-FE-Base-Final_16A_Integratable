@@ -235,7 +235,7 @@ const Configurations: React.FC = () => {
               </p>
             </CardContent>
           </Card>
-        )} 
+        )}
       </div>
     </div>
   );

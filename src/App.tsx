@@ -47,7 +47,6 @@ import ReleaseDetails from "./pages/ReleaseDetails";
 import { AccessDenied } from "./pages/AccessDenied";
 import { NotFound } from "./pages/NotFound";
 
-
 const ProtectedRoute: React.FC<{
   children: React.ReactNode;
   noLayout?: boolean;
@@ -84,9 +83,7 @@ const ProtectedRoute: React.FC<{
 const AppRoutes: React.FC = () => {
   const { can } = usePermission();
 
-  
-
-  return (
+return (
     <Router>
       <Routes>
         <Route path="/login" element={<Login />} />

@@ -8,9 +8,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar,
-  
-  
-  Eye,
+
+Eye,
   Edit2,
   Trash2,
   Plus,
@@ -19,25 +18,11 @@ import { useApp } from "../context/AppContext";
 import { Modal } from "../components/ui/Modal";
 
 import { ProjectSelector } from "../components/ui/ProjectSelector";
-import { projectReleaseCardView } from "../api/releaseView/ProjectReleaseCardView";
-import { createRelease } from "../api/createRelease/CreateRelease";
-
-import { getModulesByProjectId } from "../api/module/getModule";
-import { getTestCasesByFilter } from "../api/releasetestcase";
-import { getSubmodulesByModuleId } from "../api/submodule/submoduleget";
-import { getSeverities } from "../api/severity";
-import { getDefectTypes } from "../api/defectType";
-import { getAllReleaseTypes } from "../api/Releasetype.ts";
 
 import AlertModal from '../components/ui/AlertModal';
 import { Toast } from '../components/ui/Toast';
 import { formatErrorMessage } from "../lib/errorUtils";
-import { deleteReleaseById } from "../api/createRelease/deleteRelease";
-import { updateRelease } from "../api/createRelease/updateRelease";
-import { getAllProjects } from "../api/projectget";
-import { useAccessibleProjects } from "../api/useAccessibleProjects.ts";
 import { usePermission } from "../context/PermissionContext.tsx";
-
 
 interface TestCase {
   id: string;
@@ -49,7 +34,7 @@ interface TestCase {
   severity: string;
   projectId: string;
   releaseId?: string;
-  
+
   testCaseType?: string;
   testCaseSeverity?: string;
   testType?: string;
@@ -73,15 +58,13 @@ export const ReleaseView: React.FC = () => {
 const {
   projects,
   switchProject,
-} = useAccessibleProjects();
+} = ({ projects: [], switchProject: () => {}, selectedProjectId: null, isLoading: false } as any);
 
 const {can} = usePermission();
 
-  
-  const [selectedProject, setSelectedProject] = useState<string | null>(projectId || null);
-  
-  
-  console.log('Initial values:', { projectId, selectedProject });
+const [selectedProject, setSelectedProject] = useState<string | null>(projectId || null);
+
+console.log('Initial values:', { projectId, selectedProject });
   const [selectedProjectData, setSelectedProjectData] = useState<any>(null);
   const [selectedRelease, setSelectedRelease] = useState<string | null>(null);
   const [releases, setReleases] = useState<any[]>([]);
@@ -100,15 +83,11 @@ const {can} = usePermission();
     releaseDate: "",
     releaseType_id: "",
   });
-  // const [releaseSearch, setReleaseSearch] = useState(""); // Unused
-  // const [searchResults, setSearchResults] = useState<any[] | null>(null); // Unused
-  // const [searchError, setSearchError] = useState<string>(""); // Unused
-  // const [isSearching, setIsSearching] = useState(false); // Unused
-  const [submodules, setSubmodules] = useState<any[]>([]);
+
+const [submodules, setSubmodules] = useState<any[]>([]);
   const [selectedSubmoduleId, setSelectedSubmoduleId] = useState<string | null>(null);
 
-  // Add state for severities and defect types (like TestCase page)
-  const [severities, setSeverities] = useState<{ id: number; name: string; color: string }[]>([]);
+const [severities, setSeverities] = useState<{ id: number; name: string; color: string }[]>([]);
   const [defectTypes, setDefectTypes] = useState<{ id: number; defectTypeName: string }[]>([]);
   const [editingReleaseId, setEditingReleaseId] = useState<string | null>(null);
   const [releaseTypes, setReleaseTypes] = useState<any[]>([]);
@@ -119,16 +98,15 @@ const {can} = usePermission();
   const [toast, setToast] = useState({ isOpen: false, message: '', type: 'success' as 'success' | 'error' });
   const [savingRelease, setSavingRelease] = useState(false);
 
-  // Fetch modules when project changes
-  useEffect(() => {
+useEffect(() => {
     if (selectedProject) {
-      getModulesByProjectId(selectedProject)
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .then((res) => {
-          // Map API response to Module[] as in TestCase.tsx
+
           const modules = (res.data || []).map((mod: any) => ({
             id: String(mod.id),
             name: mod.moduleName || mod.name,
-            submodules: [], // add this to match the Module interface
+            submodules: [],
           }));
           setProjectModules(modules);
         })
@@ -138,22 +116,20 @@ const {can} = usePermission();
     }
   }, [selectedProject]);
 
-  // Fetch severities and defect types on mount (like TestCase page)
-  useEffect(() => {
-    getSeverities().then(res => setSeverities(res.data.content));
-    getDefectTypes().then(res => setDefectTypes(res.data.content));
+useEffect(() => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then(res => setSeverities(res.data.content));
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then(res => setDefectTypes(res.data.content));
   }, []);
 
-  // Function to fetch specific project data
-  const fetchProjectData = async (projectId: string) => {
+const fetchProjectData = async (projectId: string) => {
     try {
       console.log('Fetching project data for ID:', projectId);
-      const response = await getAllProjects();
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       const allProjects = Array.isArray(response) ? response : ((response as any)?.data || []);
-      
+
       const project = allProjects.find((p: any) => String(p.id) === String(projectId));
       console.log('Found project from API:', project);
-      
+
       if (project) {
         setSelectedProjectData(project);
         return project;
@@ -167,31 +143,28 @@ const {can} = usePermission();
     }
   };
 
-  // Handle initial project loading when projects are available
-  useEffect(() => {
-    console.log('Projects effect triggered:', { 
-      projectsLength: projects.length, 
-      selectedProject, 
-      hasSelectedProjectData: !!selectedProjectData 
+useEffect(() => {
+    console.log('Projects effect triggered:', {
+      projectsLength: projects.length,
+      selectedProject,
+      hasSelectedProjectData: !!selectedProjectData
     });
-    
-    // Always try to set project data when projects are available and we have a selected project
-    if (projects.length > 0 && selectedProject) {
+
+if (projects.length > 0 && selectedProject) {
       const initialProject = projects.find(p => String(p.id) === String(selectedProject));
       console.log('Looking for project:', selectedProject, 'Found:', initialProject);
-      
+
       if (initialProject) {
         console.log('Setting initial project data:', initialProject);
         setSelectedProjectData(initialProject);
       } else {
         console.log('Project not found in projects array. Available projects:', projects.map(p => ({ id: p.id, name: p.projectName || p.name })));
-        
-        // Try alternative search methods
-        const projectByNumber = projects.find(p => Number(p.id) === Number(selectedProject));
+
+const projectByNumber = projects.find(p => Number(p.id) === Number(selectedProject));
         const projectByString = projects.find(p => p.id.toString() === selectedProject.toString());
-        
+
         console.log('Alternative searches:', { projectByNumber, projectByString });
-        
+
         if (projectByNumber) {
           console.log('Found project by number comparison:', projectByNumber);
           setSelectedProjectData(projectByNumber);
@@ -199,13 +172,13 @@ const {can} = usePermission();
           console.log('Found project by string comparison:', projectByString);
           setSelectedProjectData(projectByString);
         } else {
-          // If still not found, fetch from API directly
+
           console.log('Project not found in context, fetching from API...');
           fetchProjectData(selectedProject);
         }
       }
     } else if (selectedProject && projects.length === 0) {
-      // If we have a selectedProject but no projects in context, fetch from API
+
       console.log('No projects in context, fetching from API...');
       fetchProjectData(selectedProject);
     }
@@ -213,7 +186,7 @@ const {can} = usePermission();
 
   useEffect(() => {
     if (isCreateReleaseModalOpen) {
-     getAllReleaseTypes(0, 100)
+     Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
   .then((res) => {
     const types = res.data.content || [];
 
@@ -228,21 +201,17 @@ const {can} = usePermission();
     }
   }, [isCreateReleaseModalOpen]);
 
-  // Fetch test cases when all filters are selected
-  useEffect(() => {
+useEffect(() => {
     if (selectedProject && selectedModule && selectedSubmoduleId && selectedRelease) {
       setLoadingTestCases(true);
       setTestCaseError(null);
 
-
-
-      getTestCasesByFilter(selectedProject, selectedModule, selectedSubmoduleId, selectedRelease)
+Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .then((res) => {
           if (res.data && res.data.length > 0) {
           }
 
-          // Map the test cases like TestCase page does
-          const mappedTestCases = (res.data || []).map((tc: any) => ({
+const mappedTestCases = (res.data || []).map((tc: any) => ({
             ...tc,
             severity: (severities.find(s => s.id === tc.severityId)?.name || "") as string,
             type: (defectTypes.find(dt => dt.id === tc.defectTypeId)?.defectTypeName || "") as string,
@@ -260,7 +229,6 @@ const {can} = usePermission();
     }
   }, [selectedProject, selectedModule, selectedSubmoduleId, selectedRelease, severities, defectTypes]);
 
-  
 const getReleaseCardView = async (projectId = selectedProject) => {
   if (!projectId) {
     setReleases([]);
@@ -268,7 +236,7 @@ const getReleaseCardView = async (projectId = selectedProject) => {
   }
 
   try {
-    const response = await projectReleaseCardView(projectId);
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
     const releaseList =
       response?.data?.data ||
@@ -282,24 +250,15 @@ const getReleaseCardView = async (projectId = selectedProject) => {
     setReleases([]);
   }
 };
-  
-  
-  
-  
-  
-  
-  
-  
-  
 
- useEffect(() => {
+useEffect(() => {
   if (selectedProject) {
     getReleaseCardView(selectedProject);
   } else {
     setReleases([]);
   }
 }, [selectedProject]);
-  
+
 const handleProjectSelect = (
         projectId: string,
         projectData?: any
@@ -314,37 +273,29 @@ const handleProjectSelect = (
         setProjectModules([]);
         setFilteredTestCases([]);
 
-      
-      };
-  // Release selection (currently unused)
-  // const handleReleaseSelect = (releaseId: string) => {
-  //   setSelectedRelease(releaseId);
-  //   setSelectedModule("");
-  //   setFilteredTestCases([]);
-  // };
+};
 
-  const handleModuleSelect = async (moduleId: string) => {
+const handleModuleSelect = async (moduleId: string) => {
     setSelectedModule(moduleId);
     setSelectedSubmoduleId(null);
-    getSubmodulesByModuleId(Number(moduleId))
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => setSubmodules(res.data || []))
       .catch(() => setSubmodules([]));
   };
 
-  // Helper function to show toast messages
-  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     setToast({ isOpen: true, message, type });
   };
 
   const deleteRelease = async (releaseId: number) => {
     try {
-      const resp = await deleteReleaseById(releaseId as number);
-      // If API provides a message, show it; otherwise show a default
+      const resp = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+
       const successMsg = (resp as any)?.message || 'Release deleted successfully.';
       await getReleaseCardView();
       showToast(successMsg, 'success');
     } catch (error: any) {
-      // Surface backend validation/error message if available
+
       const backendMsg = error?.response?.data?.message
         || error?.response?.data?.error
         || error?.message
@@ -353,8 +304,7 @@ const handleProjectSelect = (
     }
   };
 
-  // UI helpers
-  const getSeverityColor = (severity: string) => {
+const getSeverityColor = (severity: string) => {
     if (!severity) return "bg-gray-100 text-gray-800";
 
     switch (severity.toLowerCase()) {
@@ -371,10 +321,7 @@ const handleProjectSelect = (
     }
   };
 
-  
-
-  
-  return (
+return (
     <div className="max-w-6xl mx-auto py-8">
       {}
       <div className="mb-4 flex justify-end">
@@ -409,25 +356,22 @@ const handleProjectSelect = (
                   projectsCount: projects.length,
                   projectIds: projects.map(p => p.id)
                 });
-                
-                
-                if (selectedProject) {
+
+if (selectedProject) {
                   let currentProject = selectedProjectData;
-                  
-                  
-                  if (!currentProject) {
+
+if (!currentProject) {
                     currentProject = projects.find(p => String(p.id) === String(selectedProject));
                     console.log('Found project from projects array:', currentProject);
                     if (currentProject) {
                       setSelectedProjectData(currentProject);
                     }
                   }
-                  
-                  
-                  if (!currentProject) {
+
+if (!currentProject) {
                     const projectByNumber = projects.find(p => Number(p.id) === Number(selectedProject));
                     const projectByString = projects.find(p => p.id.toString() === selectedProject.toString());
-                    
+
                     if (projectByNumber) {
                       console.log('Found project by number comparison:', projectByNumber);
                       setSelectedProjectData(projectByNumber);
@@ -435,7 +379,7 @@ const handleProjectSelect = (
                       console.log('Found project by string comparison:', projectByString);
                       setSelectedProjectData(projectByString);
                     } else {
-                      
+
                       console.log('Project not found, fetching from API...');
                       fetchProjectData(selectedProject).then((project) => {
                         if (project) {
@@ -445,7 +389,7 @@ const handleProjectSelect = (
                     }
                   }
                 }
-                
+
                 setIsCreateReleaseModalOpen(true);
               }}
               className="flex items-center space-x-2"
@@ -837,55 +781,41 @@ const handleProjectSelect = (
                  <form onSubmit={async (e) => {
            e.preventDefault();
            if (!selectedProject) return;
-           
-                       
-            setValidationErrors({});
-            
-            
-            if (!releaseFormData.name.trim()) {
+
+setValidationErrors({});
+
+if (!releaseFormData.name.trim()) {
               setValidationErrors(prev => ({ ...prev, name: "Release name is required" }));
               return;
             }
-            
+
             if (!releaseFormData.releaseType_id) {
               setValidationErrors(prev => ({ ...prev, releaseType: "Release type is required" }));
               return;
             }
-            
+
             if (!releaseFormData.releaseDate) {
               setValidationErrors(prev => ({ ...prev, releaseDate: "Release date is required" }));
               return;
             }
-            
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
 
-                        
-                        
-               const payload = {
+const payload = {
                name: releaseFormData.name.trim(),
                version: releaseFormData.version.trim(),
-               releaseDate: releaseFormData.releaseDate, 
+               releaseDate: releaseFormData.releaseDate,
                releaseType_id: releaseFormData.releaseType_id,
                project_id: Number(selectedProject),
              };
-           
+
            try {
             let createOrUpdateSucceeded = false;
             if (editingReleaseId) {
-              
-              const response = await updateRelease(Number(editingReleaseId), payload);
+
+              const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
               if (response ) {
-                
+
                 setIsCreateReleaseModalOpen(false);
-                
+
                 setReleaseFormData({
                   name: "",
                   version: "",
@@ -902,12 +832,12 @@ const handleProjectSelect = (
                 showToast(formatErrorMessage(response?.message || "Failed to update release"), "error");
               }
             } else {
-  if (savingRelease) return; 
+  if (savingRelease) return;
 
-  setSavingRelease(true); 
+  setSavingRelease(true);
 
   try {
-    const response = await createRelease(payload);
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
     console.log("Create release response:", response);
 
     if (response) {
@@ -937,12 +867,12 @@ const handleProjectSelect = (
 
     showToast(formatErrorMessage(errorMessage), "error");
   } finally {
-    setSavingRelease(false); 
+    setSavingRelease(false);
   }
 }
           } catch (error: any) {
             let errorMessage = editingReleaseId ? "Failed to update release" : "Failed to create release";
-            
+
             if (error?.response?.data?.message) {
               errorMessage = error.response.data.message;
             } else if (error?.message) {
@@ -952,10 +882,10 @@ const handleProjectSelect = (
             } else if (error?.response?.status === 500) {
               errorMessage = "Server error occurred. Please try again later.";
             }
-            
+
             showToast(formatErrorMessage(errorMessage), "error");
           } finally {
-            
+
           }
          }} className="space-y-4">
                      <Input
@@ -967,7 +897,7 @@ const handleProjectSelect = (
            {validationErrors.name && (
              <p className="text-red-500 text-sm mt-1">{validationErrors.name}</p>
            )}
-                 
+
                  <div>
                     <Input
              label="Release Version *"
@@ -979,7 +909,7 @@ const handleProjectSelect = (
              <p className="text-red-500 text-sm mt-1">{validationErrors.version}</p>
            )}
                  </div>
-                 
+
                      <div>
              <label className="block text-sm font-medium text-gray-700 mb-1">
                Release Type *
@@ -1030,25 +960,24 @@ const handleProjectSelect = (
                       }
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                     />
-              
+
                              {}
                {(() => {
-                 
+
                  let currentProject = selectedProjectData || projects.find(p => String(p.id) === String(selectedProject));
-                 
-                 
-                 if (!currentProject && selectedProject) {
+
+if (!currentProject && selectedProject) {
                    currentProject = projects.find(p => Number(p.id) === Number(selectedProject)) ||
                                    projects.find(p => p.id.toString() === selectedProject.toString());
                  }
-                 
+
                  console.log('Modal project data:', {
                    selectedProject,
                    selectedProjectData,
                    currentProject,
                    projectsCount: projects.length
                  });
-                 
+
                  if (!projectId) {
                    return (
                      <div className="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
@@ -1059,7 +988,7 @@ const handleProjectSelect = (
                      </div>
                    );
                  }
-                 
+
                  if (!currentProject) {
                    return (
                      <div className="mt-2 p-3 bg-red-50 border border-red-200 rounded-lg">
@@ -1070,13 +999,12 @@ const handleProjectSelect = (
                      </div>
                    );
                  }
-                 
-                 
-                 console.log('Project dates:', { 
-                   startDate: currentProject.startDate, 
-                   endDate: currentProject.endDate 
+
+console.log('Project dates:', {
+                   startDate: currentProject.startDate,
+                   endDate: currentProject.endDate
                  });
-                 
+
                  if (currentProject.startDate || currentProject.endDate) {
                    return (
                      <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
@@ -1085,7 +1013,7 @@ const handleProjectSelect = (
                          <div>
                            <span className="font-medium">Start Date:</span>
                            <span className="ml-1">
-                             {currentProject.startDate 
+                             {currentProject.startDate
                                ? new Date(currentProject.startDate).toLocaleDateString()
                                : 'Not set'
                              }
@@ -1094,7 +1022,7 @@ const handleProjectSelect = (
                          <div>
                            <span className="font-medium">End Date:</span>
                            <span className="ml-1">
-                             {currentProject.endDate 
+                             {currentProject.endDate
                                ? new Date(currentProject.endDate).toLocaleDateString()
                                : 'Not set'
                              }
@@ -1117,7 +1045,7 @@ const handleProjectSelect = (
                    );
                  }
                })()}
-              
+
               {validationErrors.releaseDate && (
                 <p className="text-red-500 text-sm mt-1">{validationErrors.releaseDate}</p>
               )}
@@ -1141,7 +1069,7 @@ const handleProjectSelect = (
             >
               Cancel
             </Button>
-   <Button 
+   <Button
   type="submit"
   disabled={savingRelease}
 >
@@ -1157,7 +1085,7 @@ const handleProjectSelect = (
           </div>
         </form>
       </Modal>
-      
+
       {}
       <Toast
         isOpen={toast.isOpen}
@@ -1165,7 +1093,7 @@ const handleProjectSelect = (
         type={toast.type}
         onClose={() => setToast({ isOpen: false, message: '', type: 'success' })}
       />
-      
+
       {}
       {confirmDeleteOpen && (
         <div className="fixed inset-0 z-[70] flex justify-center items-start bg-black bg-opacity-40">

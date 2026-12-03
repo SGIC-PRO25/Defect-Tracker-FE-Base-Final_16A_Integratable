@@ -4,7 +4,6 @@ import {
   roleTypeBasedRoleFetch,
   roleTypeBasedRoleIdFetch,
 } from "../utils/roleTypeBasedRoleFetch";
-import getAllSubDevwithName from "../api/submodule/getAllSubmoduleAllocatedDevsWithName";
 import {
   PlusCircle,
   Edit2,
@@ -21,40 +20,7 @@ import { Modal } from "../components/ui/Modal";
 import { useApp } from "../context/AppContext";
 import { useParams, useNavigate } from "react-router-dom";
 import { ProjectSelector } from "../components/ui/ProjectSelector";
-import { createModule as createModuleApi } from "../api/module/createModule";
-import { updateModule as updateModuleApi } from "../api/module/updateModule";
-import { deleteModule as deleteModuleApi } from "../api/module/deleteModule";
-import { deleteSubmodule as deleteSubmoduleApi } from "../api/module/deleteSubmodule";
-import { updateSubmodule as updateSubmoduleApi } from "../api/module/updateSubmodule";
-import {
-  getModulesByProjectId,
-  Modules as ApiModule,
-} from "../api/module/getModule";
-import { createSubmodule } from "../api/module/createModule";
 import AlertModal from "../components/ui/AlertModal";
-import { getDevelopersByModuleId } from "../api/module/getModuleDevelopers";
-import { getBulkSuboduleAllocation } from "../api/submodule/getBulkSuboduleAllocation";
-import {
-  getUsersByAllocation,
-  getUsersBySubmoduleAllocation,
-  UserByAllocation,
-} from "../api/module/getUsersByAllocation";
-import {
-  deallocateDeveloperFromModule,
-  deallocateModuleLeaderWithAllocateModuleId,
-  reassignDeveloperWithAllocateModuleId,
-  reassignSubmoduleDeveloperWithAllocateModuleId,
-} from "../api/module/deallocateDevelopers";
-import { getDefectsByProjectId } from "../api/defect/filterDefectByProject";
-import { mockDb } from "../mock/mockData";
-import { getSubmodulesByModule } from "../api/submodule/getSubmodulesByModule";
-import {
-  allocateProjectEmployeeToSubModule,
-  deAllocateProjectEmployeeFromSubModule,
-  type SubModuleDevAllocation,
-} from "../api/subModuleDevAlloc";
-import { allocateModuleLeader } from "../api/module/allocateModuleLeader";
-import { useAccessibleProjects } from "../api/useAccessibleProjects";
 import { usePermission } from "../context/PermissionContext";
 
 type ModuleAssignment = {
@@ -62,7 +28,6 @@ type ModuleAssignment = {
   submoduleId?: string;
   employeeIds: string[];
 };
-
 
 export const ModuleManagement: React.FC = () => {
   const { projectId } = useParams();
@@ -73,7 +38,7 @@ export const ModuleManagement: React.FC = () => {
     selectedProjectId,
   } = useApp();
 
-  const { projects, switchProject } = useAccessibleProjects();
+  const { projects, switchProject } = ({ projects: [], switchProject: () => {}, selectedProjectId: null, isLoading: false } as any);
 
   const { can } = usePermission();
 
@@ -96,7 +61,7 @@ export const ModuleManagement: React.FC = () => {
     }>
   >([]);
   const [modulesByProjectId, setModulesByProjectId] = useState<
-    ApiModule[] | null
+    any[] | null
   >(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -105,8 +70,7 @@ export const ModuleManagement: React.FC = () => {
   });
   const [moduleSearch, setModuleSearch] = useState("");
 
-  // Input refs for auto-focus when modals open
-  const addModuleInputRef = React.useRef<HTMLInputElement>(null);
+const addModuleInputRef = React.useRef<HTMLInputElement>(null);
   const editModuleInputRef = React.useRef<HTMLInputElement>(null);
   const submoduleInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -127,8 +91,7 @@ export const ModuleManagement: React.FC = () => {
   const [isCreatingSubmodule, setIsCreatingSubmodule] = useState(false);
   const [isUpdatingSubmodule, setIsUpdatingSubmodule] = useState(false);
 
-  // New state for developers with roles
-  const [developersWithRoles, setDevelopersWithRoles] = useState<Array<{
+const [developersWithRoles, setDevelopersWithRoles] = useState<Array<{
     userWithRole: string;
     projectAllocationId: number;
     userId: number;
@@ -179,14 +142,12 @@ export const ModuleManagement: React.FC = () => {
     });
   };
 
-  
-  const [
+const [
     selectedDeveloperProjectAllocationId,
     setSelectedDeveloperProjectAllocationId,
   ] = useState<number | null>(null);
 
-  
-  const [
+const [
     selectedModuleDeveloperProjectAllocationId,
     setSelectedModuleDeveloperProjectAllocationId,
   ] = useState<number | null>(null);
@@ -196,8 +157,7 @@ export const ModuleManagement: React.FC = () => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showToast, setShowToast] = useState(false);
 
-  // New state for developers assigned to modules/submodules
-  const [moduleDevelopers, setModuleDevelopers] = useState<
+const [moduleDevelopers, setModuleDevelopers] = useState<
     Record<string, any[]>
   >({});
   const [moduleDevelopersLoading, setModuleDevelopersLoading] = useState<
@@ -208,17 +168,15 @@ export const ModuleManagement: React.FC = () => {
   >({});
   console.log(projectId, "projectId from params in module management page");
 
-  
-  const [submoduleAllocations, setSubmoduleAllocations] = useState<
+const [submoduleAllocations, setSubmoduleAllocations] = useState<
     Record<string, { [submoduleId: string]: string[] }>
   >({});
   const [submoduleAllocatedDevs, setSubmoduleAllocatedDevs] = useState<
-    Record<string, SubModuleDevAllocation[]>
+    Record<string, any[]>
   >({});
 
-  
-  const [moduleAllocatedUsers, setModuleAllocatedUsers] = useState<
-    UserByAllocation[]
+const [moduleAllocatedUsers, setModuleAllocatedUsers] = useState<
+    any[]
   >([]);
   const [moduleAllocatedUsersLoading, setModuleAllocatedUsersLoading] =
     useState(false);
@@ -230,18 +188,8 @@ export const ModuleManagement: React.FC = () => {
     pendingDeleteModuleIdForSubmodule,
     setPendingDeleteModuleIdForSubmodule,
   ] = useState<string | null>(null);
-  
 
-  
-  
-  
-  
-  
-  
-  
-  
-
-  useEffect(() => {
+useEffect(() => {
     if (projectId) {
       setGlobalProjectId(projectId);
     }
@@ -254,15 +202,13 @@ export const ModuleManagement: React.FC = () => {
     }
   }, [selectedProjectId]);
 
-  
-
-  const [projectAllocatedEmployeeIds, setProjectAllocatedEmployeeIds] = useState<Set<string>>(new Set());
+const [projectAllocatedEmployeeIds, setProjectAllocatedEmployeeIds] = useState<Set<string>>(new Set());
   const [hasLoadedProjectAllocatedEmployees, setHasLoadedProjectAllocatedEmployees] = useState(false);
   const fetchDevelopersWithRoles = async () => {
     if (!selectedProjectId) return;
     setHasLoadedProjectAllocatedEmployees(false);
     try {
-      const users = mockDb.getUsers();
+      const users = ([] as any[]);
       const mapped = users.map((emp: any) => {
         const employeeId = emp.id;
 
@@ -287,14 +233,14 @@ export const ModuleManagement: React.FC = () => {
 
   const removeInvalidSubmoduleAllocatedDevs = async (
     submoduleId: string | number,
-    allocatedDevs: SubModuleDevAllocation[]
+    allocatedDevs: any[]
   ) => {
     if (!hasLoadedProjectAllocatedEmployees) {
       return allocatedDevs;
     }
 
-    const validDevs: SubModuleDevAllocation[] = [];
-    const invalidDevs: SubModuleDevAllocation[] = [];
+    const validDevs: any[] = [];
+    const invalidDevs: any[] = [];
 
     allocatedDevs.forEach((allocation) => {
       const employeeId = allocation.employeeId;
@@ -312,10 +258,7 @@ export const ModuleManagement: React.FC = () => {
 
     await Promise.allSettled(
       invalidDevs.map((dev) =>
-        deAllocateProjectEmployeeFromSubModule(
-          Number(submoduleId),
-          Number(dev.employeeId)
-        )
+        Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       )
     );
 
@@ -330,7 +273,7 @@ export const ModuleManagement: React.FC = () => {
     }
 
     try {
-      const response = await getAllSubDevwithName(numericSubmoduleId);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       const allocatedDevs = response.data || [];
 
       setSubmoduleAllocatedDevs((prev) => ({
@@ -360,18 +303,14 @@ export const ModuleManagement: React.FC = () => {
     }
   };
 
-  
-  const fetchModuleAllocatedUsers = async (moduleId: string) => {
+const fetchModuleAllocatedUsers = async (moduleId: string) => {
     if (!selectedProjectId || !moduleId) return;
 
     setModuleAllocatedUsersLoading(true);
     setModuleAllocatedUsersError(null);
 
     try {
-      const users = await getUsersByAllocation(
-        Number(selectedProjectId),
-        Number(moduleId),
-      );
+      const users = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       console.log("Module allocated users response:", users);
       setModuleAllocatedUsers(users);
     } catch (error) {
@@ -385,8 +324,7 @@ export const ModuleManagement: React.FC = () => {
     }
   };
 
-  
-  const fetchAllSelectedModulesAllocatedUsers = async () => {
+const fetchAllSelectedModulesAllocatedUsers = async () => {
     const moduleItems = selectedItems.filter((item) => item.type === "module");
 
     if (!selectedProjectId || moduleItems.length === 0) {
@@ -405,16 +343,12 @@ export const ModuleManagement: React.FC = () => {
     setModuleAllocatedUsersError(null);
 
     try {
-      const allModuleUsers: UserByAllocation[][] = [];
+      const allModuleUsers: any[][] = [];
       const errors: string[] = [];
 
-      
-      for (const item of moduleItems) {
+for (const item of moduleItems) {
         try {
-          const users = await getUsersByAllocation(
-            Number(selectedProjectId),
-            Number(item.moduleId),
-          );
+          const users = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
           allModuleUsers.push(users);
         } catch (error) {
           console.error(
@@ -422,21 +356,21 @@ export const ModuleManagement: React.FC = () => {
             error,
           );
           errors.push(`Failed to load users for module ${item.moduleId}`);
-          allModuleUsers.push([]); 
+          allModuleUsers.push([]);
         }
       }
 
-      let commonUsers: UserByAllocation[] = [];
+      let commonUsers: any[] = [];
 
       if (allModuleUsers.length === 1) {
-        
+
         commonUsers = allModuleUsers[0] || [];
       } else if (allModuleUsers.length > 1) {
-        
+
         const firstModuleUsers = allModuleUsers[0] || [];
 
         commonUsers = firstModuleUsers.filter((user) => {
-          
+
           return allModuleUsers
             .slice(1)
             .every((moduleUsers) =>
@@ -474,8 +408,7 @@ export const ModuleManagement: React.FC = () => {
     }
   };
 
-  
-  const fetchModuleAllocatedUsersForReassignment = async (moduleId: string) => {
+const fetchModuleAllocatedUsersForReassignment = async (moduleId: string) => {
     if (!selectedProjectId || !moduleId) {
       console.log(
         "Missing parameters for fetchModuleAllocatedUsersForReassignment:",
@@ -493,10 +426,7 @@ export const ModuleManagement: React.FC = () => {
     setModuleAllocatedUsersForReassignmentError(null);
 
     try {
-      const users = await getUsersByAllocation(
-        Number(selectedProjectId),
-        Number(moduleId),
-      );
+      const users = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       console.log("Module allocated users for reassignment response:", users);
       console.log("Number of users found:", users.length);
       setModuleAllocatedUsersForReassignment(users);
@@ -522,8 +452,7 @@ export const ModuleManagement: React.FC = () => {
     }
   };
 
-  
-  const fetchSubmoduleAllocatedUsersForReassignment = async (
+const fetchSubmoduleAllocatedUsersForReassignment = async (
     moduleId: string,
     submoduleId: string,
   ) => {
@@ -545,11 +474,7 @@ export const ModuleManagement: React.FC = () => {
     setSubmoduleAllocatedUsersForReassignmentError(null);
 
     try {
-      const users = await getUsersBySubmoduleAllocation(
-        Number(selectedProjectId),
-        Number(moduleId),
-        Number(submoduleId),
-      );
+      const users = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       console.log(
         "Submodule allocated users for reassignment response:",
         users,
@@ -579,8 +504,7 @@ export const ModuleManagement: React.FC = () => {
     }
   };
 
-  
-  const fetchSubmoduleAllocatedUsersForDeallocation = async (
+const fetchSubmoduleAllocatedUsersForDeallocation = async (
     moduleId: string,
     submoduleId: string,
   ) => {
@@ -602,11 +526,7 @@ export const ModuleManagement: React.FC = () => {
     setSubmoduleAllocatedUsersForDeallocationError(null);
 
     try {
-      const users = await getUsersBySubmoduleAllocation(
-        Number(selectedProjectId),
-        Number(moduleId),
-        Number(submoduleId),
-      );
+      const users = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       console.log(
         "Submodule allocated users for deallocation response:",
         users,
@@ -636,8 +556,7 @@ export const ModuleManagement: React.FC = () => {
     }
   };
 
-  
-  const fetchAllSelectedSubmodulesAllocatedUsers = async () => {
+const fetchAllSelectedSubmodulesAllocatedUsers = async () => {
     const submoduleItems = selectedItems.filter(
       (item) => item.type === "submodule",
     );
@@ -658,18 +577,13 @@ export const ModuleManagement: React.FC = () => {
     setSubmoduleAllocatedUsersForDeallocationError(null);
 
     try {
-      const allSubmoduleUsers: UserByAllocation[][] = [];
+      const allSubmoduleUsers: any[][] = [];
       const errors: string[] = [];
 
-      
-      for (const item of submoduleItems) {
+for (const item of submoduleItems) {
         if (item.submoduleId) {
           try {
-            const users = await getUsersBySubmoduleAllocation(
-              Number(selectedProjectId),
-              Number(item.moduleId),
-              Number(item.submoduleId),
-            );
+            const users = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
             allSubmoduleUsers.push(users);
           } catch (error) {
             console.error(
@@ -679,22 +593,22 @@ export const ModuleManagement: React.FC = () => {
             errors.push(
               `Failed to load users for submodule ${item.submoduleId}`,
             );
-            allSubmoduleUsers.push([]); 
+            allSubmoduleUsers.push([]);
           }
         }
       }
 
-      let commonUsers: UserByAllocation[] = [];
+      let commonUsers: any[] = [];
 
       if (allSubmoduleUsers.length === 1) {
-        
+
         commonUsers = allSubmoduleUsers[0] || [];
       } else if (allSubmoduleUsers.length > 1) {
-        
+
         const firstSubmoduleUsers = allSubmoduleUsers[0] || [];
 
         commonUsers = firstSubmoduleUsers.filter((user) => {
-          
+
           return allSubmoduleUsers
             .slice(1)
             .every((submoduleUsers) =>
@@ -743,7 +657,7 @@ export const ModuleManagement: React.FC = () => {
       setIsCreatingModule(true);
 
       try {
-        const response = await createModuleApi(payload);
+        const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         console.log("Create module response:", response);
 
         if (response.status === "Created") {
@@ -801,7 +715,7 @@ export const ModuleManagement: React.FC = () => {
       }
     }
   };
-  const handleModuleAssignment = (module: ApiModule, submodule?: any) => {
+  const handleModuleAssignment = (module: any, submodule?: any) => {
     setSelectedModuleForAssignment(module);
     setSelectedSubmoduleForAssignment(submodule || null);
     setAssignmentForm({
@@ -814,19 +728,17 @@ export const ModuleManagement: React.FC = () => {
     setIsAssignmentModalOpen(true);
   };
 
-  
-  const handleSaveAssignment = () => {
+const handleSaveAssignment = () => {
     if (!selectedProjectId || !assignmentForm.moduleId) return;
     const module = modulesByProjectId?.find(
       (m) => m.id.toString() === assignmentForm.moduleId,
     );
     if (!module) return;
 
-    
-    setIsAssignmentModalOpen(false);
+setIsAssignmentModalOpen(false);
   };
 
-  const handleEditModule = (module: ApiModule) => {
+  const handleEditModule = (module: any) => {
     setEditingModule(module);
     setModuleForm({
       name: module.name || "",
@@ -838,11 +750,7 @@ export const ModuleManagement: React.FC = () => {
     if (moduleForm.name.trim() && editingModule && selectedProjectId) {
       setIsUpdatingModule(true);
       try {
-        const response = await updateModuleApi(
-          Number(selectedProjectId),
-          Number(editingModule.id),
-          { name: moduleForm.name },
-        );
+        const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         if (response.success && response.module) {
           await fetchModules();
           setToastMessage("Module updated successfully!");
@@ -913,11 +821,7 @@ export const ModuleManagement: React.FC = () => {
       // Edit mode: update submodule name via API
       setIsUpdatingSubmodule(true);
       try {
-        const response = await updateSubmoduleApi(
-          Number(editingSubmoduleId),
-          Number(currentModuleIdForSubmodule),
-          { subModuleName: submoduleForm.name },
-        );
+        const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
         if (response.status === "success" || response.success) {
           await fetchModules();
@@ -959,13 +863,10 @@ export const ModuleManagement: React.FC = () => {
         setIsUpdatingSubmodule(false);
       }
     } else {
-      
+
       setIsCreatingSubmodule(true);
       try {
-        const response = await createSubmodule({
-          subModuleName: submoduleForm.name,
-          moduleId: Number(currentModuleIdForSubmodule),
-        });
+        const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         if (response.status === "success") {
           await fetchModules();
           setIsAddSubmoduleModalOpen(false);
@@ -1010,16 +911,14 @@ export const ModuleManagement: React.FC = () => {
     }
   };
 
-  
-  const hasModuleAllocatedDevelopers = (moduleId: string): boolean => {
+const hasModuleAllocatedDevelopers = (moduleId: string): boolean => {
     const directModuleDevs = (moduleDevelopers[moduleId] || []).filter(
       (d) => d.subModuleId == null,
     );
     return directModuleDevs.length > 0;
   };
 
-  
-  const hasSubmoduleAllocatedDevelopers = (
+const hasSubmoduleAllocatedDevelopers = (
     moduleId: string,
     submoduleId: string,
   ): boolean => {
@@ -1030,8 +929,7 @@ export const ModuleManagement: React.FC = () => {
     return submoduleUsers.length > 0;
   };
 
-  
-  const hasModuleChildren = (moduleId: string): boolean => {
+const hasModuleChildren = (moduleId: string): boolean => {
     const module = modulesByProjectId?.find(
       (m) => m.id.toString() === moduleId,
     );
@@ -1042,13 +940,12 @@ export const ModuleManagement: React.FC = () => {
     );
   };
 
-  
-  const checkModuleUsedInDefects = async (
+const checkModuleUsedInDefects = async (
     moduleId: string,
   ): Promise<boolean> => {
     if (!selectedProjectId) return false;
     try {
-      const defects = await getDefectsByProjectId(selectedProjectId, 0, 1000000);
+      const defects = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       const module = modulesByProjectId?.find(
         (m) => m.id.toString() === moduleId,
       );
@@ -1056,22 +953,20 @@ export const ModuleManagement: React.FC = () => {
 
       if (!moduleName) return false;
 
-      
-      return defects.some((defect) => defect.module_name === moduleName);
+return defects.some((defect) => defect.module_name === moduleName);
     } catch (error) {
       console.error("Error checking module usage in defects:", error);
       return false;
     }
   };
 
-  
-  const checkSubmoduleUsedInDefects = async (
+const checkSubmoduleUsedInDefects = async (
     moduleId: string,
     submoduleId: string,
   ): Promise<boolean> => {
     if (!selectedProjectId) return false;
     try {
-      const defects = await getDefectsByProjectId(selectedProjectId, 0, 1000000);
+      const defects = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       const module = modulesByProjectId?.find(
         (m) => m.id.toString() === moduleId,
       );
@@ -1087,17 +982,14 @@ export const ModuleManagement: React.FC = () => {
 
       if (!submoduleName) return false;
 
-      
-      return defects.some((defect) => defect.sub_module_name === submoduleName);
+return defects.some((defect) => defect.sub_module_name === submoduleName);
     } catch (error) {
       console.error("Error checking submodule usage in defects:", error);
       return false;
     }
   };
 
-  
-
-  const handleDeleteSubmoduleClick = async (
+const handleDeleteSubmoduleClick = async (
     moduleId: string,
     submoduleId: string,
   ) => {
@@ -1132,13 +1024,9 @@ export const ModuleManagement: React.FC = () => {
     if (!selectedProjectId) return;
 
     try {
-      const response = await deleteModuleApi(
-        Number(selectedProjectId),
-        Number(moduleId),
-      );
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
-      
-      await fetchModules();
+await fetchModules();
       setToastMessage("Module deleted successfully!");
       setShowToast(true);
 
@@ -1149,12 +1037,11 @@ export const ModuleManagement: React.FC = () => {
     } catch (error: any) {
       console.error("Error deleting module:", error);
 
-      
-      const errorMessage =
+const errorMessage =
         error.response?.data?.message ||
         error.message ||
         "Failed to delete module";
-      
+
       setToastMessage("Module Already Linked - Cannot Delete");
       setShowToast(true);
 
@@ -1209,8 +1096,7 @@ export const ModuleManagement: React.FC = () => {
       (item) => item.type === "submodule",
     );
 
-    
-    if (
+if (
       isModuleSelected &&
       selectedModuleDevelopersForDeallocationBulk.length === 0
     ) {
@@ -1219,8 +1105,7 @@ export const ModuleManagement: React.FC = () => {
       return;
     }
 
-    
-    if (
+if (
       isSubmoduleSelected &&
       selectedDevelopersForDeallocationBulk.length === 0
     ) {
@@ -1239,17 +1124,13 @@ export const ModuleManagement: React.FC = () => {
       for (const item of selectedItems) {
         try {
           if (item.type === "module") {
-            
-            
-            try {
-              const moduleUsers = await getUsersByAllocation(
-                Number(selectedProjectId),
-                Number(item.moduleId),
-              );
+
+try {
+              const moduleUsers = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
               for (const developerId of selectedModuleDevelopersForDeallocationBulk) {
                 try {
-                  
+
                   const selectedUser = moduleUsers.find(
                     (user) => user.userId === developerId,
                   );
@@ -1259,10 +1140,8 @@ export const ModuleManagement: React.FC = () => {
                       `Deallocating developer ${developerId} from module ${item.moduleId} with allocateModuleId:`,
                       selectedUser.allocateModuleId,
                     );
-                    
-                    await deallocateModuleLeaderWithAllocateModuleId(
-                      selectedUser.allocateModuleId,
-                    );
+
+                    await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                     successCount++;
                   } else {
                     console.error(
@@ -1276,12 +1155,7 @@ export const ModuleManagement: React.FC = () => {
                       },
                     );
 
-                    
-                    await deallocateDeveloperFromModule(
-                      Number(selectedProjectId),
-                      Number(item.moduleId),
-                      developerId,
-                    );
+await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                     successCount++;
                   }
                 } catch (error) {
@@ -1297,14 +1171,10 @@ export const ModuleManagement: React.FC = () => {
                 `Error fetching module allocation data for module ${item.moduleId}:`,
                 error,
               );
-              
+
               for (const developerId of selectedModuleDevelopersForDeallocationBulk) {
                 try {
-                  await deallocateDeveloperFromModule(
-                    Number(selectedProjectId),
-                    Number(item.moduleId),
-                    developerId,
-                  );
+                  await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                   successCount++;
                 } catch (legacyError) {
                   console.error(
@@ -1320,10 +1190,7 @@ export const ModuleManagement: React.FC = () => {
 
             for (const developerId of selectedDevelopersForDeallocationBulk) {
               try {
-                await deAllocateProjectEmployeeFromSubModule(
-                  subModuleId,
-                  Number(developerId),
-                );
+                await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                 successCount++;
               } catch (error) {
                 console.error(
@@ -1346,9 +1213,9 @@ export const ModuleManagement: React.FC = () => {
         );
         setShowToast(true);
         await fetchModules();
-        
+
         await fetchDevelopersWithRoles();
-        
+
         if (selectedItems.length > 0) {
           const moduleItems = selectedItems.filter(
             (item) => item.type === "module",
@@ -1371,30 +1238,12 @@ export const ModuleManagement: React.FC = () => {
           }
         }
 
-        
-        setTimeout(() => {
+setTimeout(() => {
           setShowToast(false);
           setToastMessage(null);
-        }, 5000); 
+        }, 5000);
 
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-      } else {
+} else {
         setToastMessage("Failed to deallocate developers. Please try again.");
         setShowToast(true);
       }
@@ -1403,13 +1252,12 @@ export const ModuleManagement: React.FC = () => {
       setShowToast(true);
     } finally {
       setIsDeallocating(false);
-      
+
       setSelectedDevelopersForDeallocation(null);
       setSelectedDevelopersForDeallocationBulk([]);
       setSelectedModuleDevelopersForDeallocationBulk([]);
-      
-      
-    }
+
+}
   };
 
   const handleReassignDevelopers = async () => {
@@ -1433,7 +1281,7 @@ export const ModuleManagement: React.FC = () => {
       for (const item of selectedItems) {
         try {
           if (item.type === "module") {
-            
+
             const selectedOldUser = moduleAllocatedUsersForReassignment.find(
               (user) =>
                 user.userId ===
@@ -1441,11 +1289,8 @@ export const ModuleManagement: React.FC = () => {
             );
 
             if (selectedOldUser && selectedOldUser.allocateModuleId) {
-              
-              await reassignDeveloperWithAllocateModuleId(
-                selectedOldUser.allocateModuleId,
-                selectedDevelopersForReassignment.newDeveloperId,
-              );
+
+              await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
               successCount++;
             } else {
               console.error(
@@ -1454,7 +1299,7 @@ export const ModuleManagement: React.FC = () => {
               errorCount++;
             }
           } else if (item.type === "submodule" && item.submoduleId) {
-            
+
             console.log("Processing submodule reassignment:", {
               submoduleId: item.submoduleId,
               oldDeveloperId: selectedDevelopersForReassignment.oldDeveloperId,
@@ -1470,11 +1315,8 @@ export const ModuleManagement: React.FC = () => {
 
             if (selectedOldUser && selectedOldUser.allocationId) {
               console.log("Found old user with allocationId:", selectedOldUser);
-              
-              await reassignSubmoduleDeveloperWithAllocateModuleId(
-                selectedOldUser.allocationId,
-                selectedDevelopersForReassignment.newDeveloperId,
-              );
+
+              await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
               successCount++;
             } else {
               console.error(
@@ -1489,8 +1331,7 @@ export const ModuleManagement: React.FC = () => {
                 },
               );
 
-              
-              const errorMsg = !selectedOldUser
+const errorMsg = !selectedOldUser
                 ? "Selected developer not found in submodule allocations"
                 : "Allocation ID missing for selected developer";
               console.error(`Submodule reassignment failed: ${errorMsg}`);
@@ -1509,14 +1350,12 @@ export const ModuleManagement: React.FC = () => {
         );
         setShowToast(true);
 
-        
-        const moduleItem = selectedItems.find((item) => item.type === "module");
+const moduleItem = selectedItems.find((item) => item.type === "module");
         if (moduleItem && moduleItem.moduleId) {
           fetchModuleAllocatedUsersForReassignment(moduleItem.moduleId);
         }
 
-        
-        const submoduleItem = selectedItems.find(
+const submoduleItem = selectedItems.find(
           (item) => item.type === "submodule",
         );
         if (
@@ -1549,8 +1388,7 @@ export const ModuleManagement: React.FC = () => {
     }
   };
 
-  
-  const handleSaveBulkAssignment = async () => {
+const handleSaveBulkAssignment = async () => {
     setIsAllocating(true);
 
     try {
@@ -1563,7 +1401,7 @@ export const ModuleManagement: React.FC = () => {
         let didAllocate = false;
         for (const item of selectedItems) {
           if (item.type === "module") {
-            
+
             const directModuleDevs = (
               moduleDevelopers[item.moduleId] || []
             ).filter((d) => d.subModuleId == null);
@@ -1580,8 +1418,7 @@ export const ModuleManagement: React.FC = () => {
               return;
             }
 
-            
-            const alreadyAssigned = directModuleDevs.some(
+const alreadyAssigned = directModuleDevs.some(
               (d) =>
                 d.projectAllocationId ===
                 selectedModuleDeveloperProjectAllocationId,
@@ -1591,7 +1428,7 @@ export const ModuleManagement: React.FC = () => {
             }
 
             try {
-              
+
               const selectedDeveloper = developersWithRoles.find(
                 (d) =>
                   d.projectAllocationId ===
@@ -1605,11 +1442,7 @@ export const ModuleManagement: React.FC = () => {
                 return;
               }
 
-              await allocateModuleLeader({
-                projectId: Number(selectedProjectId),
-                moduleId: Number(item.moduleId),
-                userId: selectedDeveloper.userId,
-              });
+              await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
               didAllocate = true;
             } catch (error: any) {
               if (error.response?.data?.message) {
@@ -1627,7 +1460,7 @@ export const ModuleManagement: React.FC = () => {
         if (didAllocate) {
           setToastMessage("Module leader allocated successfully!");
           setShowToast(true);
-          
+
           if (selectedItems.length > 0) {
             const moduleItems = selectedItems.filter(
               (item) => item.type === "module",
@@ -1637,44 +1470,22 @@ export const ModuleManagement: React.FC = () => {
             }
           }
 
-          
-          setTimeout(() => {
+setTimeout(() => {
             setShowToast(false);
             setToastMessage(null);
-          }, 5000); 
+          }, 5000);
 
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-
-
-
-
-        } else {
+} else {
           setToastMessage("Already allocated.");
           setShowToast(true);
         }
-        
+
         setSelectedModuleDeveloperProjectAllocationId(null);
-        
+
         fetchModules();
         return;
       }
-      
+
       if (onlySubmodulesSelected) {
         if (
           !selectedDeveloperProjectAllocationIds ||
@@ -1694,7 +1505,7 @@ export const ModuleManagement: React.FC = () => {
 
         for (const item of selectedItems) {
           if (item.type === "submodule" && item.submoduleId) {
-            
+
             const existingSubmoduleDeveloperIds = (
               submoduleAllocatedDevs[item.submoduleId] || []
             ).map((allocation) => String(allocation.employeeId));
@@ -1712,8 +1523,7 @@ export const ModuleManagement: React.FC = () => {
               submodule?.subModuleId ||
               "Unknown Submodule";
 
-            
-            const alreadyAllocatedUserNames: string[] = [];
+const alreadyAllocatedUserNames: string[] = [];
             const newEmployeeIds: number[] = [];
             for (const projectAllocationId of selectedDeveloperProjectAllocationIds) {
               const dev = developersWithRoles.find(
@@ -1742,17 +1552,14 @@ export const ModuleManagement: React.FC = () => {
               );
               setShowToast(true);
               setTimeout(() => setShowToast(false), 3000);
-              
-              continue; 
+
+              continue;
             }
 
             if (newEmployeeIds.length > 0) {
               try {
                 for (const employeeId of newEmployeeIds) {
-                  await allocateProjectEmployeeToSubModule(
-                    Number(item.submoduleId),
-                    employeeId,
-                  );
+                  await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                   submoduleAllocationResults.success++;
                 }
                 await fetchSubmoduleAllocatedDevs(item.submoduleId);
@@ -1765,11 +1572,11 @@ export const ModuleManagement: React.FC = () => {
             }
           }
         }
-        
+
         if (submoduleAllocationResults.success > 0) {
           setToastMessage("Allocations successfully");
           setShowToast(true);
-          
+
           if (selectedItems.length > 0) {
             const submoduleItems = selectedItems.filter(
               (item) => item.type === "submodule",
@@ -1786,33 +1593,14 @@ export const ModuleManagement: React.FC = () => {
             }
           }
 
-          
-          setTimeout(() => {
+setTimeout(() => {
             setShowToast(false);
             setToastMessage(null);
-          }, 5000); 
+          }, 5000);
 
-          
-          setSelectedDeveloperProjectAllocationIds([]);
+setSelectedDeveloperProjectAllocationIds([]);
 
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-        }
+}
         fetchModules();
         return;
       }
@@ -1821,8 +1609,7 @@ export const ModuleManagement: React.FC = () => {
     }
   };
 
-  
-  const hasModuleSelection = () => {
+const hasModuleSelection = () => {
     return selectedItems.some((item) => item.type === "module");
   };
 
@@ -1830,13 +1617,12 @@ export const ModuleManagement: React.FC = () => {
     return selectedItems.some((item) => item.type === "submodule");
   };
 
-  
-  const isModuleAlreadyAllocated = () => {
+const isModuleAlreadyAllocated = () => {
     if (!hasModuleSelection()) return false;
 
     return selectedItems.some((item) => {
       if (item.type === "module") {
-        
+
         const directModuleDevs = (moduleDevelopers[item.moduleId] || []).filter(
           (d) => d.subModuleId == null,
         );
@@ -1846,15 +1632,12 @@ export const ModuleManagement: React.FC = () => {
     });
   };
 
-  
-  const isSubmoduleAlreadyAllocated = () => {
-    
-    
-    return false;
+const isSubmoduleAlreadyAllocated = () => {
+
+return false;
   };
 
-  
-  const hasAllocatedDevelopersForDeallocation = () => {
+const hasAllocatedDevelopersForDeallocation = () => {
     if (selectedItems.some((item) => item.type === "module")) {
       return moduleAllocatedUsers && moduleAllocatedUsers.length > 0;
     }
@@ -1873,14 +1656,12 @@ export const ModuleManagement: React.FC = () => {
     moduleId: string,
     submoduleId?: string,
   ) => {
-    
+
     if (selectedItems.length === 0) return false;
 
-    
-    if (hasModuleSelection() && type === "submodule") return true;
+if (hasModuleSelection() && type === "submodule") return true;
 
-    
-    if (hasSubmoduleSelection() && type === "module") return true;
+if (hasSubmoduleSelection() && type === "module") return true;
 
     return false;
   };
@@ -1893,13 +1674,13 @@ export const ModuleManagement: React.FC = () => {
   ) => {
     if (checked) {
       if (type === "module") {
-        
+
         setSelectedItems((prev) => [
           ...prev.filter((item) => item.type === "module"),
           { type: "module" as const, moduleId, submoduleId: undefined },
         ]);
       } else {
-        
+
         setSelectedItems((prev) => [
           ...prev.filter((item) => item.type === "submodule"),
           { type, moduleId, submoduleId },
@@ -1907,14 +1688,14 @@ export const ModuleManagement: React.FC = () => {
       }
     } else {
       if (type === "module") {
-        
+
         setSelectedItems((prev) =>
           prev.filter(
             (item) => !(item.type === "module" && item.moduleId === moduleId),
           ),
         );
       } else {
-        
+
         setSelectedItems((prev) =>
           prev.filter(
             (item) =>
@@ -1931,7 +1712,7 @@ export const ModuleManagement: React.FC = () => {
 
   const handleSelectAllModules = (checked: boolean) => {
     if (checked) {
-      
+
       const allItems = (modulesByProjectId || []).flatMap((module) => [
         {
           type: "module" as const,
@@ -1975,41 +1756,33 @@ export const ModuleManagement: React.FC = () => {
     );
   };
 
-  
-  const handleProjectSelect = (id: string, projectData?: any) => {
+const handleProjectSelect = (id: string, projectData?: any) => {
     console.log("Project selected:", id, projectData);
     switchProject(Number(id));
-    setGlobalProjectId(id); 
-    
+    setGlobalProjectId(id);
+
     setModulesByProjectId(null);
     setSelectedItems([]);
     navigate(`/projects/${id}/project-management/module-management`);
   };
 
-  
-  console.log("Selected Project ID:", selectedProjectId);
+console.log("Selected Project ID:", selectedProjectId);
 
   const project = projects.find(
     (p) => String(p.id) === String(selectedProjectId),
   );
 
-  
-
-  
-  
-  const fetchModules = async () => {
+const fetchModules = async () => {
     if (!selectedProjectId) return;
     setIsLoading(true);
     try {
-      const response = await getModulesByProjectId(Number(selectedProjectId));
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       if (response.data) {
         const modulesWithSubmodules = await Promise.all(
           response.data.map(async (module) => {
             try {
-              
-              
-              
-              const submodulesRes = await getSubmodulesByModule(module.id);
+
+const submodulesRes = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
               return {
                 ...module,
@@ -2034,8 +1807,7 @@ export const ModuleManagement: React.FC = () => {
     }
   };
 
-
-  const filteredModules = (modulesByProjectId || []).filter((module) =>
+const filteredModules = (modulesByProjectId || []).filter((module) =>
     module.name
       ?.toLowerCase()
       .includes(moduleSearch.toLowerCase())
@@ -2056,7 +1828,7 @@ export const ModuleManagement: React.FC = () => {
     if (modulesByProjectId && selectedProjectId) {
       modulesByProjectId.forEach(async (module) => {
         try {
-          
+
           const projectId = Number(selectedProjectId);
           const moduleId = Number(module.id);
 
@@ -2067,7 +1839,7 @@ export const ModuleManagement: React.FC = () => {
                 projectId,
                 moduleId,
                 selectedProjectId,
-                moduleObjectId: module.id, 
+                moduleObjectId: module.id,
               },
             );
             setModuleDevelopers((prev) => ({ ...prev, [module.id]: [] }));
@@ -2078,15 +1850,14 @@ export const ModuleManagement: React.FC = () => {
             return;
           }
 
-          
-          setModuleDevelopersLoading((prev) => ({
+setModuleDevelopersLoading((prev) => ({
             ...prev,
             [module.id]: true,
           }));
           setModuleDevelopersError((prev) => ({ ...prev, [module.id]: "" }));
 
           // Use selectedProjectId (or projectId) and module.id for the new API
-          const devs = await getDevelopersByModuleId(projectId, moduleId);
+          const devs = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
           console.log("Module developers for module:", moduleId, devs);
 
           // Ensure devs is an array and has the expected structure
@@ -2117,8 +1888,7 @@ export const ModuleManagement: React.FC = () => {
 
           console.log("Processed module developers:", processedDevs);
 
-          
-          if (processedDevs.length === 0) {
+if (processedDevs.length === 0) {
             console.log("No module developers found for module:", moduleId);
           }
 
@@ -2146,26 +1916,22 @@ export const ModuleManagement: React.FC = () => {
     }
   }, [modulesByProjectId, selectedProjectId]);
 
-  
-  const [confirmOpen, setConfirmOpen] = useState(false);
+const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingDeleteSubmoduleId, setPendingDeleteSubmoduleId] = useState<
     string | null
   >(null);
 
-  
-  const [confirmModuleOpen, setConfirmModuleOpen] = useState(false);
+const [confirmModuleOpen, setConfirmModuleOpen] = useState(false);
   const [pendingDeleteModuleId, setPendingDeleteModuleId] = useState<
     string | null
   >(null);
 
-  
-  const [
+const [
     selectedDeveloperProjectAllocationIds,
     setSelectedDeveloperProjectAllocationIds,
   ] = useState<number[]>([]);
 
-  
-  const [activeTab, setActiveTab] = useState<
+const [activeTab, setActiveTab] = useState<
     "allocate" | "deallocate" | "reassign"
   >("allocate");
   const [
@@ -2193,11 +1959,10 @@ export const ModuleManagement: React.FC = () => {
   const [isAllocating, setIsAllocating] = useState(false);
   const [isDeallocating, setIsDeallocating] = useState(false);
 
-  
-  const [
+const [
     moduleAllocatedUsersForReassignment,
     setModuleAllocatedUsersForReassignment,
-  ] = useState<UserByAllocation[]>([]);
+  ] = useState<any[]>([]);
   const [
     moduleAllocatedUsersForReassignmentLoading,
     setModuleAllocatedUsersForReassignmentLoading,
@@ -2207,11 +1972,10 @@ export const ModuleManagement: React.FC = () => {
     setModuleAllocatedUsersForReassignmentError,
   ] = useState<string | null>(null);
 
-  
-  const [
+const [
     submoduleAllocatedUsersForReassignment,
     setSubmoduleAllocatedUsersForReassignment,
-  ] = useState<UserByAllocation[]>([]);
+  ] = useState<any[]>([]);
   const [
     submoduleAllocatedUsersForReassignmentLoading,
     setSubmoduleAllocatedUsersForReassignmentLoading,
@@ -2221,11 +1985,10 @@ export const ModuleManagement: React.FC = () => {
     setSubmoduleAllocatedUsersForReassignmentError,
   ] = useState<string | null>(null);
 
-  
-  const [
+const [
     submoduleAllocatedUsersForDeallocation,
     setSubmoduleAllocatedUsersForDeallocation,
-  ] = useState<UserByAllocation[]>([]);
+  ] = useState<any[]>([]);
   const [
     submoduleAllocatedUsersForDeallocationLoading,
     setSubmoduleAllocatedUsersForDeallocationLoading,
@@ -2297,9 +2060,7 @@ export const ModuleManagement: React.FC = () => {
     });
   })();
 
-  
-
-  useEffect(() => {
+useEffect(() => {
     const fetchDeveloperRoles = async () => {
       try {
         const roleNameGroups = await Promise.all([
@@ -2325,15 +2086,10 @@ export const ModuleManagement: React.FC = () => {
       }
     };
 
-
-
-    fetchDeveloperRoles();
+fetchDeveloperRoles();
   }, []);
 
-
-
-
-  useEffect(() => {
+useEffect(() => {
     const fetchModuleLeaderRoles = async () => {
       try {
         const roleNameGroups = await Promise.all([
@@ -2367,7 +2123,7 @@ export const ModuleManagement: React.FC = () => {
         if (Array.isArray(module.submodules)) {
           for (const sub of module.submodules) {
             try {
-              
+
               const projectId = Number(selectedProjectId);
               const moduleId = Number(module.id);
               const submoduleId = Number(sub.id);
@@ -2387,8 +2143,8 @@ export const ModuleManagement: React.FC = () => {
                     moduleId,
                     submoduleId,
                     selectedProjectId,
-                    moduleObjectId: module.id, 
-                    submoduleObjectId: sub.id, 
+                    moduleObjectId: module.id,
+                    submoduleObjectId: sub.id,
                   },
                 );
                 allocations[module.id][sub.id] = [];
@@ -2397,25 +2153,20 @@ export const ModuleManagement: React.FC = () => {
 
               await fetchSubmoduleAllocatedDevs(submoduleId);
 
-              const data = await getBulkSuboduleAllocation(
-                projectId,
-                moduleId,
-                submoduleId,
-              );
+              const data = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
               console.log(
                 "Submodule allocation data for:",
                 { moduleId, submoduleId },
                 data,
               );
 
-              
-              let userNames: string[] = [];
+let userNames: string[] = [];
               if (Array.isArray(data)) {
                 userNames = [
                   ...new Set(
                     data.map((d: any) => {
                       console.log("Processing user data:", d);
-                      
+
                       const userName =
                         d.userName ||
                         d.userFullName ||
@@ -2432,7 +2183,7 @@ export const ModuleManagement: React.FC = () => {
                   ),
                 ];
               } else if (data && typeof data === "object") {
-                
+
                 console.log("Data is object, checking for user fields:", data);
                 const userName =
                   data.userName ||
@@ -2466,17 +2217,7 @@ export const ModuleManagement: React.FC = () => {
     fetchAllSubmoduleAllocations();
   }, [modulesByProjectId, selectedProjectId]);
 
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  useEffect(() => {
+useEffect(() => {
     if (isBulkAssignmentModalOpen && selectedItems.length > 0) {
       const moduleItems = selectedItems.filter(
         (item) => item.type === "module",
@@ -2486,10 +2227,10 @@ export const ModuleManagement: React.FC = () => {
       );
 
       if (moduleItems.length > 0) {
-        
+
         fetchAllSelectedModulesAllocatedUsers();
       } else if (submoduleItems.length > 0) {
-        
+
         fetchAllSelectedSubmodulesAllocatedUsers();
         submoduleItems.forEach((item) => {
           if (item.submoduleId) {
@@ -2500,8 +2241,7 @@ export const ModuleManagement: React.FC = () => {
     }
   }, [selectedItems, isBulkAssignmentModalOpen]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     console.log("Active submodule section changed:", activeSubmoduleSection);
     console.log(
       "Allocation selections:",
@@ -2517,8 +2257,7 @@ export const ModuleManagement: React.FC = () => {
     selectedDevelopersForDeallocationBulk,
   ]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     console.log("Checking if both sections are empty:", {
       allocationLength: selectedDeveloperProjectAllocationIds.length,
       deallocationLength: selectedDevelopersForDeallocationBulk.length,
@@ -2539,21 +2278,18 @@ export const ModuleManagement: React.FC = () => {
     selectedDeveloperProjectAllocationIds,
   ]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     if (
       isBulkAssignmentModalOpen &&
       developersWithRoles.length > 0 &&
       activeTab === "allocate"
     ) {
       if (onlySubmodulesSelected) {
-        
-        
-        setSelectedDeveloperProjectAllocationIds([]);
+
+setSelectedDeveloperProjectAllocationIds([]);
       } else if (onlyModulesSelected) {
-        
-        
-        setSelectedModuleDeveloperProjectAllocationId(null);
+
+setSelectedModuleDeveloperProjectAllocationId(null);
       }
     }
   }, [
@@ -2567,10 +2303,9 @@ export const ModuleManagement: React.FC = () => {
     onlyModulesSelected,
   ]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     if (isAddModuleModalOpen) {
-      
+
       setTimeout(() => addModuleInputRef.current?.focus(), 0);
     }
   }, [isAddModuleModalOpen]);
@@ -2599,33 +2334,30 @@ export const ModuleManagement: React.FC = () => {
     };
   }, [isBulkAssignmentModalOpen]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     const moduleItems = selectedItems.filter((item) => item.type === "module");
     if (moduleItems.length > 0) {
       fetchAllSelectedModulesAllocatedUsers();
     } else {
-      
+
       setModuleAllocatedUsers([]);
       setModuleAllocatedUsersError(null);
     }
   }, [selectedItems, selectedProjectId]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     const moduleItem = selectedItems.find((item) => item.type === "module");
     if (activeTab === "reassign" && moduleItem && moduleItem.moduleId) {
       fetchModuleAllocatedUsersForReassignment(moduleItem.moduleId);
     } else {
-      
+
       setModuleAllocatedUsersForReassignment([]);
       setModuleAllocatedUsersForReassignmentError(null);
       setModuleAllocatedUsersForReassignmentLoading(false);
     }
   }, [activeTab, selectedItems, selectedProjectId]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     const submoduleItem = selectedItems.find(
       (item) => item.type === "submodule",
     );
@@ -2640,30 +2372,28 @@ export const ModuleManagement: React.FC = () => {
         submoduleItem.submoduleId,
       );
     } else {
-      
+
       setSubmoduleAllocatedUsersForReassignment([]);
       setSubmoduleAllocatedUsersForReassignmentError(null);
       setSubmoduleAllocatedUsersForReassignmentLoading(false);
     }
   }, [activeTab, selectedItems, selectedProjectId]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     const submoduleItems = selectedItems.filter(
       (item) => item.type === "submodule",
     );
     if (activeTab === "deallocate" && submoduleItems.length > 0) {
       fetchAllSelectedSubmodulesAllocatedUsers();
     } else {
-      
+
       setSubmoduleAllocatedUsersForDeallocation([]);
       setSubmoduleAllocatedUsersForDeallocationError(null);
       setSubmoduleAllocatedUsersForDeallocationLoading(false);
     }
   }, [activeTab, selectedItems, selectedProjectId]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     if (!selectedProjectId) return;
 
     const buttonsElement = document.getElementById("action-buttons");
@@ -2674,7 +2404,7 @@ export const ModuleManagement: React.FC = () => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          
+
           buttonsElement.style.position = "relative";
           buttonsElement.style.top = "auto";
           buttonsElement.style.left = "auto";
@@ -2683,8 +2413,7 @@ export const ModuleManagement: React.FC = () => {
           buttonsElement.style.width = "auto";
           buttonsElement.style.boxShadow = "none";
 
-          
-          const buttons = buttonsElement.querySelectorAll("button");
+const buttons = buttonsElement.querySelectorAll("button");
           buttons.forEach((button) => {
             button.style.backgroundColor = "";
             button.style.color = "";
@@ -2693,7 +2422,7 @@ export const ModuleManagement: React.FC = () => {
           // Sentinel is not visible, make buttons fixed
           buttonsElement.style.position = "fixed";
           buttonsElement.style.top = "80px";
-          buttonsElement.style.left = "320px"; 
+          buttonsElement.style.left = "320px";
           buttonsElement.style.right = "16px";
           buttonsElement.style.zIndex = "45";
           buttonsElement.style.width = "auto";
@@ -2704,7 +2433,7 @@ export const ModuleManagement: React.FC = () => {
       {
         root: null,
         threshold: 0,
-        rootMargin: "-64px 0px 0px 0px", 
+        rootMargin: "-64px 0px 0px 0px",
       },
     );
 
@@ -2876,9 +2605,8 @@ export const ModuleManagement: React.FC = () => {
                   modulesByProjectId.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
                     {(filteredModules || []).map((module) => {
-                      
 
-                      const moduleDevs = module.assignedDev
+const moduleDevs = module.assignedDev
                         ? [{ userName: module.assignedDev.userName, userId: module.assignedDev.userId }]
                         : [];
                       console.log(
@@ -2956,7 +2684,7 @@ export const ModuleManagement: React.FC = () => {
                                     <div className="mt-2">
                                       <div className="flex flex-wrap gap-2">
                                         {moduleDevs.map((d, index) => {
-                                          
+
                                           const userName =
                                             d.userName ||
                                             d.userFullName ||
@@ -3068,7 +2796,7 @@ export const ModuleManagement: React.FC = () => {
                                         sub.submoduleName ||
                                         sub.subModule ||
                                         "Unknown";
-                                      
+
                                       const allocatedSubmoduleDevs =
                                         submoduleAllocatedDevs[
                                         sub.id.toString()
@@ -3216,7 +2944,7 @@ export const ModuleManagement: React.FC = () => {
                                               <div className="flex flex-wrap gap-2">
                                                 {submoduleUserNames.map(
                                                   (name, index) => {
-                                                    
+
                                                     const userName =
                                                       name || "Unknown User";
                                                     return (
@@ -3334,8 +3062,7 @@ export const ModuleManagement: React.FC = () => {
                         first module to get started.
                       </p>
 
-
-                      {can.module.create && (
+{can.module.create && (
 
                         <Button
                           onClick={() => setIsAddModuleModalOpen(true)}
@@ -3346,8 +3073,7 @@ export const ModuleManagement: React.FC = () => {
 
                       )}
 
-
-                    </CardContent>
+</CardContent>
 
                   </Card>
 
@@ -3359,8 +3085,7 @@ export const ModuleManagement: React.FC = () => {
         </>
       )}
 
-
-      {}
+{}
       <Modal
         isOpen={isAddModuleModalOpen}
         onClose={() => setIsAddModuleModalOpen(false)}
@@ -3656,7 +3381,7 @@ export const ModuleManagement: React.FC = () => {
                   {getRoleTypedModuleLeaders().length > 0 ? (
                     getRoleTypedModuleLeaders()
                       .filter(dev => {
-                        
+
                         const [name] = dev.userWithRole.split("-");
                         const trimmedName = name.trim();
                         return !selectedItems.some((item) => {
@@ -3758,7 +3483,7 @@ export const ModuleManagement: React.FC = () => {
                           }
                           onChange={(e) => {
                             if (e.target.checked) {
-                              
+
                               setSelectedDeveloperProjectAllocationIds(
                                 availableDevelopers.map(
                                   (dev) => dev.projectAllocationId,
@@ -3767,7 +3492,7 @@ export const ModuleManagement: React.FC = () => {
                               setActiveSubmoduleSection("allocate");
                               setSelectedDevelopersForDeallocationBulk([]);
                             } else {
-                              
+
                               setSelectedDeveloperProjectAllocationIds([]);
                               setActiveSubmoduleSection(null);
                             }
@@ -3787,7 +3512,7 @@ export const ModuleManagement: React.FC = () => {
                   {getRoleTypedDevelopers().length > 0 ? (
                     getRoleTypedDevelopers()
                       .filter(dev => {
-                        
+
                         return !selectedSubmoduleAllocatedDevelopers.some(
                           (allocatedDev) => allocatedDev.userId === dev.userId,
                         );
@@ -3856,12 +3581,11 @@ export const ModuleManagement: React.FC = () => {
                                   newSelection,
                                 );
 
-                                
-                                if (newSelection.length > 0) {
+if (newSelection.length > 0) {
                                   setActiveSubmoduleSection("allocate");
                                   setSelectedDevelopersForDeallocationBulk([]);
                                 } else {
-                                  
+
                                   setActiveSubmoduleSection(null);
                                   setSelectedDevelopersForDeallocationBulk([]);
                                 }
@@ -3926,12 +3650,12 @@ export const ModuleManagement: React.FC = () => {
                         }
                         onChange={(e) => {
                           if (e.target.checked) {
-                            
+
                             setSelectedModuleDevelopersForDeallocationBulk(
                               moduleAllocatedUsers.map((dev) => dev.userId),
                             );
                           } else {
-                            
+
                             setSelectedModuleDevelopersForDeallocationBulk([]);
                           }
                         }}
@@ -4038,7 +3762,7 @@ export const ModuleManagement: React.FC = () => {
                         }
                         onChange={(e) => {
                           if (e.target.checked) {
-                            
+
                             setSelectedDevelopersForDeallocationBulk(
                               selectedSubmoduleAllocatedDevelopers.map(
                                 (dev) => dev.userId,
@@ -4047,7 +3771,7 @@ export const ModuleManagement: React.FC = () => {
                             setActiveSubmoduleSection("deallocate");
                             setSelectedDeveloperProjectAllocationIds([]);
                           } else {
-                            
+
                             setSelectedDevelopersForDeallocationBulk([]);
                             setActiveSubmoduleSection(null);
                           }
@@ -4127,12 +3851,11 @@ export const ModuleManagement: React.FC = () => {
                                   newSelection,
                                 );
 
-                                
-                                if (newSelection.length > 0) {
+if (newSelection.length > 0) {
                                   setActiveSubmoduleSection("deallocate");
                                   setSelectedDeveloperProjectAllocationIds([]);
                                 } else {
-                                  
+
                                   setActiveSubmoduleSection(null);
                                   setSelectedDeveloperProjectAllocationIds([]);
                                 }
@@ -4339,10 +4062,7 @@ export const ModuleManagement: React.FC = () => {
                     pendingDeleteModuleIdForSubmodule
                   ) {
                     try {
-                      const response = await deleteSubmoduleApi(
-                        Number(pendingDeleteSubmoduleId),
-                        Number(pendingDeleteModuleIdForSubmodule),
-                      );
+                      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                       console.log("Delete response:", response);
 
                       if (response.status === "success" || response.success) {

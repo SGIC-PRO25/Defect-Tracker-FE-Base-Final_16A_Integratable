@@ -5,18 +5,17 @@ import { Input } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
 import { ChevronLeft, Plus, Edit2, Trash2, Briefcase } from 'lucide-react';
 import { Toast } from '../components/ui/Toast';
-import { createDesignation, Designations, getDesignations,deleteDesignation,putDesignation } from '../api/designation/designation';
 import { usePermission } from '../context/PermissionContext';
 import { OrbitProgress } from 'react-loading-indicators';
 
 const Designation: React.FC = () => {
   const navigate = useNavigate();
-  const [designations, setDesignations] = useState<Designations[]>([]);
+  const [designations, setDesignations] = useState<any[]>([]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [editingDesignation, setEditingDesignation] = useState<Designations | null>(null);
-  const [deletingDesignation, setDeletingDesignation] = useState<Designations | null>(null);
+  const [editingDesignation, setEditingDesignation] = useState<any | null>(null);
+  const [deletingDesignation, setDeletingDesignation] = useState<any | null>(null);
   const [formData, setFormData] = useState({ name: '' });
   const [nextId, setNextId] = useState(1);
   const [totalPages, setTotalPages] = useState(0)
@@ -29,10 +28,9 @@ const Designation: React.FC = () => {
     type: 'success' | 'error';
   }>({ isOpen: false, message: '', type: 'success' });
 
-  
-  const [currentPage, setCurrentPage] = useState(1);
+const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 5;
-  
+
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     setToast({ isOpen: true, message, type });
   };
@@ -40,10 +38,10 @@ const Designation: React.FC = () => {
   const fetchDesignations = async (page :number, size:number) => {
     try {
       setLoading(true)
-      const data = await getDesignations(page,size);
-      console.log('data.data:', data.data); 
+      const data = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+      console.log('data.data:', data.data);
       setTotalPages(data.data.totalPages)
-      setDesignations(data.data.content); 
+      setDesignations(data.data.content);
     } catch (error) {
       showToast('Failed to load designations.', 'error');
       setLoading(false)
@@ -55,9 +53,8 @@ const Designation: React.FC = () => {
   const [loading, setLoading] = useState(false);
 
  useEffect(() => {
-  
 
-  fetchDesignations(currentPage-1,pageSize);
+fetchDesignations(currentPage-1,pageSize);
   setToast({ isOpen: false, message: '', type: 'success' });
 }, [currentPage]);
 
@@ -65,9 +62,8 @@ const Designation: React.FC = () => {
     setFormData({ name: '' });
     setToast({ isOpen: false, message: '', type: 'success' });
   };
-  
 
- const handleCreate = async () => {
+const handleCreate = async () => {
   const trimmed = formData.name.trim();
 
   if (!trimmed) {
@@ -76,7 +72,7 @@ const Designation: React.FC = () => {
   }
 
   try {
-    const response = await createDesignation({ name: trimmed });
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
     await fetchDesignations(currentPage - 1, pageSize);
 
@@ -109,7 +105,7 @@ const Designation: React.FC = () => {
     return;
   }
   try {
-    const response = await putDesignation(editingDesignation.id, { name: trimmed }); 
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
     setDesignations(prev => prev.map(d => d.id === editingDesignation.id ? { ...d, name: trimmed } : d));
     setIsEditModalOpen(false);
     setEditingDesignation(null);
@@ -118,14 +114,14 @@ const Designation: React.FC = () => {
   } catch (error) {
     const errorMsg =error.response?.data?.message || "Failed to Change Status";
     showToast(errorMsg, "error");
-    
+
   }
 };
 
  const handleDelete = async () => {
   if (!deletingDesignation) return;
   try {
-    const response = await deleteDesignation(deletingDesignation.id); 
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
     fetchDesignations(0, pageSize)
     setIsDeleteModalOpen(false);
     setDeletingDesignation(null);
@@ -135,14 +131,14 @@ const Designation: React.FC = () => {
   }
 };
 
-  const openEditModal = (designation: Designations) => {
+  const openEditModal = (designation: any) => {
     setEditingDesignation(designation);
     setFormData({ name: designation.name });
     setIsEditModalOpen(true);
     setToast({ isOpen: false, message: '', type: 'success' });
   };
 
-  const openDeleteModal = (designation: Designations) => {
+  const openDeleteModal = (designation: any) => {
     setDeletingDesignation(designation);
     setIsDeleteModalOpen(true);
   };

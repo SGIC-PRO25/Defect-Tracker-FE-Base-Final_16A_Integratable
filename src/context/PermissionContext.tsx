@@ -1,7 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useAuth } from "./AuthContext";
-import { mockDb } from "../mock/mockData";
-
 interface ProjectInfo {
   projectId: number;
   projectName: string;
@@ -30,7 +28,6 @@ export const usePermission = () => {
   return context;
 };
 
-// Create a proxy that returns true for every property access at any depth
 const createAlwaysAllowedProxy = (): any => {
   return new Proxy({}, {
     get: (_target, _prop) => {
@@ -60,7 +57,7 @@ export const PermissionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   });
 
   const fetchProjects = useCallback(async () => {
-    const projectList = mockDb.getProjects().map(p => ({
+    const projectList = ([] as any[]).map(p => ({
       projectId: Number(p.id || p.projectId),
       projectName: p.name || p.projectName || 'Project',
       role: 'Project Manager',

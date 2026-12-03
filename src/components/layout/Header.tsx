@@ -31,8 +31,7 @@ export const Header: React.FC = () => {
     return /^\/projects\/[^/]+\/(project-management|test-cases|releases|defects)/.test(location.pathname);
   }, [location.pathname]);
 
-  
-  const checkWhatsAppStatus = async () => {
+const checkWhatsAppStatus = async () => {
     setIsWhatsAppConnected(false);
     setWhatsAppStatus('disconnected');
   };
@@ -63,14 +62,13 @@ export const Header: React.FC = () => {
     checkWhatsAppStatus();
   }, []);
 
-  
-  useEffect(() => {
+useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setShowSettingsDropdown(false);
       }
     };
-    
+
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
   }, []);
@@ -87,7 +85,7 @@ export const Header: React.FC = () => {
             <X className="w-5 h-5" />
           </button>
         </div>
-        
+
         <div className="text-center">
           {showReconnectWarning ? (
             <div className="py-8">
@@ -146,8 +144,8 @@ export const Header: React.FC = () => {
           ) : qrCode ? (
             <>
               <div className="mb-4 p-4 bg-gray-50 rounded-lg">
-                <img 
-                  src={qrCode} 
+                <img
+                  src={qrCode}
                   alt="WhatsApp QR Code"
                   className="mx-auto w-64 h-64"
                 />
@@ -205,8 +203,8 @@ export const Header: React.FC = () => {
               </div>
               <p className="text-gray-600 mb-2">Connect WhatsApp for notifications</p>
               <p className="text-gray-600 text-sm mb-4">
-                {isManualLogout 
-                  ? "Previous session was manually logged out. Click below to start fresh." 
+                {isManualLogout
+                  ? "Previous session was manually logged out. Click below to start fresh."
                   : "Click below to generate QR code and connect"}
               </p>
               <Button
@@ -309,14 +307,13 @@ export const Header: React.FC = () => {
                 )}
               </>
             )}
-            
+
             <Button variant="ghost" size="sm" className="p-2.5 rounded-xl relative">
               <Bell className="w-5 h-5" />
               <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
             </Button>
 
-            {/* Settings Dropdown */}
-            <div className="relative" ref={dropdownRef}>
+<div className="relative" ref={dropdownRef}>
               <Button
                 variant="ghost"
                 size="sm"
@@ -325,10 +322,10 @@ export const Header: React.FC = () => {
               >
                 <Settings className="w-5 h-5" />
               </Button>
-              
+
               {showSettingsDropdown && (
                 <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-gray-200 py-2 z-50 transform animate-slideDown">
-                  {/* WhatsApp Option */}
+
                   <button
                     onClick={() => {
                       setShowSettingsDropdown(false);
@@ -342,10 +339,10 @@ export const Header: React.FC = () => {
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-900">WhatsApp Connection</p>
                       <p className="text-xs text-gray-500">
-                        {whatsAppStatus === 'connected' 
-                          ? 'Connected ✓' 
-                          : isManualLogout 
-                            ? 'Manually Logged Out' 
+                        {whatsAppStatus === 'connected'
+                          ? 'Connected ✓'
+                          : isManualLogout
+                            ? 'Manually Logged Out'
                             : 'Not Connected'}
                       </p>
                     </div>
@@ -353,9 +350,9 @@ export const Header: React.FC = () => {
                       <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
                     )}
                   </button>
-                  
+
                   <div className="border-t border-gray-100 my-1"></div>
-                  
+
                   {}
                 </div>
               )}
@@ -392,7 +389,7 @@ export const Header: React.FC = () => {
       {showUserDrawer && (
         <UserDetailsDrawer user={user} onClose={() => setShowUserDrawer(false)} />
       )}
-      
+
       {showQRModal && (
         <QRModal onClose={() => {
           setShowQRModal(false);
@@ -409,47 +406,46 @@ export const Header: React.FC = () => {
           from { opacity: 0; }
           to { opacity: 1; }
         }
-        
+
         @keyframes slideUp {
-          from { 
+          from {
             opacity: 0;
             transform: translateY(20px);
           }
-          to { 
+          to {
             opacity: 1;
             transform: translateY(0);
           }
         }
-        
+
         @keyframes slideDown {
-          from { 
+          from {
             opacity: 0;
             transform: translateY(-10px);
           }
-          to { 
+          to {
             opacity: 1;
             transform: translateY(0);
           }
         }
-        
+
         .animate-fadeIn {
           animation: fadeIn 0.2s ease-out;
         }
-        
+
         .animate-slideUp {
           animation: slideUp 0.3s ease-out;
         }
-        
+
         .animate-slideDown {
           animation: slideDown 0.2s ease-out;
         }
       `}</style>
 
-
-      {showLogoutDialog && (
+{showLogoutDialog && (
   <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[9999] animate-fadeIn">
     <div className="bg-white rounded-3xl w-full max-w-md mx-4 shadow-2xl overflow-hidden animate-slideUp">
-      
+
       <div className="bg-gradient-to-r from-red-500 to-red-600 p-6 text-center">
         <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3">
           <LogOut className="w-8 h-8 text-white" />

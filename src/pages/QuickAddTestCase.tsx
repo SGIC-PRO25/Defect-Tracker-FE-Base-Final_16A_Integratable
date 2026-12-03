@@ -3,14 +3,7 @@ import { Button } from "../components/ui/Button";
 import { Modal } from "../components/ui/Modal";
 import { Toast } from "../components/ui/Toast";
 import { useApp } from "../context/AppContext";
-import { importTestCases } from "../api/importTestCase";
-import { getSeverities } from "../api/severity";
-import { getDefectTypes } from "../api/defectType";
-import { getModulesByProjectId } from "../api/module/getModule";
-import { getSubmodulesByModuleId } from "../api/submodule/submoduleget";
-import { createTestCase } from "../api/testCase/createTestcase";
 import { usePermission } from "../context/PermissionContext";
-
 
 const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: () => void }> = ({ selectedProjectId, onTestCaseAdded }) => {
   const { projects } = useApp();
@@ -31,14 +24,13 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
   const [severities, setSeverities] = useState<{ id: number; name: string; color: string }[]>([]);
   const [defectTypes, setDefectTypes] = useState<{ id: number; defectTypeName: string }[]>([]);
   const [subModules, setSubModules] = useState<any[]>([]);
-  
-  // Toast state
-  const [toast, setToast] = useState<{ isOpen: boolean; message: string; type: 'success' | 'error' }>({ 
-    isOpen: false, 
-    message: '', 
-    type: 'success' 
+
+const [toast, setToast] = useState<{ isOpen: boolean; message: string; type: 'success' | 'error' }>({
+    isOpen: false,
+    message: '',
+    type: 'success'
   });
-  
+
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     setToast({ isOpen: true, message, type });
     setTimeout(() => {
@@ -61,7 +53,7 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
     const formData = new FormData();
     formData.append("file", file);
     try {
-      const response = await importTestCases(formData, selectedProjectId);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         if (response && response.data && Array.isArray(response.data)) {
           showToast("Import successful!", "success");
           if (onTestCaseAdded) onTestCaseAdded();
@@ -115,20 +107,17 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
     setIsSubmitting(true);
 
     try {
-      const response = await createTestCase(subModuleId, payload);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       console.log("Create test case response:", response);
-      
-      
-      if (response?.status === 'Created' || 
-          response?.status === 'Success' || 
-          response?.statusCode === 201 || 
+
+if (response?.status === 'Created' ||
+          response?.status === 'Success' ||
+          response?.statusCode === 201 ||
           response?.statusCode === 200) {
-        
-        
-        showToast(response?.statusMessage || 'Test case created successfully!', "success");
-        
-        
-        setModal({
+
+showToast(response?.statusMessage || 'Test case created successfully!', "success");
+
+setModal({
           open: false,
           formData: {
             moduleId: "",
@@ -139,27 +128,25 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
             severity: "",
           },
         });
-        
-        // Reset form state
-        setSubModules([]);
-        
-        // Refresh parent component if callback exists
-        if (onTestCaseAdded) {
+
+setSubModules([]);
+
+if (onTestCaseAdded) {
           onTestCaseAdded();
         }
-        
+
         window.dispatchEvent(
           new CustomEvent("testCaseCreated", {
             detail: { projectId: selectedProjectId },
           })
         );
       } else {
-        
+
         showToast(response?.message || response?.statusMessage || 'Failed to create test case.', "error");
       }
     } catch (error: any) {
       console.error("Create test case error:", error);
-      
+
       let errorMessage = 'Failed to create test case.';
       if (error?.response?.data?.message) {
         errorMessage = error.response.data.message;
@@ -185,9 +172,8 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
     );
   };
 
-  
-  useEffect(() => {
-    getSeverities(0, 100)
+useEffect(() => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then(res => {
         console.log("Severities API response:", res);
         let severityData = [];
@@ -198,7 +184,7 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
         } else if (Array.isArray(res)) {
           severityData = res;
         }
-        
+
         const mappedSeverities = severityData.map((sev: any) => ({
           id: sev.id,
           name: sev.name,
@@ -213,9 +199,8 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
       });
   }, []);
 
-  
-  useEffect(() => {
-    getDefectTypes(0, 100)
+useEffect(() => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then(res => {
         console.log("Defect Types API response:", res);
         let defectTypeData = [];
@@ -226,7 +211,7 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
         } else if (Array.isArray(res)) {
           defectTypeData = res;
         }
-        
+
         const mappedDefectTypes = defectTypeData.map((dt: any) => ({
           id: dt.id,
           defectTypeName: dt.name || dt.defectTypeName
@@ -253,9 +238,9 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
     }
     try {
       console.log("Fetching modules for project:", selectedProjectId);
-      const res = await getModulesByProjectId(Number(selectedProjectId));
+      const res = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       console.log("Modules response:", res);
-      
+
       let modules = [];
       if (Array.isArray(res)) {
         modules = res;
@@ -266,7 +251,7 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
       } else if (res?.data?.content && Array.isArray(res.data.content)) {
         modules = res.data.content;
       }
-      
+
       const mapped = modules.map((mod: any) => ({
         id: String(mod.id),
         name: mod.moduleName || mod.name,
@@ -290,17 +275,17 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
   useEffect(() => {
     const selectedModuleId = modal.formData.moduleId;
     console.log("Selected module ID:", selectedModuleId);
-    
+
     if (!selectedModuleId) {
       setSubModules([]);
       return;
     }
-    
+
     const selectedModuleObj = projectModules.find(
       (m: any) => String(m.id) === String(selectedModuleId)
     );
     console.log("Selected module object:", selectedModuleObj);
-    
+
     if (selectedModuleObj && selectedModuleObj.submodules && selectedModuleObj.submodules.length > 0) {
       console.log("Using submodules from module object:", selectedModuleObj.submodules);
       setSubModules(selectedModuleObj.submodules);
@@ -308,7 +293,7 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
       const numericModuleId = Number(selectedModuleId);
       if (!isNaN(numericModuleId)) {
         console.log("Fetching submodules from API for module:", numericModuleId);
-        getSubmodulesByModuleId(numericModuleId)
+        Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
           .then(res => {
             console.log("Submodules API response:", res);
             let submodulesArray = [];
@@ -319,7 +304,7 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
             } else if (Array.isArray(res)) {
               submodulesArray = res;
             }
-            
+
             const mapped = submodulesArray.map((sm: any) => ({
               id: String(sm.id || sm.subModuleId),
               name: sm.subModuleName || sm.getSubModuleName || sm.name
@@ -339,8 +324,7 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
     }
   }, [modal.formData.moduleId, projectModules]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     setModal({
       open: false,
       formData: {
@@ -358,14 +342,14 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
 
   return (
     <>
-      {/* Toast Notification */}
+
       <Toast
         isOpen={toast.isOpen}
         message={toast.message}
         type={toast.type}
         onClose={() => setToast({ ...toast, isOpen: false })}
       />
-      
+
       <div>
         {can.testCase.create && <div className="relative flex items-center w-44 h-12">
           <span className="absolute left-0 flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500 shadow-md">
@@ -408,7 +392,7 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
             <span className="text-base font-medium text-gray-900 whitespace-nowrap">Add Test Case</span>
           </Button>
         </div>}
-        
+
         {modal.open && (
           <Modal
             isOpen={modal.open}
@@ -473,7 +457,7 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
                   className="hidden"
                 />
               </div>
-              
+
               <div className="border rounded-lg p-4 mb-2 relative">
                 <div className="grid grid-cols-2 gap-4">
                   {}
@@ -499,9 +483,8 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
                       ))}
                     </select>
                   </div>
-                  
-                  {/* Submodule Dropdown */}
-                  <div>
+
+<div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Sub Module <span className="text-red-500">*</span>
                     </label>
@@ -526,7 +509,7 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
                       ))}
                     </select>
                   </div>
-                  
+
                   {}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -550,9 +533,8 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
                       )}
                     </select>
                   </div>
-                  
-                  {/* Severity Dropdown - Fetched from Severity API */}
-                  <div>
+
+<div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Severity <span className="text-red-500">*</span>
                     </label>
@@ -575,9 +557,8 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
                     </select>
                   </div>
                 </div>
-                
-                {/* Description Field */}
-                <div className="mt-4">
+
+<div className="mt-4">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Description <span className="text-red-500">*</span>
                   </label>
@@ -590,7 +571,7 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
                     required
                   />
                 </div>
-                
+
                 {}
                 <div className="mt-4">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -606,7 +587,7 @@ const QuickAddTestCase: React.FC<{ selectedProjectId: string, onTestCaseAdded?: 
                   />
                 </div>
               </div>
-              
+
               {}
               <div className="flex justify-end items-center gap-3 pt-4">
                 <Button

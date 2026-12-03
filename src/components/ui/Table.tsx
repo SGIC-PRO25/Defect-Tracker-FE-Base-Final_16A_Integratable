@@ -1,6 +1,5 @@
 
 
-
 import React from 'react';
 
 interface TableProps {
@@ -58,7 +57,7 @@ export const TableBody: React.FC<TableBodyProps> = ({ children, className = '' }
 
 export const TableRow: React.FC<TableRowProps> = ({ children, className = '', onClick }) => {
   return (
-    <tr 
+    <tr
       className={`${onClick ? 'hover:bg-gray-50 cursor-pointer' : ''} transition-colors duration-150 ${className}`}
       onClick={onClick}
     >
@@ -68,12 +67,12 @@ export const TableRow: React.FC<TableRowProps> = ({ children, className = '', on
 };
 
 export const TableCell: React.FC<TableCellProps> = ({ children, className = '', header = false }) => {
-  const baseClasses = header 
+  const baseClasses = header
     ? 'px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider'
     : 'px-6 py-4 whitespace-nowrap text-sm text-gray-900';
-    
+
   const Component = header ? 'th' : 'td';
-  
+
   return (
     <Component className={`${baseClasses} ${className}`}>
       {children}

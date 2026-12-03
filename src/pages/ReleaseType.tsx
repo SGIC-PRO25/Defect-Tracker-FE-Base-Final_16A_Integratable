@@ -5,7 +5,6 @@ import { Modal } from '../components/ui/Modal';
 import { ChevronLeft, Plus, Edit2, Trash2, Rocket } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Toast } from '../components/ui/Toast';
-import {createReleaseType, deleteReleaseType, getAllReleaseTypes, updateReleaseType} from "../api/Releasetype.ts";
 
 import { usePermission } from '../context/PermissionContext.tsx';
 import { OrbitProgress } from 'react-loading-indicators';
@@ -49,12 +48,10 @@ const ReleaseType: React.FC = () => {
     const exists = releaseTypes.some(rt => rt.name.trim().toLowerCase() === formData.releaseTypeName.trim().toLowerCase());
     if (exists) { setIsCreateModalOpen(false); resetForm(); showToast('Release Type Name already exists.', 'error'); return; }
    try {
-     await createReleaseType(formData);
+     await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
      await handleGetAll();
-     
 
-     
-     setIsCreateModalOpen(false);
+setIsCreateModalOpen(false);
      resetForm();
      showToast('Release type created successfully!', 'success');
     } catch (error: any) {
@@ -66,7 +63,7 @@ const ReleaseType: React.FC = () => {
   const handleGetAll = async () =>{
     try {
       setLoading(true);
-      const response = await getAllReleaseTypes(currentPage,pageSize);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       setReleaseTypes(response.data.content);
       setTotalPage(Math.ceil((response.data.totalElements)/pageSize))
     } catch (error) {
@@ -76,8 +73,7 @@ const ReleaseType: React.FC = () => {
       setLoading(false);
     }
 
-
-  }
+}
 
   const handleEdit = async () => {
     if (!editingReleaseType) return;
@@ -86,11 +82,8 @@ const ReleaseType: React.FC = () => {
     if (exists) { setIsEditModalOpen(false); setEditingReleaseType(null); resetForm(); showToast('Release Type Name already exists.', 'error'); return; }
 
     try {
-      
-      
-      
-      
-      await updateReleaseType(editingReleaseType.id, {releaseTypeName: formData.releaseTypeName});
+
+await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       await handleGetAll();
       setIsEditModalOpen(false);
       setEditingReleaseType(null);
@@ -104,7 +97,7 @@ const ReleaseType: React.FC = () => {
   const handleDelete = async() => {
     if (!deletingReleaseType) return;
     try{
-      const response = await deleteReleaseType(deletingReleaseType.id)
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         setReleaseTypes(prev => prev.filter(rt => rt.id !== deletingReleaseType.id));
         showToast(response.statusMessage)
     }catch(error : any){

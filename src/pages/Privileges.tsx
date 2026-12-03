@@ -6,19 +6,8 @@ import { Card, CardContent, CardHeader } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
 import { Toast } from "../components/ui/Toast";
 import { Save, Shield, ChevronDown, ChevronRight, CheckSquare, Square, ChevronLeft, Lock, Key, FileText, User, Search, Filter, X } from "lucide-react";
-import { getAllUsersSimple, SimpleUser } from "../api/users/getallusers";
-import { getAllRoles } from "../api/role/viewrole";
-import { getDesignations, Designations } from "../api/designation/designation";
 import { Input } from "../components/ui/Input";
 import "../index.css"
-import {
-  addEmployeePermission,
-  addRolePermission,
-  getAllEmployeePermission,
-  getAllPrivileges,
-  getRolePermission,
-  getRolePermissionByRoleId
-} from "../api/Privileges";
 import { isAxiosError } from "axios";
 
 interface PrivilegeGroup {
@@ -98,7 +87,6 @@ interface EmployeePermissionUpdatePayload {
 
 type RolePermissionUpdatePayload = PermissionAssignmentChange[];
 
-
 const isReadPermission = (privilegeName: string): boolean => {
   return privilegeName.toUpperCase() === 'READ';
 };
@@ -162,14 +150,14 @@ const buildPrivilegeGroupsFromPermissionModules = (
     })),
   }));
 
-const getUserEntityId = (user: SimpleUser) => user.id?.toString() || user.userId.toString();
-const getUserDisplayName = (user: SimpleUser) => `${user.firstName} ${user.lastName}`;
-const getUserDropdownLabel = (user: SimpleUser) =>
+const getUserEntityId = (user: any) => user.id?.toString() || user.userId.toString();
+const getUserDisplayName = (user: any) => `${user.firstName} ${user.lastName}`;
+const getUserDropdownLabel = (user: any) =>
   user.designationName ? `${getUserDisplayName(user)} - ${user.designationName}` : getUserDisplayName(user);
 const getRoleDisplayName = (role: Role) => role.name || role.roleName || 'Unknown Role';
 
 const buildUserPrivilege = (
-  user: SimpleUser,
+  user: any,
   modules: EmployeePermissionResponse["data"] = []
 ): UserPrivilege => {
   const userId = getUserEntityId(user);
@@ -179,7 +167,7 @@ const buildUserPrivilege = (
   return {
     userId,
     userName: getUserDisplayName(user),
-    userEmail: (user as SimpleUser & { email?: string }).email || '',
+    userEmail: (user as any & { email?: string }).email || '',
     designationName: user.designationName,
     originalPrivileges: [...assignedPermissionIds],
     privileges: [...assignedPermissionIds],
@@ -245,7 +233,7 @@ const Privileges: React.FC = () => {
   const [rolePrivileges, setRolePrivileges] = useState<RolePrivilege | null>(null);
   const [userPrivileges, setUserPrivileges] = useState<UserPrivilege | null>(null);
   const [roles, setRoles] = useState<Role[]>([]);
-  const [users, setUsers] = useState<SimpleUser[]>([]);
+  const [users, setUsers] = useState<any[]>([]);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
   const [isUserMode, setIsUserMode] = useState(false); // Toggle between Role/User mode
   const [loading, setLoading] = useState(false);
@@ -259,8 +247,7 @@ const Privileges: React.FC = () => {
     setToast({ isOpen: true, message, type });
   }, []);
 
-  
-  const [userSearchTerm, setUserSearchTerm] = useState('');
+const [userSearchTerm, setUserSearchTerm] = useState('');
   const [selectedDesignations, setSelectedDesignations] = useState<string[]>([]);
   const [availableDesignations, setAvailableDesignations] = useState<string[]>([]);
   const [isDesignationDropdownOpen, setIsDesignationDropdownOpen] = useState(false);
@@ -273,8 +260,7 @@ const Privileges: React.FC = () => {
   const latestEmployeePermissionRequestRef = useRef<string | null>(null);
   const latestSourceRolePermissionRequestRef = useRef(0);
 
-
-  // Filter and search states for role mode
+// Filter and search states for role mode
   const [roleSearchTerm, setRoleSearchTerm] = useState('');
   const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false);
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null);
@@ -286,8 +272,8 @@ const Privileges: React.FC = () => {
   const loadUsers = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await getAllUsersSimple();
-      setUsers(getResponseList<SimpleUser>(response));
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+      setUsers(getResponseList<any>(response));
     } catch (error) {
       console.error('Error loading users:', error);
       showToast('Failed to load employees', 'error');
@@ -299,8 +285,8 @@ const Privileges: React.FC = () => {
   const loadDesignations = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await getDesignations(0, 100);
-      const designations = getResponseList<Designations>(response)
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+      const designations = getResponseList<any>(response)
         .map(designation => designation.name)
         .filter((designation): designation is string =>
           typeof designation === 'string' && designation.trim() !== ''
@@ -316,19 +302,16 @@ const Privileges: React.FC = () => {
     }
   }, [showToast]);
 
-  
-  const loadRoles = useCallback(async () => {
+const loadRoles = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await getAllRoles();
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
-      
-      const rolesData = getResponseList<ApiRole>(response);
+const rolesData = getResponseList<ApiRole>(response);
 
       const filteredRoles = rolesData.filter((role) => role.id !== 1);
 
-      
-      const mappedRoles: Role[] = filteredRoles.map((role) => ({
+const mappedRoles: Role[] = filteredRoles.map((role) => ({
         id: role.id?.toString() || '',
         name: role.roleName || role.name || '',
         roleName: role.roleName || role.name || '',
@@ -344,8 +327,7 @@ const Privileges: React.FC = () => {
     }
   }, [showToast]);
 
-  
-  const filteredUsers = users.filter(user => {
+const filteredUsers = users.filter(user => {
     const matchesSearch = userSearchTerm === '' ||
       `${user.firstName} ${user.lastName}`.toLowerCase().includes(userSearchTerm.toLowerCase());
     const matchesDesignation = selectedDesignations.length === 0 ||
@@ -392,7 +374,7 @@ const pendingPermissionChangeCount = buildPermissionChanges(
   originalEditablePermissionIds,
   currentEditablePermissionIds
 ).length;
-  
+
   const selectedTargetLabel = isUserMode
     ? selectedTargetCount === 1 ? 'user' : 'users'
     : selectedTargetCount === 1 ? 'role' : 'roles';
@@ -429,8 +411,7 @@ const pendingPermissionChangeCount = buildPermissionChanges(
     );
   };
 
-   
-  const handleUserToggle = async (userId: string) => {
+const handleUserToggle = async (userId: string) => {
     if (selectedUserId === userId) {
       latestEmployeePermissionRequestRef.current = null;
       latestSourceRolePermissionRequestRef.current += 1;
@@ -507,7 +488,7 @@ const pendingPermissionChangeCount = buildPermissionChanges(
     try {
       setApplyingRolePermissions(true);
       const rolePermissionResults = await Promise.allSettled(
-        nextSourceRoleIds.map(roleId => getRolePermissionByRoleId(roleId))
+        nextSourceRoleIds.map(roleId => Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })))
       );
 
       if (latestSourceRolePermissionRequestRef.current !== requestId) return;
@@ -587,8 +568,7 @@ const pendingPermissionChangeCount = buildPermissionChanges(
     await syncSourceRolePermissions(nextSourceRoleIds);
   };
 
-  
-  const removeDesignation = (designation: string) => {
+const removeDesignation = (designation: string) => {
     if (designationFilterLocked) {
       showToast('Cancel the selected user to filter by designation', 'error');
       return;
@@ -645,10 +625,10 @@ const pendingPermissionChangeCount = buildPermissionChanges(
 
 const loadPrivileges = useCallback(async () => {
   try {
-    const response = await getAllPrivileges();
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
     if (response.data && Array.isArray(response.data)) {
       setPrivilegeGroups(buildPrivilegeGroupsFromPermissionModules(response.data));
-      
+
     }
   } catch (error) {
     console.error('Error loading privileges:', error);
@@ -659,9 +639,6 @@ const loadPrivileges = useCallback(async () => {
     showToast(backendErrorMessage, 'error');
   }
 }, [showToast]);
-
-
-
 
 const loadRolePermission = async (roleId: number | string) => {
   const requestedRoleId = String(roleId);
@@ -678,7 +655,7 @@ const loadRolePermission = async (roleId: number | string) => {
 
     const role = roles.find(item => item.id === requestedRoleId);
 
-    const response = await getRolePermission(apiRoleId);
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
     if (latestRolePermissionRequestRef.current !== requestedRoleId) return;
 
@@ -717,23 +694,20 @@ const loadRolePermission = async (roleId: number | string) => {
   }
 };
 
-
-
-
 const assignRolePermission = async (
   roleId: number | string,
   newUpdates: PermissionAssignmentChange[]
 ): Promise<boolean> => {
   try{
-    
+
     const roleIdNum: number = Number(roleId);
-    
+
     if(Number.isNaN(roleIdNum)){
       showToast("Role Id is not a number", "error");
       return false;
     }
 
-    const responseMessage = (await addRolePermission(roleIdNum, newUpdates)).statusMessage;
+    const responseMessage = (await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))).statusMessage;
     showToast(responseMessage,"success");
     return true;
   }catch(error){
@@ -745,13 +719,9 @@ const assignRolePermission = async (
     return false;
   }
 
-  
-
 }
 
-
-
-  const loadAllEmployeePermission = async (employeeId: string) => {
+const loadAllEmployeePermission = async (employeeId: string) => {
     const requestedEmployeeId = String(employeeId);
     const empIdNum: number = Number(employeeId);
 
@@ -771,7 +741,7 @@ const assignRolePermission = async (
     setLoadingEmployeePermissions(true);
 
     try {
-      const response = await getAllEmployeePermission(empIdNum);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       if (latestEmployeePermissionRequestRef.current !== requestedEmployeeId) return;
 
@@ -798,9 +768,7 @@ const assignRolePermission = async (
     }
   };
 
-  
-
-  const assignEmployeePermission = async (employeeId:string, payload:EmployeePermissionUpdatePayload) =>{
+const assignEmployeePermission = async (employeeId:string, payload:EmployeePermissionUpdatePayload) =>{
 
     const empIdNum: number = Number(employeeId);
 
@@ -810,7 +778,7 @@ const assignRolePermission = async (
     }
 
     try{
-        const responseMessage = (await addEmployeePermission(empIdNum, payload)).statusMessage ;
+        const responseMessage = (await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))).statusMessage ;
         showToast(responseMessage);
 
     }catch(error){
@@ -834,8 +802,7 @@ const assignRolePermission = async (
     loadRoles();
   }, [loadPrivileges, loadUsers, loadDesignations, loadRoles]);
 
-  
-  const handleToggle = () => {
+const handleToggle = () => {
     setIsUserMode(!isUserMode);
     setIsDesignationDropdownOpen(false);
     setIsUserDropdownOpen(false);
@@ -925,7 +892,7 @@ const handleSelectedPrivilegeToggle = (privilegeId: string, moduleName?: string)
         // Non-READ permission (CREATE/UPDATE/DELETE)
         const readPermissionId = getReadPermissionIdForModule(moduleName || '', privilegeGroups);
         const hasRead = readPermissionId && newPrivileges.includes(readPermissionId);
-        
+
         if (!isCurrentlySelected) {
           // Non-READ select pannina - READ + antha permission select aaganum
           if (readPermissionId && !hasRead && !isPrivilegeLocked(readPermissionId)) {
@@ -942,16 +909,16 @@ const handleSelectedPrivilegeToggle = (privilegeId: string, moduleName?: string)
   } else {
     // Role mode - same logic
     setRolePrivileges(prev => {
-      const currentRolePrivilege = prev || (selectedRole ? buildRolePrivilege(selectedRole) : 
+      const currentRolePrivilege = prev || (selectedRole ? buildRolePrivilege(selectedRole) :
         selectedRoleId ? {
           roleId: selectedRoleId,
           roleName: 'Unknown Role',
           originalPrivileges: [],
           privileges: []
         } : null);
-      
+
       if (!currentRolePrivilege) return currentRolePrivilege;
-      
+
       let newPrivileges = [...currentRolePrivilege.privileges];
       const isCurrentlySelected = newPrivileges.includes(privilegeId);
 
@@ -965,7 +932,7 @@ const handleSelectedPrivilegeToggle = (privilegeId: string, moduleName?: string)
       } else {
         const readPermissionId = getReadPermissionIdForModule(moduleName || '', privilegeGroups);
         const hasRead = readPermissionId && newPrivileges.includes(readPermissionId);
-        
+
         if (!isCurrentlySelected) {
           if (readPermissionId && !hasRead) {
             newPrivileges.push(readPermissionId);
@@ -1031,7 +998,7 @@ const handleSelectAllGroup = (module: string) => {
     setUserPrivileges(prev => {
       if (!prev) return prev;
       let newPrivileges = [...prev.privileges];
-      
+
       if (shouldSelect) {
         // Select all permissions in module
         modifiablePrivilegeIds.forEach(id => {
@@ -1091,8 +1058,7 @@ const handleSelectAllGroup = (module: string) => {
       console.log('User permission payload ready for API integration:', updatePayload);
       await loadAllEmployeePermission(String(selectedUserId));
 
-  
-      return;
+return;
     }
 
     const updatePayload = buildRolePermissionUpdatePayload(rolePrivileges);
@@ -1700,8 +1666,7 @@ const handleSelectAllGroup = (module: string) => {
                 )
               )}
 
-              {/* Results Count */}
-              <div className="text-sm text-gray-500">
+<div className="text-sm text-gray-500">
                 {isUserMode
                   ? `${filteredUsers.length} of ${users.length} users`
                   : `${filteredRoles.length} of ${roles.length} roles`
@@ -1723,7 +1688,7 @@ const handleSelectAllGroup = (module: string) => {
                       <span>Module / Privilege</span>
 
                      <div className="relative w-[250px]">
-    <Search 
+    <Search
       className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4"
     />
 
@@ -1959,4 +1924,4 @@ const handleSelectAllGroup = (module: string) => {
   );
 };
 
-export default Privileges; 
+export default Privileges;

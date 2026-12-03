@@ -51,11 +51,11 @@ export const SmtpServerTab: React.FC = () => {
   setLoading(true);
   try {
     if (editingConfig) {
-      
+
       await updateSmtpConfig(editingConfig.id, formData);
       showToast('Configuration updated successfully', 'success');
     } else {
-      
+
       await createSmtpConfig(formData);
       showToast('Configuration created successfully', 'success');
     }
@@ -284,11 +284,11 @@ const handleToggleStatus = async (config: SmtpConfig) => {
           <Input label="SMTP Port" type="number" value={String(formData.smtpPort)} onChange={e => setFormData({ ...formData, smtpPort: Number(e.target.value) })} placeholder="587" required />
           <Input label="Username" value={formData.username} onChange={e => setFormData({ ...formData, username: e.target.value })} placeholder="your-email@gmail.com" required />
           <div className="relative">
-            <Input 
-              label="Password" 
-              type={showPassword ? "text" : "password"} 
-              value={formData.password} 
-              onChange={e => setFormData({ ...formData, password: e.target.value })} 
+            <Input
+              label="Password"
+              type={showPassword ? "text" : "password"}
+              value={formData.password}
+              onChange={e => setFormData({ ...formData, password: e.target.value })}
               placeholder={editingConfig ? "Leave blank to keep unchanged" : "••••••••"}
               required={!editingConfig}
             />

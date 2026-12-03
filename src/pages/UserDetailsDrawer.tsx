@@ -18,9 +18,8 @@ const ChangePasswordSection: React.FC<ChangePasswordSectionProps> = (user) => {
   const [showOldPassword, setShowOldPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  
-  // Toast state
-  const [toast, setToast] = useState<{
+
+const [toast, setToast] = useState<{
     isOpen: boolean;
     message: string;
     type: 'success' | 'error';
@@ -35,8 +34,7 @@ const ChangePasswordSection: React.FC<ChangePasswordSectionProps> = (user) => {
     setError('');
     setSuccess('');
 
-    // Validation
-    if (!oldPassword || !newPassword || !confirmPassword) {
+if (!oldPassword || !newPassword || !confirmPassword) {
       setToast({
         isOpen: true,
         message: 'All fields are required.',
@@ -67,8 +65,7 @@ const ChangePasswordSection: React.FC<ChangePasswordSectionProps> = (user) => {
     } catch (error: any) {
       console.error('Change password error:', error);
 
-      
-      let errorMessage = 'Error changing password. Please try again.';
+let errorMessage = 'Error changing password. Please try again.';
       if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
       } else if (error.response?.status === 400) {
@@ -118,7 +115,7 @@ const ChangePasswordSection: React.FC<ChangePasswordSectionProps> = (user) => {
               {showOldPassword ? <FiEye /> : <FiEyeOff />}
             </button>
           </div>
-          
+
           <div className="relative">
             <input
               type={showNewPassword ? "text" : "password"}
@@ -136,7 +133,7 @@ const ChangePasswordSection: React.FC<ChangePasswordSectionProps> = (user) => {
               {showNewPassword ? <FiEye /> : <FiEyeOff />}
             </button>
           </div>
-          
+
           <div className="relative">
             <input
               type={showConfirmPassword ? "text" : "password"}
@@ -154,7 +151,7 @@ const ChangePasswordSection: React.FC<ChangePasswordSectionProps> = (user) => {
               {showConfirmPassword ? <FiEye /> : <FiEyeOff />}
             </button>
           </div>
-          
+
           <div className="flex gap-2">
             <Button type="submit" variant="primary" size="sm" disabled={loading}>
               {loading ? 'Changing...' : 'Submit'}
@@ -165,7 +162,7 @@ const ChangePasswordSection: React.FC<ChangePasswordSectionProps> = (user) => {
           </div>
         </form>
       )}
-      
+
       {}
       <Toast
         message={toast.message}

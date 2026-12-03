@@ -5,10 +5,7 @@ import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { ChevronLeft, Users, User, ChevronDown, ChevronUp, Search, Filter } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { getProjectAllocationHistory } from '../api/projectAllocationHistory/projectAllocationHistory';
-import { getAllRoles } from '../api/role/viewrole';
 import * as Select from '@radix-ui/react-select';
-import { useAccessibleProjects } from '../api/useAccessibleProjects';
 import { formatDateTime } from '../utils/formatDateTime';
 import ProjectSelector from '../components/ui/ProjectSelector';
 
@@ -47,17 +44,13 @@ interface Role {
   updatedAt?: string;
 }
 
-
 const ProjectAllocationHistory: React.FC = () => {
-  
+
   const navigate = useNavigate();
   const { projectId } = useParams();
   const { selectedProjectId: contextProjectId, setSelectedProjectId: setContextProjectId } = useApp();
 
-  
-  
-  
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(contextProjectId || null);
+const [selectedProjectId, setSelectedProjectId] = useState<string | null>(contextProjectId || null);
 
   const [expandedUser, setExpandedUser] = useState<number | null>(null);
   const [allocationHistory, setAllocationHistory] = useState<ProjectAllocationHistory[]>([]);
@@ -65,23 +58,22 @@ const ProjectAllocationHistory: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const scrollRef = React.useRef<HTMLDivElement>(null);
-  
+
   const [roleFilter, setRoleFilter] = useState<string>('all');
   const [roles, setRoles] = useState<Role[]>([]);
   const [rolesLoading, setRolesLoading] = useState(false);
   const [rolesError, setRolesError] = useState<string | null>(null);
-  
 
-  const {
+const {
   projects: accessibleProjects,
   switchProject,
-} = useAccessibleProjects();
+} = ({ projects: [], switchProject: () => {}, selectedProjectId: null, isLoading: false } as any);
 
 useEffect(() => {
   if (selectedProjectId) {
     setLoading(true);
 
-    getProjectAllocationHistory(Number(selectedProjectId))
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((response: any) => {
         let historyData = [];
 
@@ -121,21 +113,16 @@ useEffect(() => {
   }
 }, [selectedProjectId]);
   console.log("Allocation Historyqqq:", allocationHistory);
-  
 
-  // Update selectedProjectId when contextProjectId changes
-  useEffect(() => {
+useEffect(() => {
     if (contextProjectId && contextProjectId !== selectedProjectId) {
       setSelectedProjectId(contextProjectId);
     }
   }, [contextProjectId, selectedProjectId]);
 
-
-
-  // Fetch roles from API
-  useEffect(() => {
+useEffect(() => {
     setRolesLoading(true);
-    getAllRoles()
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
   .then((response: any) => {
     let roleArray = [];
     if (response?.data?.data && Array.isArray(response.data.data)) {
@@ -156,8 +143,7 @@ useEffect(() => {
       .finally(() => setRolesLoading(false));
   }, []);
 
-  // Only show active projects
- const currentProject = useMemo(
+const currentProject = useMemo(
   () => accessibleProjects.find(p => String(p.id) === String(selectedProjectId)),
   [selectedProjectId, accessibleProjects]
 );
@@ -194,10 +180,6 @@ useEffect(() => {
     }
   };
 
-
-
-  
-
 const handleProjectSelect = (id: string) => {
   switchProject(Number(id));
 
@@ -230,10 +212,7 @@ const handleProjectSelect = (id: string) => {
   });
 }, [allocationHistory, searchTerm, roleFilter]);
 
- 
-
-
-  return (
+return (
     <div className="max-w-6xl mx-auto p-6">
       {}
       <div className="mb-6">
@@ -335,8 +314,7 @@ const handleProjectSelect = (id: string) => {
   </CardContent>
 </Card>
 
-
-      {}
+{}
       <Card>
         <CardHeader>
           <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
@@ -364,7 +342,7 @@ const handleProjectSelect = (id: string) => {
                     <CardContent className="p-0">
                       {}
                       {user && Array.isArray(user.allocations) && user.allocations.length > 0 && (
-                        <div 
+                        <div
                           key={user.userId + '-' + user.allocations[0].id}
                           className="p-4 cursor-pointer hover:bg-gray-50 transition-colors"
                           onClick={() => setExpandedUser(isExpanded ? null : user.userId)}
@@ -381,7 +359,7 @@ const handleProjectSelect = (id: string) => {
                               </div>
                               <div>
                                 <h4 className="font-semibold text-gray-900">{user.allocations[0].firstName} {user.allocations[0].lastName}</h4>
-                     
+
                               </div>
                             </div>
                           </div>
@@ -409,8 +387,7 @@ const handleProjectSelect = (id: string) => {
                         </div>
                       )}
 
-                      {/* Expanded History: allocations and deallocations sorted by startDate */}
-                      {isExpanded && (
+{isExpanded && (
                         <div className="border-t border-gray-200 bg-gray-50">
                           <div className="p-4">
                             <h5 className="font-semibold text-gray-900 mb-3">Allocation History</h5>

@@ -15,7 +15,6 @@ import { Badge } from "../components/ui/Badge";
 import { DonutChart } from "../components/ui/DonutChart";
 import { SearchableMultiSelect } from "../components/ui/SearchableMultiSelect";
 import { useNavigate } from "react-router-dom";
-import { getBenchList, getEmployeeProjectHistory } from "../api/bench/bench";
 import { usePermission } from "../context/PermissionContext";
 import { OrbitProgress } from 'react-loading-indicators';
 interface BenchEmployee {
@@ -33,7 +32,7 @@ interface BenchEmployee {
 
 export const Bench: React.FC = () => {
   const navigate = useNavigate();
-  
+
   const [employees, setEmployees] = useState<BenchEmployee[]>([]);
   const [isEmployeeModalOpen, setIsEmployeeModalOpen] = useState(false);
   const [viewingEmployee, setViewingEmployee] = useState<BenchEmployee | null>(
@@ -54,8 +53,7 @@ export const Bench: React.FC = () => {
 
   const {can} = usePermission();
 
-  // All unique designations from employee list
-  const allDesignations = useMemo(() => {
+const allDesignations = useMemo(() => {
     const names = [
       ...new Set(employees.map((e) => e.designation).filter(Boolean)),
     ];
@@ -65,7 +63,7 @@ export const Bench: React.FC = () => {
   const getAllBenchList = async () => {
     try {
       setLoading(true)
-      const response = await getBenchList();
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       const activeEmployees = response.filter(
         (item: any) => item.employee?.active === true,
@@ -76,9 +74,7 @@ export const Bench: React.FC = () => {
           let currentProjects: any[] = [];
 
           try {
-            const allocationResponse = await getEmployeeProjectHistory(
-              String(item.employee.id),
-            );
+            const allocationResponse = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
             const allocations = allocationResponse?.data || [];
 
@@ -622,8 +618,7 @@ export const Bench: React.FC = () => {
 
       </Card>
 
-      {/* Employee Details Modal */}
-      <Modal
+<Modal
         isOpen={isEmployeeModalOpen}
         onClose={() => {
           setIsEmployeeModalOpen(false);

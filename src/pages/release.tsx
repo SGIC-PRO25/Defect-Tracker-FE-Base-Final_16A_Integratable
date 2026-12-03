@@ -3,7 +3,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Card, CardContent } from '../components/ui/Card';
 import { Rocket, ListChecks } from 'lucide-react';
 
-
 export const Releases: React.FC = () => {
   const navigate = useNavigate();
   const { projectId } = useParams();

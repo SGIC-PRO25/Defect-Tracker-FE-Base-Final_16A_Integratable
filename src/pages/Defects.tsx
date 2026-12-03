@@ -1,7 +1,5 @@
 import { Pie as ChartJSPie } from "react-chartjs-2";
 import React, { useEffect, useState } from "react";
-import { deleteDefectById } from "../api/defect/delete_defect";
-import { getAllSubmoduleAllocatedDevBySubmoduleId } from "../api/subModuleDevAlloc";
 import { ReassignDefects } from '../pages/ReassignDefects';
 import {
   Plus,
@@ -23,51 +21,15 @@ import { Modal } from "../components/ui/Modal";
 import { SearchableMultiSelect } from "../components/ui/SearchableMultiSelect";
 import { useApp } from "../context/AppContext";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { importDefects } from "../api/importTestCase";
-import { getAllPriorities, Priority } from "../api/priority";
-import { getAllDefectStatuses, DefectStatus } from "../api/defectStatus";
-import { getNextStatuses } from "../api/workflow";
-import { getDefectTypes } from "../api/defectType";
-import { getSeverities } from "../api/severity";
 import { ProjectSelector } from "../components/ui/ProjectSelector";
-import { FilteredDefect } from "../api/defect/filterDefectByProject";
-import { getModulesByProjectId } from "../api/module/getModule";
-import { getSubmodulesByModuleId } from "../api/submodule/submoduleget";
-import { getActiveReleasesByProject } from "../api/releaseView/getActiveReleasesByProject";
-import {
-  filterDefects,
-  getDefectsByProjectId,
-} from "../api/defect/filterDefectByProject";
-import { getAllUsersSimple } from "../api/users/getallusers";
-
-import { updateDefectById } from "../api/defect/updateDefect";
-import {
-  ProjectRelease,
-} from "../api/releaseView/ProjectReleaseCardView";
-import { addDefects } from "../api/defect/addNewDefect";
-import {
-  getDefectHistoryByDefectId,
-  DefectHistoryEntry as RealDefectHistoryEntry,
-} from "../api/defect/defectHistory";
-
 
 import AlertModal from "../components/ui/AlertModal";
-import { getDefectSeveritySummary } from "../api/dashboard/dash_get";
-
-import { getDevelopersWithRolesByProjectId } from "../api/bench/projectAllocation";
-import { getActiveRelease } from "../api/releaseView/getActiveRelease";
 import { useAuth } from "../context/AuthContext";
-import { createComment } from "../api/comment/createComment";
-import { updateComment } from "../api/comment/createComment";
-import { getCommentsByDefectId } from "../api/comment/comment";
-import { mockDb } from "../mock/mockData";
 import { usePermission } from "../context/PermissionContext";
-import { useAccessibleProjects } from "../api/useAccessibleProjects";
 import { useSearchParams } from 'react-router-dom';
 import { OrbitProgress } from "react-loading-indicators";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
-
 
 const ConfirmModal = ({
   isOpen,
@@ -123,8 +85,7 @@ export const Defects: React.FC = () => {
     employees,
   } = useApp();
 
-  
-  const [selectedProjectId, setSelectedProjectIdLocal] = React.useState<
+const [selectedProjectId, setSelectedProjectIdLocal] = React.useState<
     string | null
   >(projectId || null);
 
@@ -135,11 +96,10 @@ export const Defects: React.FC = () => {
   const [isImporting, setIsImporting] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
-  
-  const [backendDefects, setBackendDefects] = React.useState<FilteredDefect[]>(
+const [backendDefects, setBackendDefects] = React.useState<any[]>(
     [],
   );
-  
+
   const [statusMap, setStatusMap] = React.useState<Record<number, string>>({});
   const [severityMap, setSeverityMap] = React.useState<Record<number, string>>(
     {},
@@ -154,12 +114,11 @@ export const Defects: React.FC = () => {
   >({});
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingDefect, setEditingDefect] = useState<FilteredDefect | null>(
+  const [editingDefect, setEditingDefect] = useState<any | null>(
     null,
   );
 
-  
-  const [alert, setAlert] = useState<{ open: boolean; message: string }>({
+const [alert, setAlert] = useState<{ open: boolean; message: string }>({
     open: false,
     message: "",
   });
@@ -167,7 +126,7 @@ export const Defects: React.FC = () => {
   const closeAlert = () => setAlert({ open: false, message: "" });
   const [searchParams] = useSearchParams();
   const viewDefectId = searchParams.get('view');
-  // Add state for defect severity summary from API
+
   const [defectSeveritySummary, setDefectSeveritySummary] = useState<any>(null);
   const [loadingSeveritySummary, setLoadingSeveritySummary] = useState(false);
   const [severitySummaryError, setSeveritySummaryError] = useState<
@@ -181,14 +140,14 @@ export const Defects: React.FC = () => {
         showAlert('Please select at least one defect to reassign.');
         throw new Error('Please select at least one defect to reassign.');
       }
-      
+
       if (!assignedToId) {
         showAlert('Please select a developer to reassign to.');
         throw new Error('Please select a developer to reassign to.');
       }
 
       defectIds.forEach((id: any) => {
-        mockDb.updateDefect(Number(id), { assignedToId: Number(assignedToId) });
+        undefined;
       });
 
       const successMessage = `Successfully reassigned ${defectIds.length} defect(s)`;
@@ -197,9 +156,9 @@ export const Defects: React.FC = () => {
       return { status: 'Success', message: successMessage };
     } catch (error: any) {
       console.error('❌ Bulk reassign error:', error);
-      
+
       let errorMessage = 'Failed to reassign defects. Please try again.';
-      
+
       if (error.response) {
         const { status, data } = error.response;
         if (data?.message) {
@@ -222,14 +181,13 @@ export const Defects: React.FC = () => {
       } else if (error.message) {
         errorMessage = error.message;
       }
-      
+
       showAlert(`❌ ${errorMessage}`);
       throw new Error(errorMessage);
     }
   };
 
-
-  // Add state for developers for the filter dropdown
+// Add state for developers for the filter dropdown
   const [projectDevelopers, setProjectDevelopers] = useState<
     { id: number; name: string; role?: string }[]
   >([]);
@@ -242,7 +200,7 @@ export const Defects: React.FC = () => {
   // For Add Defect modal: fetch only the active release for the selected project
   const [activeRelease, setActiveRelease] = React.useState<any>(null);
 
-  const [releasesData, setReleasesData] = useState<ProjectRelease[]>([]);
+  const [releasesData, setReleasesData] = useState<any[]>([]);
   const [formData, setFormData] = useState({
     defectId: "",
     id: "",
@@ -311,7 +269,7 @@ export const Defects: React.FC = () => {
   const [statusEditValue, setStatusEditValue] = useState<string>("new");
   const [statusEditComment, setStatusEditComment] = useState<string>("");
   const [viewingDefectHistory, setViewingDefectHistory] = useState<
-    RealDefectHistoryEntry[]
+    any[]
   >([]);
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [isEditingRejectionComment, setIsEditingRejectionComment] =
@@ -321,7 +279,7 @@ export const Defects: React.FC = () => {
   const [originalStatusId, setOriginalStatusId] = useState<string>("");
   const [selectedNextStatusId, setSelectedNextStatusId] = useState<string>("");
 
-  const [priorities, setPriorities] = useState<Priority[]>([]);
+  const [priorities, setPriorities] = useState<any[]>([]);
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -330,7 +288,7 @@ export const Defects: React.FC = () => {
   const [statusError, setStatusError] = useState<string | null>(null);
 
   // State for next available statuses based on current status
-  const [nextStatuses, setNextStatuses] = useState<DefectStatus[]>([]);
+  const [nextStatuses, setNextStatuses] = useState<any[]>([]);
   const [isNextStatusLoading, setIsNextStatusLoading] = useState(false);
   const [nextStatusError, setNextStatusError] = useState<string | null>(null);
 
@@ -394,7 +352,7 @@ export const Defects: React.FC = () => {
 
   const loadWorkflowStartStatus = async () => {
     try {
-      const statuses = mockDb.getStatuses();
+      const statuses = ([] as any[]);
       if (statuses.length > 0) {
         setWorkflowStartStatusId(statuses[0].id.toString());
       }
@@ -408,48 +366,42 @@ export const Defects: React.FC = () => {
   }, []);
   const commentsContainerRef = React.useRef<HTMLDivElement>(null);
 
-  
-  useEffect(() => {
+useEffect(() => {
     if (commentsContainerRef.current) {
       commentsContainerRef.current.scrollTop =
         commentsContainerRef.current.scrollHeight;
     }
   }, [commentsByDefectId, activeCommentsDefectId, isCommentsLoading]);
-  const { projects, switchProject } = useAccessibleProjects();
+  const { projects, switchProject } = ({ projects: [], switchProject: () => {}, selectedProjectId: null, isLoading: false } as any);
 
-  
-  
-
-  React.useEffect(() => {
+React.useEffect(() => {
     if (projectId) setSelectedProjectIdLocal(projectId);
   }, [projectId]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedFilters(filters);
-    }, 300); 
+    }, 300);
 
     return () => clearTimeout(timer);
   }, [filters]);
 
-  
-  React.useEffect(() => {
-    getSeverities().then((res) =>
+React.useEffect(() => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then((res) =>
       setSeverityMap(
         Object.fromEntries(
           (res.data.content || []).map((s: any) => [s.id, s.name]),
         ),
       ),
     );
-    getAllPriorities().then((res) =>
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then((res) =>
       setPriorityMap(
         Object.fromEntries(
           (res.data.content || []).map((p: any) => [p.id, p.name]),
         ),
       ),
     );
-    getDefectTypes().then((res) =>
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then((res) =>
       setTypeMap(
         Object.fromEntries(
           (res.data.content || []).map((t: any) => [t.id, t.name]),
@@ -458,8 +410,7 @@ export const Defects: React.FC = () => {
     );
   }, []);
 
-  
-  useEffect(() => {
+useEffect(() => {
     if (!selectedProjectId) {
       setProjectDevelopers([]);
       return;
@@ -470,7 +421,7 @@ export const Defects: React.FC = () => {
       selectedProjectId,
     );
 
-    getDevelopersWithRolesByProjectId(selectedProjectId)
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((data) => {
         console.log("DEVELOPERS FULL:", JSON.stringify(data));
         console.log("Developers API response for filter:", data);
@@ -485,7 +436,7 @@ export const Defects: React.FC = () => {
         }
 
         const mappedDevelopers = developers.map((dev: any) => ({
-          id: dev.employeeId || dev.userId || dev.id, 
+          id: dev.employeeId || dev.userId || dev.id,
           name:
             dev.firstName && dev.lastName
               ? `${dev.firstName} ${dev.lastName}`.trim()
@@ -502,25 +453,24 @@ export const Defects: React.FC = () => {
       });
   }, [selectedProjectId]);
 
-  
-  React.useEffect(() => {
+React.useEffect(() => {
     if (!selectedProjectId) return;
-    getAllDefectStatuses().then((statuses) => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then((statuses) => {
       setStatusMap(
         Object.fromEntries(
           (statuses.data || []).map((s: any) => [s.id, s.statusName]),
         ),
       );
     });
-    getModulesByProjectId(selectedProjectId).then((modules) => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then((modules) => {
       setModuleMap(
         Object.fromEntries(
           (modules.data || []).map((m: any) => [m.id, m.name]),
         ),
       );
-      
+
       Promise.all(
-        (modules.data || []).map((m: any) => getSubmodulesByModuleId(m.id)),
+        (modules.data || []).map((m: any) => Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))),
       )
         .then((submoduleResults) => {
           const subMap: Record<string, string> = {};
@@ -534,12 +484,10 @@ export const Defects: React.FC = () => {
         .catch(() => setSubmoduleMap({}));
     });
   }, [selectedProjectId]);
-  
-  
-  
-  React.useEffect(() => {
+
+React.useEffect(() => {
     if (!selectedProjectId) return;
-    getModulesByProjectId(selectedProjectId)
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         const moduleData = res.data?.data || res.data || [];
         setModules(
@@ -554,16 +502,14 @@ export const Defects: React.FC = () => {
         setModules([]);
       });
   }, [selectedProjectId]);
-  
-  
-  const saveEditedComment = async (comment: any, commentId: string) => {
+
+const saveEditedComment = async (comment: any, commentId: string) => {
     if (editingCommentText.trim()) {
       try {
-        
-        await updateComment(comment.id, editingCommentText);
 
-        
-        setCommentsByDefectId((prev) => {
+        await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+
+setCommentsByDefectId((prev) => {
           const updatedComments = prev[activeCommentsDefectId].map((c) =>
             c.timestamp === comment.timestamp && c.userId === comment.userId
               ? { ...c, text: editingCommentText }
@@ -666,7 +612,7 @@ const formatTimeWithoutMs = (timeStr: string) => {
 
     if (!hasFilters) {
       // No filters applied - use the project-specific API
-      getDefectsByProjectId(Number(selectedProjectId), currentPage - 1, defectsPerPage, filters.search)
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .then((response) => {
           const defectsData =
             response?.content ||
@@ -812,9 +758,8 @@ const formatTimeWithoutMs = (timeStr: string) => {
         }
       }
 
-
-      // Use the filter API
-      filterDefects(filterParams, currentPage - 1, defectsPerPage)
+// Use the filter API
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .then((data) => {
           console.log("filterDefects returned:", data);
 
@@ -879,7 +824,7 @@ const filteredDefects = backendDefects.filter((d) => {
     try {
       if (!selectedProject) return;
 
-      const data = await getActiveReleasesByProject(selectedProject);
+      const data = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       console.warn("Active Release data:", data);
       setReleasesData(Array.isArray(data) ? data : []);
     } catch (error) {
@@ -897,7 +842,7 @@ const filteredDefects = backendDefects.filter((d) => {
       setIsNextStatusLoading(true);
       setNextStatusError(null);
 
-      const response = await getNextStatuses(fromStatusId);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       const mappedStatuses = (response.data || []).map((item: any) => ({
         id: item.toStatus.id,
@@ -919,8 +864,7 @@ const filteredDefects = backendDefects.filter((d) => {
     fetchReleaseData(selectedProjectId);
   }, [selectedProjectId]);
 
-  
-  const handleProjectSelect = (id: string) => {
+const handleProjectSelect = (id: string) => {
     console.log("handleProjectSelect called");
     console.log("Selected ID:", id);
 
@@ -929,8 +873,7 @@ const filteredDefects = backendDefects.filter((d) => {
     navigate(`/projects/${id}/defects`);
   };
 
-  
-  const getNextDefectId = () => {
+const getNextDefectId = () => {
     const projectDefects = defects.filter((d) => d.projectId === projectId);
     const ids = projectDefects
       .map((d) => d.id)
@@ -987,7 +930,7 @@ const filteredDefects = backendDefects.filter((d) => {
         );
       }
 
-      response = await addDefects(form as any);
+      response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       console.warn("📡 Add defect API response:", response);
 
       // Check for success - API returns "Success" (uppercase) or statusCode 2000
@@ -1172,7 +1115,7 @@ const filteredDefects = backendDefects.filter((d) => {
           form.append("attachmentFile", attachmentFile);
         }
 
-        response = await updateDefectById(defectIdForApi, form);
+        response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         const responseData =
           response && (response as any).data
             ? (response as any).data
@@ -1275,7 +1218,7 @@ const filteredDefects = backendDefects.filter((d) => {
     }
   };
 
-  const handleEdit = async (defect: FilteredDefect) => {
+  const handleEdit = async (defect: any) => {
     console.warn("EDIT DEFECT FULL:", defect);
 
     const defectSubModuleId =
@@ -1291,7 +1234,7 @@ const filteredDefects = backendDefects.filter((d) => {
 
     if (!moduleId && defectSubModuleId) {
       for (const module of modules) {
-        const res = await getSubmodulesByModuleId(Number(module.id));
+        const res = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
         const list = res.data || [];
 
@@ -1406,7 +1349,7 @@ const filteredDefects = backendDefects.filter((d) => {
 
     if (moduleId) {
       try {
-        const res = await getSubmodulesByModuleId(Number(moduleId));
+        const res = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
         const mapped = (res.data || []).map((sm: any) => ({
           id: sm.id?.toString() || sm.subModuleId?.toString(),
@@ -1437,7 +1380,7 @@ const filteredDefects = backendDefects.filter((d) => {
     setStatusError(null);
 
     try {
-      const statusData = mockDb.getStatuses();
+      const statusData = ([] as any[]);
       const mappedStatuses = statusData.map((s: any) => ({
         id: s.id,
         statusName: s.name || s.statusName,
@@ -1483,7 +1426,7 @@ const filteredDefects = backendDefects.filter((d) => {
         closeDeleteConfirm();
         return;
       }
-      const response = await deleteDefectById(defect.id.toString());
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       if (response.status === "Success" || response.statusCode === 2000) {
         showAlert("Defect deleted successfully.");
         await fetchData();
@@ -1780,7 +1723,7 @@ const filteredDefects = backendDefects.filter((d) => {
   // Fetch modules when project changes
   React.useEffect(() => {
     if (!selectedProjectId) return;
-    getModulesByProjectId(selectedProjectId)
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         setModules(
           (res.data || []).map((m: any) => ({
@@ -1802,7 +1745,7 @@ const filteredDefects = backendDefects.filter((d) => {
       setFormData((f) => ({ ...f, subModuleId: "" }));
       return;
     }
-    getSubmodulesByModuleId(Number(formData.moduleId))
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         const mapped = (res.data || []).map((sm: any) => ({
           id: sm.id?.toString() || sm.subModuleId?.toString(),
@@ -1843,7 +1786,7 @@ const filteredDefects = backendDefects.filter((d) => {
     // Fetch submodules for all selected modules
     Promise.all(
       selectedModules.map((module) =>
-        getSubmodulesByModuleId(Number(module.id))
+        Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
           .then((res) => ({
             moduleId: module.id,
             name: module.name,
@@ -1896,7 +1839,7 @@ const filteredDefects = backendDefects.filter((d) => {
   // Fetch severities and defect types on mount (only once)
   // Replace the existing useEffect that fetches severities, defect types, priorities, and statuses
   React.useEffect(() => {
-    getSeverities()
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         // Handle nested data structure
         const severityData = res.data?.content || res.data || [];
@@ -1907,7 +1850,7 @@ const filteredDefects = backendDefects.filter((d) => {
         setSeverities([]);
       });
 
-    getDefectTypes()
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         const typeData = res.data?.content || res.data || [];
         setDefectTypes(Array.isArray(typeData) ? typeData : []);
@@ -1917,7 +1860,7 @@ const filteredDefects = backendDefects.filter((d) => {
         setDefectTypes([]);
       });
 
-    getAllPriorities()
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         console.warn("Priority API response:", res);
         // Handle different response structures
@@ -1981,7 +1924,7 @@ const filteredDefects = backendDefects.filter((d) => {
       // Show loading state
       setIsImporting(true);
 
-      const response = await importDefects(formData, selectedProjectId);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       console.warn("📡 Import API response:", {
         status: response.status,
@@ -2127,18 +2070,16 @@ const filteredDefects = backendDefects.filter((d) => {
 
         let failureMessage = "Import failed: Unknown error";
 
-        
-        if (response.message) {
+if (response.message) {
           failureMessage = `Import failed: ${response.message}`;
           console.warn("🔔 Using backend message:", response.message);
         }
 
-        
-        if (
+if (
           response.data &&
           failureMessage === "Import failed: Unknown error"
         ) {
-          
+
           if (
             response.data.validationErrors &&
             Array.isArray(response.data.validationErrors)
@@ -2313,14 +2254,13 @@ const filteredDefects = backendDefects.filter((d) => {
           failureMessage = `Import failed: ${response.message}`;
         }
 
-        
-        if (
+if (
           (response.status === "Failure" ||
             response.status === "failure" ||
             response.status === "error") &&
           failureMessage === "Import failed: Unknown error"
         ) {
-          
+
           if (
             response.message?.includes("invalid file") ||
             response.message?.includes("Invalid file")
@@ -2337,13 +2277,12 @@ const filteredDefects = backendDefects.filter((d) => {
           ) {
             failureMessage = `Import failed: File size issue. ${response.message}`;
           } else {
-            
+
             failureMessage = `Import failed: ${response.message || "Unknown error"}`;
           }
         }
 
-        
-        if (
+if (
           response.statusCode &&
           failureMessage === "Import failed: Unknown error"
         ) {
@@ -2360,10 +2299,10 @@ const filteredDefects = backendDefects.filter((d) => {
             failureMessage =
               "Import failed: Data validation error. Please check your file content.";
           } else if (response.statusCode >= 500 && response.statusCode < 5000) {
-            
+
             failureMessage = `Import failed: Server error (${response.statusCode}). Please try again later.`;
           } else {
-            
+
             failureMessage =
               "Import failed: Please check your file and try again.";
           }
@@ -2375,16 +2314,15 @@ const filteredDefects = backendDefects.filter((d) => {
     } catch (error: any) {
       console.error("❌ Import error:", error);
 
-      
-      let errorMessage = "Failed to import defects. Please try again.";
+let errorMessage = "Failed to import defects. Please try again.";
 
       if (error.response) {
-        
+
         const { status, data } = error.response;
         console.error("📡 Server error response:", { status, data });
 
         if (data) {
-          
+
           if (data.validationErrors && Array.isArray(data.validationErrors)) {
             const validationErrors = data.validationErrors
               .slice(0, 3)
@@ -2433,11 +2371,11 @@ const filteredDefects = backendDefects.filter((d) => {
                 " Please reduce the file size or split into smaller files.";
             }
           }
-          
+
           else if (data.error) {
             errorMessage = `Import failed: ${data.error}`;
           }
-          
+
           else if (data.errors && Array.isArray(data.errors)) {
             const errorCount = data.errors.length;
             const sampleErrors = data.errors.slice(0, 3).map((error: any) => {
@@ -2473,12 +2411,12 @@ const filteredDefects = backendDefects.filter((d) => {
           else if (typeof data === "string") {
             errorMessage = `Import failed: ${data}`;
           }
-          
+
           else {
             errorMessage = `Import failed: ${JSON.stringify(data)}`;
           }
         } else {
-          
+
           if (status === 400) {
             errorMessage =
               "Import failed: Bad request - Please check your file format and data.";
@@ -2492,24 +2430,23 @@ const filteredDefects = backendDefects.filter((d) => {
             errorMessage =
               "Import failed: Data validation error. Please check your file content.";
           } else if (status >= 500 && status < 5000) {
-            
+
             errorMessage = `Import failed: Server error (${status}). Please try again later.`;
           } else {
-            
+
             errorMessage = `Import failed: Please check your file and try again.`;
           }
         }
       } else if (error.request) {
-        
+
         console.error("🌐 Network error:", error.request);
         errorMessage =
           "Import failed: Network error. Please check your internet connection and try again.";
       } else if (error.message) {
-        
+
         console.error("⚠️ Unknown error:", error.message);
 
-        
-        if (error.message.includes("timeout")) {
+if (error.message.includes("timeout")) {
           errorMessage =
             "Import failed: Request timeout. The file might be too large or server is busy. Please try again.";
         } else if (error.message.includes("abort")) {
@@ -2537,7 +2474,7 @@ const filteredDefects = backendDefects.filter((d) => {
 
     setIsExporting(true);
     try {
-      const defectsList = mockDb.getDefects(Number(selectedProjectId));
+      const defectsList = ([] as any[]);
       const headers = ["Defect ID", "Title", "Severity", "Priority", "Status", "Module", "Assigned To"];
       const rows = defectsList.map(d => [
         d.defectId,
@@ -2565,7 +2502,7 @@ const filteredDefects = backendDefects.filter((d) => {
       setIsExporting(false);
     }
   };
-  
+
   const handleExportExcel = () => {
     exportDefects();
   };
@@ -2576,7 +2513,7 @@ const filteredDefects = backendDefects.filter((d) => {
   );
 
   const handleStatusSave = (
-    defect: FilteredDefect,
+    defect: any,
     newStatus: string,
     comment: string,
   ) => {
@@ -2594,8 +2531,7 @@ const filteredDefects = backendDefects.filter((d) => {
     setEditingStatusId(null);
   };
 
-  
-  const [userList, setUserList] = React.useState<
+const [userList, setUserList] = React.useState<
     { id: number; firstName: string; lastName: string }[]
   >([]);
 
@@ -2608,19 +2544,17 @@ const uniqueEnteredByNames = React.useMemo(() => {
   });
   return Array.from(names).sort();
 }, [backendDefects]);
-  
 
 React.useEffect(() => {
   setIsUsersLoading(true);
 
-  getAllUsersSimple()
+  Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
     .then((response) => {
       console.log("Full users response:", response);
 
       let usersArray = [];
 
-      
-      if (response?.data?.data && Array.isArray(response.data.data)) {
+if (response?.data?.data && Array.isArray(response.data.data)) {
         usersArray = response.data.data;
       } else if (
         response?.data?.content &&
@@ -2724,7 +2658,7 @@ React.useEffect(() => {
         return;
       }
 
-      const data = await getDefectHistoryByDefectId(defect.id);
+      const data = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       setViewingDefectHistory(data);
     } catch (err: any) {
       setViewingDefectHistory([]);
@@ -2748,7 +2682,7 @@ React.useEffect(() => {
 
     setIsCommentsLoading(true);
     try {
-      const response = await getCommentsByDefectId(defect.id);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       setCommentsByDefectId((prev) => ({
         ...prev,
         [defectId]: (response.data || []).map((c: any) => ({
@@ -2788,14 +2722,11 @@ React.useEffect(() => {
           ? `${user.firstName} ${user.lastName}`
           : user?.userName || user?.name || `User ${user?.id}`;
 
-      
-      const commentText = newCommentText;
+const commentText = newCommentText;
 
-      
-      const userId = user?.userId || user?.id;
+const userId = user?.userId || user?.id;
 
-    
-    setEditingCommentId(null);
+setEditingCommentId(null);
     setEditingCommentText("");
 
     // Optimistically update UI
@@ -2814,7 +2745,7 @@ React.useEffect(() => {
         ],
       };
     });
-    
+
     // ✅ Update comment count in the comments state
     setCommentsCountByDefectId((prev) => ({
       ...prev,
@@ -2842,14 +2773,10 @@ React.useEffect(() => {
       }, 50);
 
       try {
-        await createComment({
-          userId: userId,
-          defectId: defect.id,
-          comment: commentText,
-        });
+        await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       // Refresh comments
-      const response = await getCommentsByDefectId(defect.id);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       const newComments = (response.data || []).map((c: any) => ({
         id: c.id || c.commentId || c._id,
         text: c.comment,
@@ -2889,8 +2816,7 @@ React.useEffect(() => {
         console.error("Comment creation error:", error);
         showAlert(error.message || "Failed to add comment");
 
-        
-        setCommentsByDefectId((prev) => {
+setCommentsByDefectId((prev) => {
           const prevComments = prev[activeCommentsDefectId] || [];
           return {
             ...prev,
@@ -2898,8 +2824,7 @@ React.useEffect(() => {
           };
         });
 
-        
-        setCommentsCountByDefectId((prev) => ({
+setCommentsCountByDefectId((prev) => ({
           ...prev,
           [activeCommentsDefectId]: Math.max(
             (prev[activeCommentsDefectId] || 1) - 1,
@@ -2907,8 +2832,7 @@ React.useEffect(() => {
           ),
         }));
 
-        
-        setBackendDefects((prev) =>
+setBackendDefects((prev) =>
           prev.map((d) =>
             d.defectId === activeCommentsDefectId
               ? { ...d, commentsCount: Math.max((d.commentsCount || 1) - 1, 0) }
@@ -2926,25 +2850,20 @@ React.useEffect(() => {
     }
   };
 
-  
-
-  const totalPages = isServerPaginated
+const totalPages = isServerPaginated
     ? totalPagesFromServer
     : (Math.ceil(filteredDefects.length / defectsPerPage) || 1);
   const [pageInput, setPageInput] = useState("1");
 
-  
-  useEffect(() => {
+useEffect(() => {
     setPageInput(String(currentPage));
   }, [currentPage]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     setCurrentPage(1);
   }, [filters, selectedProjectId, defectsPerPage]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     if (selectedProjectId) {
       setFilters({
         id: "",
@@ -2979,13 +2898,11 @@ React.useEffect(() => {
     }
     setIsAllocatedUsersLoading(true);
     Promise.all([
-      getAllSubmoduleAllocatedDevBySubmoduleId(
-        Number(formData.subModuleId),
-      ).catch((error) => {
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).catch((error) => {
         if (error?.response?.status === 404) return { data: [] } as any; // no devs allocated yet
         throw error;
       }),
-      getDevelopersWithRolesByProjectId(selectedProjectId || undefined),
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })),
     ])
       .then(([subModuleDevRes, projectDevsRaw]) => {
         const assignedEmployeeIds = new Set(
@@ -3032,14 +2949,14 @@ React.useEffect(() => {
 
     const numericProjectId = Number(selectedProjectId);
 
-    getDefectSeveritySummary(numericProjectId)
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((apiData) => {
         console.log("Severity API Response:", apiData);
 
         const dynamicSummary: any = {};
 
         if (apiData?.data) {
-          
+
           dynamicSummary.Remark = apiData.data.totalRemark || 0;
           dynamicSummary.TotalDefect = apiData.data.totalDefects || 0;
 
@@ -3094,7 +3011,7 @@ React.useEffect(() => {
       setActiveRelease(null);
       return;
     }
-    getActiveRelease(selectedProjectId)
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         const active = res && res.data;
         setActiveRelease(active && active.status ? active : null);
@@ -3103,14 +3020,12 @@ React.useEffect(() => {
   }, [selectedProjectId]);
   console.log("defectSeveritySummary", defectSeveritySummary);
   const { user } = useAuth();
-  
 
-  const [commentsCountByDefectId, setCommentsCountByDefectId] = useState<
+const [commentsCountByDefectId, setCommentsCountByDefectId] = useState<
     Record<string, number>
   >({});
 
-
-  const totalCount = isServerPaginated ? totalElements : filteredDefects.length;
+const totalCount = isServerPaginated ? totalElements : filteredDefects.length;
   const startItem = totalCount === 0 ? 0 : (currentPage - 1) * defectsPerPage + 1;
   const endItem = isServerPaginated
     ? Math.min(currentPage * defectsPerPage, totalElements)
@@ -3139,8 +3054,7 @@ React.useEffect(() => {
           Please wait while the Excel file is being imported...
         </p>
 
-
-        <div className="mt-6 w-full rounded-full bg-gray-200 h-2 overflow-hidden">
+<div className="mt-6 w-full rounded-full bg-gray-200 h-2 overflow-hidden">
           <div className="h-full w-full bg-blue-600 animate-pulse rounded-full"></div>
         </div>
 
@@ -3210,13 +3124,12 @@ React.useEffect(() => {
           // Normal Defects View - Show everything else
         <>
 
-        {/* Defect Severity Breakdown */}
-        <div className="mb-8 mt-4">
+<div className="mb-8 mt-4">
           <div className="flex items-center mb-3 gap-4">
             <h2 className="text-lg font-semibold text-gray-700">
               Defect Severity Breakdown
             </h2>
-            {/* Show total remark and total defect from backend summary */}
+
             {defectSeveritySummary && (
               <div className="flex items-center gap-3">
                 <span
@@ -3333,7 +3246,7 @@ React.useEffect(() => {
                               </span>
                               <span className="font-semibold text-gray-600 text-base"></span>
                             </div>
-                            {/* Removed Total Remark count from severity box, only show Total Defect for this severity */}
+
                             <div className="flex items-center gap-3 mb-1">
                               <span className="text-sm font-medium text-red-600 bg-red-50 border border-red-200 rounded px-2 py-1">
                                 Total Defect: {summary.validDefects || 0}
@@ -3414,8 +3327,7 @@ React.useEffect(() => {
               </div>
             )}
 
-          {/* Pie Chart Modal for Defect Severity Breakdown */}
-          {pieModal.open &&
+{pieModal.open &&
             pieModal.severity &&
             (() => {
               const severity = pieModal.severity;
@@ -3469,12 +3381,10 @@ React.useEffect(() => {
             })()}
         </div>
 
-        {/* Header Row with Import/Export/Add Defect Buttons */}
-        {/* Header Row with Import/Export/Add Defect Buttons */}
-        <div className="flex justify-between items-center m-4">
+<div className="flex justify-between items-center m-4">
           <h1 className="text-2xl font-bold text-gray-900">Defects</h1>
           <div className="flex gap-2 items-center">
-            {/* Reassign Toggle Button */}
+
             <button
               type="button"
               onClick={() => setShowReassign(!showReassign)}
@@ -3557,10 +3467,9 @@ React.useEffect(() => {
           </div>
         </div>
 
-        {/* Defect Table in a single frame with search/filter in one line */}
-        <Card>
+<Card>
           <CardContent className="p-0">
-            {/* Results Summary */}
+
             {(filteredDefects.length > 0 ||
               backendDefects.length > 0 ||
               isLoading) && (
@@ -3884,7 +3793,7 @@ React.useEffect(() => {
                               lineHeight: "1.4",
                               maxHeight: "4.2em",
                             }}
-                            title={defect.description} 
+                            title={defect.description}
                           >
                             {defect.description}
                           </div>
@@ -4087,7 +3996,7 @@ React.useEffect(() => {
                   textColor=""
               />
             </div>}
-            {/* Pagination Controls */}
+
             <div
               className="sticky bottom-0 left-0 w-full bg-white border-t z-10"
               style={{ boxShadow: "0 -2px 8px rgba(0,0,0,0.04)" }}
@@ -4101,7 +4010,7 @@ React.useEffect(() => {
                       value={defectsPerPage}
                       onChange={(e) => {
                         setDefectsPerPage(Number(e.target.value));
-                        setCurrentPage(1); 
+                        setCurrentPage(1);
                       }}
                       className="border border-gray-300 rounded px-2 py-1 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
                     >
@@ -4131,7 +4040,7 @@ React.useEffect(() => {
                     {}
                     {Array.from({ length: totalPages }, (_, i) => i + 1).map(
                       (pageNum) => {
-                        
+
                         const isCurrent = pageNum === currentPage;
                         const isEdge = pageNum === 1 || pageNum === totalPages;
                         const isNear = Math.abs(pageNum - currentPage) <= 1;
@@ -4149,7 +4058,7 @@ React.useEffect(() => {
                             </button>
                           );
                         }
-                        
+
                         if (pageNum === 2 && currentPage > 3) {
                           return (
                             <span key="start-ellipsis" className="px-2 text-gray-400">
@@ -4280,8 +4189,7 @@ React.useEffect(() => {
               }}
             />
 
-            {/* Test Case Required Toggle - Only show for Add Defect */}
-            {!editingDefect && (
+{!editingDefect && (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Test Case Required
@@ -4419,9 +4327,8 @@ React.useEffect(() => {
                   ))}
                 </select>
               </div>
-              {/* Found in Release and Priority side by side */}
 
-              <div>
+<div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Found in Release <span className="text-gray-400"></span>
                 </label>
@@ -4470,9 +4377,7 @@ React.useEffect(() => {
                   required
                 >
                   <option value="">Select priority</option>
-                  {/* {priorities.map(p => (
-                  <option key={p.id} value={p.id.toString()}>{p.name}</option>
-                ))} */}
+
                   {priorities.map((p, index) => (
                     <option key={`${p.id}-${index}`} value={p.id.toString()}>
                       {p.name}
@@ -4480,7 +4385,7 @@ React.useEffect(() => {
                   ))}
                 </select>
               </div>
-              {/* Assigned To for Add Defect */}
+
               {!editingDefect && (
                 <>
                   <div>
@@ -4870,9 +4775,9 @@ React.useEffect(() => {
                     return setIsRejectionCommentModalOpen(false);
                   const defect = backendDefects.find(
                     (d) => d.defectId === editingStatusId,
-                  ) as FilteredDefect;
+                  ) as any;
                   if (!defect) return setIsRejectionCommentModalOpen(false);
-                  
+
                   setIsEditingRejectionComment(false);
                   setIsRejectionCommentModalOpen(false);
                 }}
@@ -5241,7 +5146,7 @@ React.useEffect(() => {
                 alt="Attachment"
                 className="max-w-full max-h-[70vh] object-contain rounded-lg"
                 onError={(e) => {
-                  
+
                   const target = e.target as HTMLImageElement;
                   target.style.display = "none";
                   const errorDiv = document.createElement("div");

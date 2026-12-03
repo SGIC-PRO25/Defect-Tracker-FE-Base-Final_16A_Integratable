@@ -1,4 +1,4 @@
-import { Module } from "../../types/index";
+import { Module } from "../types/index";
 import { mockDb } from "../../mock/mockData";
 
 export const updateModule = async (

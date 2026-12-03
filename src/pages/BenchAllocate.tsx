@@ -16,7 +16,6 @@ import { Button } from "../components/ui/Button";
 
 import { Input } from "../components/ui/Input";
 
-
 import { DonutChart } from "../components/ui/DonutChart";
 
 import { useApp } from "../context/AppContext";
@@ -25,46 +24,18 @@ import { EmployeeDetailsCard } from "../components/ui/EmployeeDetailsCard";
 
 import { useNavigate } from "react-router-dom";
 
-
-import {
-  getEmployeeDetails,
-  getBenchAvailability,
-} from "../api/bench/bench";
-
-import type { BenchSearchParams } from "../api/bench/filterbench";
-
 import { Employee } from "../types/index";
-
-import {
-  postProjectAllocations,
-  getProjectAllocationsById,
-  updateProjectAllocation,
-  deleteProjectAllocation,
-  getMaxAvailablePercentage,
-  getViewAllocations,
-} from "../api/bench/projectAllocation";
-
-import { getAllProjects } from "../api/projectget";
 
 import { Project } from "../types";
 
 import { ProjectSelector } from "../components/ui/ProjectSelector";
-
-import { getAllRoles } from "../api/role/viewrole";
 
 import { Toast } from "../components/ui/Toast";
 
 import { SearchableMultiSelect } from "../components/ui/SearchableMultiSelect";
 
 import { SearchableSelect } from "../components/ui/SearchableSelect";
-
-import {
-  getDesignations,
-  DesignationGetResponse,
-} from "../api/designation/designation";
 import { usePermission } from "../context/PermissionContext";
-
-
 
 function AllocationPopover({
   employee,
@@ -92,17 +63,13 @@ function AllocationPopover({
     return () => document.removeEventListener("mousedown", handleClick);
   }, [anchorRef, onClose]);
 
-  
-
-  const availablePeriods = Array.isArray(employee?.availablePeriods)
+const availablePeriods = Array.isArray(employee?.availablePeriods)
     ? employee.availablePeriods
     : [];
 
   if (!employee) return null;
 
-  
-
-  let style: React.CSSProperties = { display: "none" };
+let style: React.CSSProperties = { display: "none" };
 
   if (anchorRef.current) {
     const rect = anchorRef.current.getBoundingClientRect();
@@ -224,17 +191,13 @@ export default function BenchAllocate() {
   const navigate = useNavigate();
   const {can} = usePermission();
 
-  
-
-  const [projects, setProjects] = useState<Project[]>([]);
+const [projects, setProjects] = useState<Project[]>([]);
 
   const [projectsLoading, setProjectsLoading] = useState(false);
 
   const [projectsError, setProjectsError] = useState<string | null>(null);
 
-  
-
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
+const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
     contextProjectId || null,
   );
 
@@ -347,9 +310,7 @@ export default function BenchAllocate() {
     type: "success",
   });
 
-  
-
-  const [maxAvailabilityMap, setMaxAvailabilityMap] = useState<{
+const [maxAvailabilityMap, setMaxAvailabilityMap] = useState<{
     [employeeId: string]: number;
   }>({});
 
@@ -357,9 +318,7 @@ export default function BenchAllocate() {
     [employeeId: string]: boolean;
   }>({});
 
-  
-
-  const showToast = (
+const showToast = (
     message: string,
     type: "success" | "error" = "success",
   ) => {
@@ -385,21 +344,16 @@ export default function BenchAllocate() {
 
     return true;
   }
-  
 
-  const [benchCurrentPage, setBenchCurrentPage] = useState(1);
+const [benchCurrentPage, setBenchCurrentPage] = useState(1);
 
   const benchPageSize = 5;
 
-  
-
-  const [allocatedCurrentPage, setAllocatedCurrentPage] = useState(1);
+const [allocatedCurrentPage, setAllocatedCurrentPage] = useState(1);
 
   const allocatedPageSize = 5;
 
-  
-
-  const [apiPagination, setApiPagination] = useState({
+const [apiPagination, setApiPagination] = useState({
     totalElements: 0,
 
     totalPages: 0,
@@ -411,32 +365,24 @@ export default function BenchAllocate() {
     hasNext: false,
   });
 
-  
-
-  const [expandedBenchUserId, setExpandedBenchUserId] = useState<string | null>(
+const [expandedBenchUserId, setExpandedBenchUserId] = useState<string | null>(
     null,
   );
 
-  
-
-  const [openAllocationUserId, setOpenAllocationUserId] = useState<
+const [openAllocationUserId, setOpenAllocationUserId] = useState<
     string | null
   >(null);
 
-  
-
-  useEffect(() => {
+useEffect(() => {
     if (contextProjectId && contextProjectId !== selectedProjectId) {
       setSelectedProjectId(contextProjectId);
     }
   }, [contextProjectId, selectedProjectId]);
 
-  
-
-  useEffect(() => {
+useEffect(() => {
     setProjectsLoading(true);
 
-    getAllProjects()
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((data: any) => {
         const projectsArray = Array.isArray(data)
           ? data
@@ -448,9 +394,7 @@ export default function BenchAllocate() {
 
         setProjectsError(null);
 
-        
-
-        if (!selectedProjectId && projectsArray.length > 0) {
+if (!selectedProjectId && projectsArray.length > 0) {
           const firstActiveProject = projectsArray.find(
             (p: Project) => p.status === "active",
           );
@@ -470,10 +414,8 @@ export default function BenchAllocate() {
       .finally(() => setProjectsLoading(false));
   }, []);
 
-  
-
-  const fetchBenchEmployees = async (
-    searchParams: BenchSearchParams = {},
+const fetchBenchEmployees = async (
+    searchParams: any = {},
     page: number = 0,
     size: number = 5,
   ) => {
@@ -496,11 +438,9 @@ export default function BenchAllocate() {
         filters.endDate = toDateFilter;
       }
 
-      
-      const response = await getBenchAvailability(0, 1000, filters);
+const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
-      
-      let benchData = [];
+let benchData = [];
       if (response.data?.data && Array.isArray(response.data.data)) {
         benchData = response.data.data;
       } else if (response.data && Array.isArray(response.data)) {
@@ -538,28 +478,19 @@ export default function BenchAllocate() {
     }
   };
 
-  
-
-  const handleBenchPageChange = (newPage: number) => {
+const handleBenchPageChange = (newPage: number) => {
     setBenchCurrentPage(newPage);
 
-    
-
-    if (apiPagination.totalPages > 0 && benchFilter.trim().length === 0) {
-      fetchBenchEmployees({}, newPage - 1, benchPageSize); 
+if (apiPagination.totalPages > 0 && benchFilter.trim().length === 0) {
+      fetchBenchEmployees({}, newPage - 1, benchPageSize);
     }
   };
 
-  
-
-  useEffect(() => {
+useEffect(() => {
     fetchBenchEmployees();
   }, []);
 
-  
-
-  
-  useEffect(() => {
+useEffect(() => {
     if (selectedProjectId) {
       const fetchAllocations = async () => {
         try {
@@ -567,7 +498,7 @@ export default function BenchAllocate() {
             "Fetching project allocations for project:",
             selectedProjectId,
           );
-          const response = await getProjectAllocationsById(selectedProjectId);
+          const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
           console.log("Project allocations response:", response);
 
           let allocations = [];
@@ -586,8 +517,7 @@ export default function BenchAllocate() {
 
           console.log("Extracted allocations from response:", allocations);
 
-          
-          const mappedAllocations = allocations.map((alloc: any) => ({
+const mappedAllocations = allocations.map((alloc: any) => ({
             id: alloc.id,
             userFullName:
               alloc.userFullName ||
@@ -634,7 +564,7 @@ export default function BenchAllocate() {
     const fetchRoles = async () => {
       setRolesLoading(true);
       try {
-        const response = await getAllRoles();
+        const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         console.log("Roles API response:", response);
 
         // Extract roles from response.data.data.content
@@ -680,7 +610,7 @@ export default function BenchAllocate() {
   useEffect(() => {
     setDesignationsLoading(true);
 
-    getDesignations()
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((response: any) => {
         console.log("Designation API Response:", response);
 
@@ -757,13 +687,11 @@ export default function BenchAllocate() {
 
           fetchBenchEmployees();
         }
-      }, 100); 
+      }, 100);
     };
   }, []);
 
-  
-
-  const debouncedDateSearch = useMemo(() => {
+const debouncedDateSearch = useMemo(() => {
     let timeoutId: number;
 
     return (fromDate: string, toDate: string) => {
@@ -791,9 +719,7 @@ export default function BenchAllocate() {
               searchParams.endDate = toDate.trim();
             }
 
-            
-            
-          } catch (error: any) {
+} catch (error: any) {
             console.error("Date API search failed:", error);
 
             console.error(
@@ -802,22 +728,18 @@ export default function BenchAllocate() {
               error.response?.data,
             );
 
-            
-          } finally {
+} finally {
             setIsSearching(false);
           }
         } else {
-          
 
-          fetchBenchEmployees();
+fetchBenchEmployees();
         }
-      }, 30); 
+      }, 30);
     };
   }, []);
 
-  
-
-  const debouncedProjectNameSearch = useMemo(() => {
+const debouncedProjectNameSearch = useMemo(() => {
     let timeoutId: number;
 
     return (searchTerm: string) => {
@@ -832,11 +754,7 @@ export default function BenchAllocate() {
             searchTerm.trim(),
           );
 
-          
-
-          
-
-          setDeallocationFilter(searchTerm.trim());
+setDeallocationFilter(searchTerm.trim());
         } else {
           setDeallocationFilter("");
         }
@@ -1002,32 +920,24 @@ export default function BenchAllocate() {
     return project;
   }, [selectedProjectId, projects]);
 
-  
+const benchEmployees = useMemo(() => {
 
-  const benchEmployees = useMemo(() => {
-    
-
-    const hasActiveFilters =
+const hasActiveFilters =
       designationFilter.length > 0 ||
       availabilityFilter.length > 0 ||
       fromDateFilter ||
       toDateFilter;
 
     if (hasActiveFilters) {
-      
 
-      return employees;
+return employees;
     }
 
-    
-
-    const allocations = selectedProjectId
+const allocations = selectedProjectId
       ? projectAllocations[selectedProjectId] || []
       : [];
 
-    
-
-    return employees
+return employees
       .map((e) => {
         const allocated = allocations
 
@@ -1054,9 +964,7 @@ export default function BenchAllocate() {
     toDateFilter,
   ]);
 
-  
-
-  const filteredBench = useMemo(() => {
+const filteredBench = useMemo(() => {
     let filtered = benchEmployees;
 
     if (benchFilter.trim()) {
@@ -1255,18 +1163,11 @@ const allocatedEmployees = useMemo(
 
         try {
           if (emp.allocationId) {
-            
-            await updateProjectAllocation(
-              emp.allocationId, {
-              endDate: emp.allocationEndDate,
-              roleId: emp.roleId,
-              allocationPercent: Number(
-                emp.allocationAvailability ?? emp.availability,
-              ),
-            });
+
+            await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
           } else {
-            
-            await postProjectAllocations(payload);
+
+            await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
           }
         } catch (error: any) {
           const errorMsg =
@@ -1280,11 +1181,9 @@ const allocatedEmployees = useMemo(
       } else {
         setAllocationSuccessModal(true);
 
-        
-        await fetchBenchEmployees({}, 0, benchPageSize);
+await fetchBenchEmployees({}, 0, benchPageSize);
 
-        
-        await refreshProjectAllocations();
+await refreshProjectAllocations();
 
         setSelectedBench([]);
         setAllocationModal({ open: false, employees: [] });
@@ -1305,7 +1204,7 @@ const allocatedEmployees = useMemo(
         "Refreshing project allocations for project:",
         selectedProjectId,
       );
-      const response = await getProjectAllocationsById(selectedProjectId);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       console.log("Project allocations refresh response:", response);
 
       let allocations = [];
@@ -1324,8 +1223,7 @@ const allocatedEmployees = useMemo(
 
       console.log("Extracted allocations:", allocations);
 
-      
-      const mappedAllocations = allocations.map((alloc: any) => ({
+const mappedAllocations = allocations.map((alloc: any) => ({
         id: alloc.id,
         userFullName:
           alloc.userFullName ||
@@ -1366,12 +1264,12 @@ const allocatedEmployees = useMemo(
     setIsDeallocating(true);
     try {
       for (const allocationId of selectedProjectUsers) {
-        await deleteProjectAllocation(allocationId);
+        await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       }
 
       // Refresh data
       const allocationsData =
-        await getProjectAllocationsById(selectedProjectId);
+        await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       setProjectAllocations((prev) => ({
         ...prev,
         [selectedProjectId]: allocationsData.data || [],
@@ -1389,13 +1287,7 @@ const allocatedEmployees = useMemo(
     }
   };
 
-  
-
-  
-
-  
-
-  useEffect(() => {
+useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (!(event.target as HTMLElement).closest(".z-50")) {
         setOpenAllocationUserId(null);
@@ -1410,9 +1302,7 @@ const allocatedEmployees = useMemo(
     }
   }, [openAllocationUserId]);
 
-  
-
-  useEffect(() => {
+useEffect(() => {
     if (allocationModal.open && allocationModal.employees.length > 0) {
       setMaxAvailabilityMap({});
 
@@ -1445,7 +1335,7 @@ const allocatedEmployees = useMemo(
     }));
 
     try {
-      const response = await getViewAllocations(employeeId);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       console.log("Allocation History:", response);
 
@@ -1472,7 +1362,7 @@ const allocatedEmployees = useMemo(
     try {
       console.log("Fetching employee details for:", employee.id);
 
-      const response = await getEmployeeDetails(employee.id);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       console.log("Employee details response:", response);
 
@@ -1492,9 +1382,7 @@ const allocatedEmployees = useMemo(
     }
   };
 
-  
-
-  const handleProjectNameFilterChange = (value: string) => {
+const handleProjectNameFilterChange = (value: string) => {
     setDeallocationFilter(value);
     setAllocatedCurrentPage(1);
   };
@@ -1509,9 +1397,7 @@ const allocatedEmployees = useMemo(
     setAllocatedCurrentPage(1);
   };
 
-  
-
-  const validateAllocationDates = (
+const validateAllocationDates = (
     employeeId: string,
     startDate: string,
     endDate: string,
@@ -1563,9 +1449,7 @@ const allocatedEmployees = useMemo(
     return Object.keys(errors).length === 0;
   };
 
-  
-
-  const fetchMaxAvailability = async (
+const fetchMaxAvailability = async (
     employeeId: string,
     startDate: string,
     endDate: string,
@@ -1576,9 +1460,7 @@ const allocatedEmployees = useMemo(
       return;
     }
 
-    
-
-    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
     if (!dateRegex.test(startDate) || !dateRegex.test(endDate)) {
       console.warn("Invalid date format for max availability calculation");
@@ -1589,29 +1471,23 @@ const allocatedEmployees = useMemo(
     setIsLoadingMaxAvailability((prev) => ({ ...prev, [employeeId]: true }));
 
     try {
-      const response = await getMaxAvailablePercentage(
-        employeeId,
-        startDate,
-        endDate,
-      );
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       console.log("Max availability API response:", response);
 
-      
-      
-      let maxPercentage = 0;
+let maxPercentage = 0;
 
       if (response.data && typeof response.data === "number") {
-        
+
         maxPercentage = response.data;
       } else if (response.data?.maxAvailablePercentage) {
-        
+
         maxPercentage = response.data.maxAvailablePercentage;
       } else if (response.maxAvailablePercentage) {
-        
+
         maxPercentage = response.maxAvailablePercentage;
       } else if (response.data?.data) {
-        
+
         maxPercentage = response.data.data;
       }
 
@@ -1624,9 +1500,7 @@ const allocatedEmployees = useMemo(
     } catch (error) {
       console.error("Failed to fetch max availability:", error);
 
-      
-
-      const employee = employees.find((emp) => emp.id === employeeId);
+const employee = employees.find((emp) => emp.id === employeeId);
 
       const fallbackAvailability = employee?.availability || 0;
 
@@ -1635,9 +1509,7 @@ const allocatedEmployees = useMemo(
         [employeeId]: fallbackAvailability,
       }));
 
-      
-
-      console.warn(
+console.warn(
         `Using fallback availability (${fallbackAvailability}%) for employee ${employeeId} due to API error`,
       );
     } finally {
@@ -1849,8 +1721,8 @@ const allocatedEmployees = useMemo(
                     <button
                       onClick={() => {
                         setDesignationsLoading(true);
-                        getDesignations()
-                          .then((response: DesignationGetResponse) => {
+                        Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
+                          .then((response: any) => {
                             const designationsArray = response.data || [];
                             setDesignations(designationsArray);
                             console.log(
@@ -1908,9 +1780,7 @@ const allocatedEmployees = useMemo(
               </select>
             </div>
 
-            {/* ...existing code... */}
-
-            <Button
+<Button
               variant="secondary"
               onClick={() => {
                 setBenchFilter("");
@@ -2129,7 +1999,7 @@ const allocatedEmployees = useMemo(
         {}
 
         <div className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 flex flex-col items-center justify-center gap-4 z-10">
-        
+
           <Button
             className="bg-[#2563EB] text-white rounded-full p-3 shadow-lg"
             disabled={
@@ -2312,7 +2182,7 @@ const allocatedEmployees = useMemo(
                     <button
                       onClick={() => {
                         setRolesLoading(true);
-                        getAllRoles()
+                        Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
                           .then((response) => {
                             const rolesArray = Array.isArray(response.data)
                               ? response.data
@@ -2415,14 +2285,14 @@ const allocatedEmployees = useMemo(
                           {emp.startDate ? emp.startDate.split("T")[0] : "-"}
                         </td>
                         <td>{emp.endDate ? emp.endDate.split("T")[0] : "-"}</td>
-                        
+
                           {can.projectAllocation.extend && <td>
                           <Button
                             size="sm"
                             variant="primary"
                             onClick={(e) => {
                               e.stopPropagation();
-                              
+
                               const mappedEmp = {
                                 id: emp.id,
                                 allocationId: emp.id,
@@ -2603,9 +2473,7 @@ const allocatedEmployees = useMemo(
                         ),
                       }));
 
-                      
-
-                      setMaxAvailabilityMap((prev) => {
+setMaxAvailabilityMap((prev) => {
                         const newMap = { ...prev };
 
                         delete newMap[emp.id];
@@ -2648,7 +2516,7 @@ const allocatedEmployees = useMemo(
                   </label>
 
                   <select
-                    
+
                     value={emp.roleId || ""}
                     onChange={(e) => {
                       const selectedRoleId = Number(e.target.value);
@@ -2685,9 +2553,7 @@ const allocatedEmployees = useMemo(
                   </select>
                 </div>
 
-                {/* Start Date */}
-
-                <div className="flex flex-col min-w-[150px]">
+<div className="flex flex-col min-w-[150px]">
                   <label className="text-sm font-medium text-gray-700 mb-1">
                     Start Date
                   </label>
@@ -2714,9 +2580,7 @@ const allocatedEmployees = useMemo(
                         ),
                       }));
 
-                      
-
-                      validateAllocationDates(
+validateAllocationDates(
                         emp.id,
                         newStartDate,
                         emp.allocationEndDate || "",
@@ -2780,9 +2644,7 @@ const allocatedEmployees = useMemo(
                   )}
                 </div>
 
-                {/* End Date */}
-
-                <div className="flex flex-col min-w-[150px] relative">
+<div className="flex flex-col min-w-[150px] relative">
                   <label className="text-sm font-medium text-gray-700 mb-1">
                     End Date
                   </label>

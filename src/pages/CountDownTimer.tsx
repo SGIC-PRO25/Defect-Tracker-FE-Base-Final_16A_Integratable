@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
 interface CountDownTimerProps {
-  start: number; 
+  start: number;
 }
 
 const CountDownTimer: React.FC<CountDownTimerProps> = ({ start }) => {

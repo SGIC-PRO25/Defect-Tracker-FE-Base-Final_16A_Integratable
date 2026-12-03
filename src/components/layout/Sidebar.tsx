@@ -43,15 +43,13 @@ export const Sidebar: React.FC = () => {
   const navigate = useNavigate();
   const { selectedProjectId, setSelectedProjectId } = useApp();
 
-  
-  React.useEffect(() => {
+React.useEffect(() => {
     if (location.pathname.startsWith("/projects/") && selectedProjectId) {
       setOpen(true);
     }
   }, [location.pathname, selectedProjectId]);
 
-  
-  const handleDashboardClick = (e: React.MouseEvent) => {
+const handleDashboardClick = (e: React.MouseEvent) => {
     if (selectedProjectId) {
       e.preventDefault();
       console.log('Dashboard clicked - clearing selectedProjectId:', selectedProjectId);
