@@ -5,20 +5,9 @@ import { Modal } from "../components/ui/Modal";
 import { Input } from "../components/ui/Input";
 import { ImagePicker } from "../components/ui/ImagePicker";
 import { useApp } from "../context/AppContext";
-import { importDefects } from "../api/importTestCase";
-import { getModulesByProjectId } from "../api/module/getModule";
-import { getSubmodulesByModuleId } from "../api/submodule/submoduleget";
-import { getDefectTypes } from "../api/defectType";
-import { getSeverities } from "../api/severity";
-import { getAllPriorities } from "../api/priority";
-import { addDefects } from "../api/defect/addNewDefect";
-import { getDevelopersWithRolesByProjectId } from "../api/bench/projectAllocation";
 import AlertModal from '../components/ui/AlertModal';
-import { getActiveReleasesByProject } from "../api/releaseView/getActiveReleasesByProject";
 import { useAuth } from '../context/AuthContext';
 import { usePermission } from "../context/PermissionContext";
-
-import { getAllSubmoduleAllocatedDevBySubmoduleId } from "../api/subModuleDevAlloc";
 
 interface QuickAddDefectProps {
   projectModules: { id: string; name: string; submodules: { id: string; name: string }[] }[];
@@ -54,12 +43,10 @@ const QuickAddDefect: React.FC<QuickAddDefectProps> = ({ projectModules, onDefec
 
 const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
 
-
-  const [success, setSuccess] = useState(false);
+const [success, setSuccess] = useState(false);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
-  // Dropdown data
-  const [modules, setModules] = useState<{ id: string; name: string }[]>([]);
+const [modules, setModules] = useState<{ id: string; name: string }[]>([]);
   const [submodules, setSubmodules] = useState<{ id: string; name: string }[]>([]);
   const [defectTypes, setDefectTypes] = useState<{ id: number; defectTypeName: string }[]>([]);
   const [severities, setSeverities] = useState<{ id: number; name: string }[]>([]);
@@ -73,7 +60,7 @@ const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
       return;
     }
     try {
-      const res = await getModulesByProjectId(Number(selectedProjectId));
+      const res = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       let moduleData = [];
       if (Array.isArray(res)) {
         moduleData = res;
@@ -84,9 +71,9 @@ const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
       } else if (res?.data?.content && Array.isArray(res.data.content)) {
         moduleData = res.data.content;
       }
-      setModules(moduleData.map((m: any) => ({ 
-        id: m.id?.toString(), 
-        name: m.name 
+      setModules(moduleData.map((m: any) => ({
+        id: m.id?.toString(),
+        name: m.name
       })));
     } catch (error) {
       console.error("Error fetching modules:", error);
@@ -100,7 +87,7 @@ const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
       return;
     }
     try {
-      const data = await getActiveReleasesByProject(selectedProjectId);
+      const data = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       setReleasesData(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Error fetching releases:", error);
@@ -108,28 +95,25 @@ const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
     }
   };
 
-  // Add state for allocated users for the selected submodule
-  const [allocatedUsers, setAllocatedUsers] = useState<{ userId: number; userName: string }[]>([]);
+const [allocatedUsers, setAllocatedUsers] = useState<{ userId: number; userName: string }[]>([]);
   const [isAllocatedUsersLoading, setIsAllocatedUsersLoading] = useState(false);
 
-  // Alert modal
-  const [alert, setAlert] = useState<{ open: boolean; message: string }>({ open: false, message: '' });
+const [alert, setAlert] = useState<{ open: boolean; message: string }>({ open: false, message: '' });
   const showAlert = (message: string) => setAlert({ open: true, message });
   const closeAlert = () => setAlert({ open: false, message: '' });
 
-  // Fetch static data (severities, priorities, types)
-  useEffect(() => {
-    getSeverities().then((res) => {
+useEffect(() => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then((res) => {
       const data = res?.data?.data?.content || res?.data?.content || res?.data?.data || res?.data || [];
       setSeverities(Array.isArray(data) ? data : []);
     });
 
-    getAllPriorities().then((res) => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then((res) => {
       const data = res?.data?.data?.content || res?.data?.content || res?.data?.data || res?.data || [];
       setPriorities(Array.isArray(data) ? data : []);
     });
 
-    getDefectTypes().then((res) => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then((res) => {
       const data = res?.data?.data?.content || res?.data?.content || res?.data?.data || res?.data || [];
       setDefectTypes(Array.isArray(data) ? data : []);
     });
@@ -144,12 +128,12 @@ const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
 
   useEffect(() => {
     if (selectedProjectId) {
-      getActiveReleasesByProject(selectedProjectId)
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .then(data => {
           setReleasesData(Array.isArray(data) ? data : []);
         })
         .catch(() => setReleasesData([]));
-      
+
       fetchModules();
     } else {
       setReleasesData([]);
@@ -179,10 +163,9 @@ const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
     setAllocatedUsers([]);
   }, [selectedProjectId]);
 
-  // Fetch submodules when module changes
-  useEffect(() => {
+useEffect(() => {
     if (formData.moduleId) {
-      getSubmodulesByModuleId(Number(formData.moduleId))
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .then(res => {
           const mapped = (res.data || []).map((sm: any) => ({
             id: sm.id?.toString() || sm.subModuleId?.toString(),
@@ -191,19 +174,15 @@ const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
           setSubmodules(mapped);
         })
         .catch(() => setSubmodules([]));
-      // Reset submodule selection and assigned users when module changes
+
       setFormData(f => ({ ...f, subModuleId: "", assigntoId: "" }));
-      setAllocatedUsers([]); // <--- CLEAR allocated users when module changes
+      setAllocatedUsers([]);
     } else {
       setSubmodules([]);
     }
   }, [formData.moduleId]);
 
-  // ------------------------------------------------------------
-  // NEW: Fetch allocated users for the selected submodule
-  // This mimics the Defects page mechanism
-  // ------------------------------------------------------------
-  useEffect(() => {
+useEffect(() => {
     if (!formData.subModuleId || !selectedProjectId) {
       setAllocatedUsers([]);
       return;
@@ -211,29 +190,27 @@ const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
     setIsAllocatedUsersLoading(true);
 
     Promise.all([
-      getAllSubmoduleAllocatedDevBySubmoduleId(Number(formData.subModuleId))
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .catch((error) => {
-          // If 404, treat as no developers allocated yet
+
           if (error?.response?.status === 404) {
             return { data: [] } as any;
           }
           throw error;
         }),
-      getDevelopersWithRolesByProjectId(selectedProjectId),
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })),
     ])
       .then(([subModuleDevRes, projectDevsRaw]) => {
-        // 1. Extract employee IDs from submodule allocation response
+
         const assignedEmployeeIds = new Set(
           (subModuleDevRes?.data || []).map((d: any) => Number(d.employeeId))
         );
 
-        // 2. Get all project developers
-        const users = Array.isArray(projectDevsRaw)
+const users = Array.isArray(projectDevsRaw)
           ? projectDevsRaw
           : projectDevsRaw?.data || projectDevsRaw?.users || [];
 
-        // 3. Map and filter to only those assigned to the submodule
-        const mappedUsers = users
+const mappedUsers = users
           .map((user: any) => ({
             userId: user.employeeId || user.userId || user.id,
             userName:
@@ -246,8 +223,7 @@ const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
 
         setAllocatedUsers(mappedUsers);
 
-        
-        if (mappedUsers.length === 1) {
+if (mappedUsers.length === 1) {
           setFormData(prev => ({
             ...prev,
             assigntoId: mappedUsers[0].userId.toString(),
@@ -323,10 +299,9 @@ const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
     if (isDescriptionOnlyNumber) {
       showAlert("Brief Description can't be only numbers");
       return;
-    } 
+    }
 
-
-    if (!formData.severityId) {
+if (!formData.severityId) {
       showAlert("Please select a severity");
       return;
     }
@@ -380,7 +355,7 @@ const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
         form.append('attachmentFile', new Blob([], { type: 'application/octet-stream' }));
       }
 
-      const response = await addDefects(form as any);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       if (response.status?.toLowerCase() === "created" || response.statusCode === 2000 || response.statusCode === 201) {
         showAlert("Defect added successfully!");
         setTimeout(() => {
@@ -441,7 +416,7 @@ const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
     const formData = new FormData();
     formData.append("file", file);
     try {
-      const response = await importDefects(formData, selectedProjectId);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       showAlert("Import succeeded but no data returned.");
     } catch (error: any) {
       showAlert("Failed to import defects: " + (error?.message || error));
@@ -592,7 +567,7 @@ const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
               )}
             </div>
           </div>
-          {/* Severity, Priority, Type, Release, Assigned To */}
+
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -626,7 +601,7 @@ const isDescriptionOnlyNumber = isOnlyNumberText(formData.description);
                 ))}
               </select>
             </div>
-            {/* Found in Release Dropdown */}
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Found in Release

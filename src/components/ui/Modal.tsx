@@ -64,14 +64,13 @@ export const Modal: React.FC<ModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
 
-    
-    const previouslyFocused = document.activeElement as HTMLElement;
+const previouslyFocused = document.activeElement as HTMLElement;
     modalRef.current?.focus();
 
     document.addEventListener('keydown', trapFocus);
     return () => {
       document.removeEventListener('keydown', trapFocus);
-      previouslyFocused?.focus(); 
+      previouslyFocused?.focus();
     };
   }, [isOpen, trapFocus]);
 
@@ -87,7 +86,7 @@ export const Modal: React.FC<ModalProps> = ({
 
         <div
           ref={modalRef}
-          tabIndex={-1} 
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           className={`inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:w-full ${sizes[size]}`}

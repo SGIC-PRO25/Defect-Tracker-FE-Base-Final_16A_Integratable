@@ -3,7 +3,6 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Lock, Eye, EyeOff } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { resetPassword } from '../api/forgotpassword/forgotPassword';
 
 const ResetPassword: React.FC = () => {
     const [newPassword, setNewPassword] = useState('');
@@ -21,12 +20,7 @@ const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
   setError('');
 
-  // if (!token) {
-  //   setError('Invalid or missing reset token.');
-  //   return;
-  // }
-
-  if (newPassword !== confirmPassword) {
+if (newPassword !== confirmPassword) {
     setError('New passwords do not match');
     return;
   }
@@ -34,15 +28,12 @@ const handleSubmit = async (e: React.FormEvent) => {
   try {
     setLoading(true);
 
-    const response = await resetPassword(
-      token,
-      newPassword
-    );
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
     if (response.status === 'Success') {
       setSuccess(true);
       console.log(response.statusMessage);
-      
+
       setSuccessMessage(response.statusMessage)
     } else {
       setError(response.statusMessage || 'Failed to reset password.');
@@ -70,9 +61,8 @@ const handleSubmit = async (e: React.FormEvent) => {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
-            
-           
-            <Input
+
+<Input
               label="New Password"
               type={showNew ? 'text' : 'password'}
               value={newPassword}

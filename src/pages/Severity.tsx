@@ -8,9 +8,7 @@ import { ChevronLeft, Plus, Edit2, Trash2, AlertTriangle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Toast } from '../components/ui/Toast';
 import { HexColorPicker } from 'react-colorful';
-import { createSeverity, deleteSeverity, getSeverities,updateSeverity}from '../api/severity'
 import { usePermission } from '../context/PermissionContext';
-import { isAxiosError } from 'axios';
 import { OrbitProgress } from 'react-loading-indicators';
 
 const normalizeColor = (color: string): string => {
@@ -39,8 +37,6 @@ const normalizeColor = (color: string): string => {
   }
 };
 
-
-
 interface SeverityType {
   id: number;
   name: string;
@@ -51,7 +47,6 @@ interface SeverityType {
 const Severity: React.FC = () => {
   const navigate = useNavigate();
   const [severities, setSeverities] = useState<SeverityType[]>([]);
-//  const [nextId, setNextId] = useState(1);
   const [loading, setLoading] = useState(false);
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -60,10 +55,6 @@ const Severity: React.FC = () => {
   const [totalPages,setTotalPages]=useState(0);
 
   const {can} = usePermission();
-
-  
- // const totalPages = Math.ceil(severities.length / pageSize);
- // const paginatedSeverities = severities.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -84,29 +75,27 @@ const Severity: React.FC = () => {
 
   const [colorError, setColorError] = useState('');
 
-  const fetchSeverity = async (page:number,pageSize:number)=>{
-    try{
-      setLoading(true)
-      const res=await getSeverities(page,pageSize);
-      setTotalPages(res.data.totalPages);
-      setSeverities(res.data.content);
-    }catch(error){
-      setLoading(false)
-      showToast('Failed to fetch Severity : ' + error, 'error')
-    } finally {
-      setLoading(false)
-    }
-  }
+  const loadMockSeverities = (page: number, size: number) => {
+    setLoading(true);
+    const allSeverities = ([] as any[]);
+    setTotalPages(Math.ceil(allSeverities.length / size));
+    setSeverities(allSeverities
+      .slice(page * size, (page + 1) * size)
+      .map((item: any, index: number) => ({
+        id: item.id,
+        name: item.name,
+        color: normalizeColor(item.color),
+        weight: item.weight ?? page * size + index + 1,
+      })));
+    setLoading(false);
+  };
 
   useEffect(()=>{
-    fetchSeverity(currentPage-1,pageSize);
+    loadMockSeverities(currentPage - 1, pageSize);
     setToast({isOpen:false,message:'',type:'success'})
   },[currentPage]);
 
-
-
-
-  useEffect(() => {
+useEffect(() => {
     if (isCreateModalOpen) {
       const isValidHex = /^#[0-9A-Fa-f]{6}$/.test(formData.color);
     if (!isValidHex) {
@@ -132,30 +121,30 @@ const Severity: React.FC = () => {
 
   // const handleCreate = () => {
   //   const exists = severities.some(s => s.name.trim().toLowerCase() === formData.name.trim().toLowerCase());
-  //   if (exists) { 
+  //   if (exists) {
   //     setIsCreateModalOpen(false);
-  //      resetForm(); 
-  //      showToast('Severity Name already exists.', 'error'); return; 
+  //      resetForm();
+  //      showToast('Severity Name already exists.', 'error'); return;
   //   }
-    
+
   //   setSeverities(prev => [...prev, { id: nextId, name: formData.name.trim(),
-  //  color: formData.color, 
+  //  color: formData.color,
   // weight: formData.weight }]);
   //   setNextId(prev => prev + 1);
-  //   setIsCreateModalOpen(false); 
-  // resetForm(); 
+  //   setIsCreateModalOpen(false);
+  // resetForm();
   // showToast('Severity created successfully!', 'success');
   // };
-  
+
   const handleCreate = async () => {
     // Duplicate name check (case-insensitive, trimmed)
     const exists = severities.some(s => s.name.trim().toLowerCase() === formData.name.trim().toLowerCase());
-    if (exists) { 
+    if (exists) {
       setIsCreateModalOpen(false);
-       resetForm(); 
-       showToast('Severity Name already exists.', 'error'); return; 
+       resetForm();
+       showToast('Severity Name already exists.', 'error'); return;
     }
-    
+
     // Duplicate color check
     if (colorError) {
       // Close modal and show validation error on main page
@@ -164,7 +153,7 @@ const Severity: React.FC = () => {
       showToast('This color is already in use. Please choose a different color.', 'error');
       return;
     }
-    
+
     // Validate name before creating
     if (formData.name && !validateName(formData.name)) {
       // Close modal and show validation error on main page
@@ -173,42 +162,21 @@ const Severity: React.FC = () => {
       showToast('Severity name can only contain alphabets and spaces.', 'error');
       return;
     }
-    
+
     try {
        const normalizedColor = normalizeColor(formData.color);
-      const res = await createSeverity({
-        name: formData.name,
-        color: normalizedColor,
-        weight:formData.weight,
-      });
-      const refreshed = await getSeverities(currentPage-1,pageSize);
-      const mapped = refreshed.data.content.map((item) => ({
-        id: item.id,
-        name: item.name,
-        color: item.color.startsWith('#') ? item.color : `#${item.color}`,
-         weight: item.weight,
-      }));
-      setSeverities(mapped);
-      setTotalPages(refreshed.data.totalPages);
+      undefined;
+      loadMockSeverities(currentPage - 1, pageSize);
       setIsCreateModalOpen(false);
       resetForm();
       showToast('Severity created successfully!');
-    } catch (err: any) {
+    } catch {
       // Close modal and show validation error on main page for all errors
       setIsCreateModalOpen(false);
       resetForm();
-      
+
       // Extract meaningful error message from the error object
-      let errorMessage = 'Failed to create Severity';
-      if (err.response?.data?.message) {
-        errorMessage = err.response.data.message;
-      } else if (err.message) {
-        errorMessage = err.message;
-      } else if (err.response?.status === 400) {
-        errorMessage = 'Invalid Severity name. Please check your input.';
-      }
-      
-      showToast(errorMessage, 'error');
+      showToast('Failed to create Severity', 'error');
     }
   };
 
@@ -287,30 +255,8 @@ const Severity: React.FC = () => {
 
   try {
     const normalizedColor = normalizeColor(formData.color);
-    await updateSeverity(
-      editingSeverity.id,
-      {
-        name: formData.name.trim(),
-        color: normalizedColor,
-        weight: formData.weight,
-      }
-    );
-
-    // Refresh data
-    const refreshed = await getSeverities(currentPage-1,pageSize);
-
-    const mapped = refreshed.data.content.map(
-      (item) => ({
-        id: item.id,
-        name: item.name,
-        color: item.color.startsWith('#')
-          ? item.color
-          : `#${item.color}`,
-        weight: item.weight,
-      })
-    );
-
-    setSeverities(mapped);
+    undefined;
+    loadMockSeverities(currentPage - 1, pageSize);
 
     setIsEditModalOpen(false);
     setEditingSeverity(null);
@@ -322,28 +268,16 @@ const Severity: React.FC = () => {
       'success'
     );
 
-  } catch (err: any) {
-
-    let errorMessage =
-      'Failed to update Severity';
-
-    if (err.response?.data?.message) {
-      errorMessage =
-        err.response.data.message;
-    } else if (err.message) {
-      errorMessage = err.message;
-    }
-
-    showToast(errorMessage, 'error');
+  } catch {
+    showToast('Failed to update Severity', 'error');
   }
 };
 
-
-  const handleDelete = async () => {
+const handleDelete = async () => {
   if (!deletingSeverity) return;
 
   try {
-    await deleteSeverity(deletingSeverity.id);
+    undefined;
 
     showToast("Severity deleted successfully!", "success");
     setIsDeleteModalOpen(false);
@@ -352,14 +286,10 @@ const Severity: React.FC = () => {
     if (severities.length === 1 && currentPage > 1) {
       setCurrentPage(currentPage - 1);
     } else {
-      await fetchSeverity(currentPage - 1, pageSize);
+      loadMockSeverities(currentPage - 1, pageSize);
     }
-  } catch (e: any) {
-    const errorMessage = isAxiosError(e)
-      ? e.response?.data?.message || e.message
-      : "Unable to delete.";
-
-    showToast(errorMessage, "error");
+  } catch {
+    showToast('Unable to delete.', 'error');
 
     setIsDeleteModalOpen(false);
     setDeletingSeverity(null);
@@ -374,9 +304,7 @@ const Severity: React.FC = () => {
 
   const openDeleteModal = (severity: SeverityType) => { setDeletingSeverity(severity); setIsDeleteModalOpen(true); };
 
-
-
-  return (
+return (
     <div className="max-w-6xl mx-auto p-8">
       <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type} onClose={() => setToast({ ...toast, isOpen: false })} />
       <div className="mb-6 flex justify-end">

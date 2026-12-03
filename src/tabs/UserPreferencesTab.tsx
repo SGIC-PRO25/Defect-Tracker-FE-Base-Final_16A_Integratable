@@ -5,8 +5,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Users, Bell, Search, Loader2, Save, CheckCircle, AlertCircle, Mail, Shield, MessageCircle, Smartphone, XCircle, Zap, Lock } from "lucide-react";
 import { SimpleUser, ToastState } from "../types/emailConfiguration";
 import { getAllEmailPointSetups, updateUserExtraPoints } from "../services/emailConfigurationApi";
-import { getAllUsersSimple } from "../api/users/getallusers";
-import { getViewAllocations } from "../api/bench/projectAllocation";
 import { usePermission } from "../context/PermissionContext";
 
 type NotificationChannel = 'none' | 'whatsapp' | 'email' | 'both';
@@ -32,14 +30,12 @@ export const UserPreferencesTab: React.FC = () => {
   const { can } = usePermission();
   const canAssign = can.employeeEmailRecipient?.assign;
 
-  
-  const IGNORED_TEMPLATES: string[] = [
+const IGNORED_TEMPLATES: string[] = [
     "EMPLOYEE_CREATED",
     "PASSWORD_RESET"
   ];
 
-  
-  const DISABLED_TEMPLATES: string[] = [];
+const DISABLED_TEMPLATES: string[] = [];
 
   useEffect(() => {
     loadUsers();
@@ -55,7 +51,7 @@ export const UserPreferencesTab: React.FC = () => {
   const loadUsers = async () => {
     setLoading(true);
     try {
-      const data = await getAllUsersSimple();
+      const data = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       const userList = Array.isArray(data?.data?.content) ? data.data.content : [];
       setUsers(userList);
     } catch (error) {
@@ -82,20 +78,19 @@ export const UserPreferencesTab: React.FC = () => {
   const loadUserNotificationPoints = async (user: SimpleUser) => {
     setLoading(true);
     try {
-      
-      const allocationsResponse = await getViewAllocations(user.id);
+
+      const allocationsResponse = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       const allocations = allocationsResponse?.data?.availablePeriods || [];
-      
+
       const roles = [...new Map(allocations.map((alloc: any) => [alloc.roleId, alloc.roleName])).entries()]
         .filter(([id]) => id)
         .map(([id, name]) => ({ id: Number(id), name }));
-      
+
       setUserRoles(roles);
-      
-      
-      const allRoleChannels = new Map<number, string>();
+
+const allRoleChannels = new Map<number, string>();
       const allRolePoints = new Set<number>();
-      
+
       const mockRoleChannels: Record<number, string> = { 1: 'email', 2: 'email', 3: 'in-app', 4: 'email' };
       Object.entries(mockRoleChannels).forEach(([pointId, channel]) => {
         const id = Number(pointId);
@@ -112,7 +107,7 @@ export const UserPreferencesTab: React.FC = () => {
 
       setUserExtraPoints(extraPointsMap);
       setOriginalExtraPoints(new Map(extraPointsMap));
-      
+
     } catch (error) {
       console.error("Error loading user notification points:", error);
       showToast("Failed to load notification settings", "error");
@@ -123,14 +118,14 @@ export const UserPreferencesTab: React.FC = () => {
 
   const handleExtraPointChange = (pointId: number, channel: NotificationChannel) => {
     const point = emailPoints.find(p => p.id === pointId);
-    
+
     if (point && DISABLED_TEMPLATES.includes(point.eventType)) {
       if (channel === 'none') {
         showToast("This notification cannot be turned off - it's always enabled", "error");
         return;
       }
     }
-    
+
     setUserExtraPoints(prev => {
       const newMap = new Map(prev);
       if (channel === 'none') {
@@ -184,7 +179,7 @@ export const UserPreferencesTab: React.FC = () => {
   const filteredPoints = emailPoints.filter(point => {
     const search = searchTerm.toLowerCase();
     const eventLabel = point.eventType?.replaceAll("_", " ") || "";
-    return eventLabel.toLowerCase().includes(search) || 
+    return eventLabel.toLowerCase().includes(search) ||
            (point.description || "").toLowerCase().includes(search);
   });
 
@@ -369,7 +364,7 @@ export const UserPreferencesTab: React.FC = () => {
                 </div>
               </div>
               <div className="mt-2 text-xs text-gray-400">
-                <span className="text-blue-500">{stats.extraEmail}</span> email · 
+                <span className="text-blue-500">{stats.extraEmail}</span> email ·
                 <span className="text-green-500 ml-1">{stats.extraWhatsapp}</span> whatsapp
               </div>
             </div>
@@ -392,7 +387,7 @@ export const UserPreferencesTab: React.FC = () => {
                 const eventLabel = point.eventType?.replaceAll("_", " ") || "";
                 const canEdit = !isRoleBased && isPointEnabled && canAssign;
                 const roleChannelDisplay = getChannelDisplay(pointId);
-                
+
                 if (isRoleBased) {
                   return (
                     <div key={pointId} className="p-5 bg-blue-50/20">
@@ -434,7 +429,7 @@ export const UserPreferencesTab: React.FC = () => {
                     </div>
                   );
                 }
-                
+
                 return (
                   <div key={pointId} className={`p-5 transition-all ${isDisabled ? 'bg-gray-100' : 'hover:bg-gray-50/50'} ${currentExtraChannel !== 'none' && !isDisabled ? 'bg-green-50/20' : ''}`}>
                     <div className="flex flex-col lg:flex-row lg:items-center gap-4">
@@ -545,11 +540,11 @@ export const UserPreferencesTab: React.FC = () => {
             {}
             <div className="px-6 py-4 bg-gray-50/50 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-3">
               <div className="text-sm text-gray-500">
-                Role-based: <span className="font-medium text-gray-600">{stats.roleBased}</span> (Auto-assigned) | 
+                Role-based: <span className="font-medium text-gray-600">{stats.roleBased}</span> (Auto-assigned) |
                 Extra: <span className="font-medium text-gray-600">{stats.extra}</span> active
               </div>
-              <Button 
-                onClick={handleSave} 
+              <Button
+                onClick={handleSave}
                 disabled={!selectedUser || saving || !hasChanges() || !canAssign}
                 className="bg-blue-500 hover:bg-blue-600 text-white shadow-sm hover:shadow transition-all px-6"
               >

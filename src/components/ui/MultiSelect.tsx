@@ -30,15 +30,12 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   const portalRef = useRef<HTMLDivElement>(null);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
 
- 
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
+useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
       const isOutsideDropdown = dropdownRef.current && !dropdownRef.current.contains(target);
       const isOutsidePortal = portalRef.current && !portalRef.current.contains(target);
-      
+
       if (isOutsideDropdown && isOutsidePortal) {
         console.log('Click outside detected, closing dropdown');
         setIsOpen(false);
@@ -53,8 +50,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
     }
   }, [isOpen]);
 
-  // Calculate dropdown position when opening
-  useEffect(() => {
+useEffect(() => {
     if (isOpen && dropdownRef.current) {
       const rect = dropdownRef.current.getBoundingClientRect();
       const position = {
@@ -68,8 +64,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
     }
   }, [isOpen]);
 
-  // Update dropdown position on scroll
-  useEffect(() => {
+useEffect(() => {
     const updatePosition = () => {
       if (isOpen && dropdownRef.current) {
         const rect = dropdownRef.current.getBoundingClientRect();
@@ -94,10 +89,10 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   const handleSelectAll = () => {
     console.log('handleSelectAll called');
     if (selectedValues.length === options.length) {
-      // If all are selected, deselect all
+
       onChange([]);
     } else {
-      // Select all
+
       onChange(options.map(option => option.value));
     }
   };
@@ -105,7 +100,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   const handleToggleOption = (value: string) => {
     console.log('handleToggleOption called with:', value);
     console.log('current selectedValues:', selectedValues);
-    
+
     if (selectedValues.includes(value)) {
       const newValues = selectedValues.filter(v => v !== value);
       console.log('removing value, new values:', newValues);
@@ -193,7 +188,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
       </div>
 
       {isOpen && createPortal(
-        <div 
+        <div
           ref={portalRef}
           className="fixed bg-white border border-gray-300 rounded-md shadow-lg overflow-y-auto"
           style={{

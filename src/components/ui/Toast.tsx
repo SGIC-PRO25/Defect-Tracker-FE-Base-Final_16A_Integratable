@@ -21,24 +21,21 @@ export const Toast: React.FC<ToastProps> = ({
   const remainingRef = useRef<number>(duration);
   const [isPaused, setIsPaused] = useState(false);
 
-  
-  const clearTimer = () => {
+const clearTimer = () => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
   };
 
-  
-  const startTimer = useCallback(() => {
+const startTimer = useCallback(() => {
     clearTimer();
     startTimeRef.current = Date.now();
     timerRef.current = setTimeout(() => {
       onClose();
     }, remainingRef.current);
 
-    
-    if (progressRef.current) {
+if (progressRef.current) {
       const widthPercent = (remainingRef.current / duration) * 100;
       progressRef.current.style.transition = 'none';
       progressRef.current.style.width = `${widthPercent}%`;
@@ -51,8 +48,7 @@ export const Toast: React.FC<ToastProps> = ({
     }
   }, [duration, onClose]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     if (!isOpen) return;
 
     remainingRef.current = duration;
@@ -62,19 +58,16 @@ export const Toast: React.FC<ToastProps> = ({
     return () => clearTimer();
   }, [isOpen, duration]);
 
-  
-  const handleMouseEnter = () => {
+const handleMouseEnter = () => {
     if (!isOpen) return;
 
-    
-    const elapsed = Date.now() - startTimeRef.current;
+const elapsed = Date.now() - startTimeRef.current;
     remainingRef.current = Math.max(remainingRef.current - elapsed, 0);
 
     clearTimer();
     setIsPaused(true);
 
-    
-    if (progressRef.current) {
+if (progressRef.current) {
       const computedWidth = progressRef.current.getBoundingClientRect().width;
       const parentWidth = progressRef.current.parentElement?.getBoundingClientRect().width || 1;
       const currentPercent = (computedWidth / parentWidth) * 100;
@@ -83,8 +76,7 @@ export const Toast: React.FC<ToastProps> = ({
     }
   };
 
-  
-  const handleMouseLeave = () => {
+const handleMouseLeave = () => {
     if (!isOpen) return;
     setIsPaused(false);
     startTimer();
@@ -120,8 +112,7 @@ export const Toast: React.FC<ToastProps> = ({
 
       <span className="flex-1 text-sm font-medium">{message}</span>
 
-
-      <button
+<button
         onClick={onClose}
         className="ml-2 focus:outline-none text-lg font-bold text-white hover:text-gray-200"
         aria-label="Close notification"

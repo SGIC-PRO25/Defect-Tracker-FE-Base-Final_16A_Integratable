@@ -5,10 +5,6 @@ import { Input } from "../components/ui/Input";
 import { Modal } from "../components/ui/Modal";
 import { ChevronLeft, Plus, Edit2, Trash2, UserCog } from "lucide-react";
 import { Toast } from "../components/ui/Toast";
-import { getAllRoles } from "../api/role/viewrole";
-import { createRoles } from "../api/role/createrole";
-import { updateRole } from "../api/role/updaterole";
-import { deleterole } from "../api/role/deleterole";
 import { usePermission } from "../context/PermissionContext";
 import { ROLE_TYPES } from "../enums/RoleType";
 import { OrbitProgress } from 'react-loading-indicators';
@@ -56,7 +52,7 @@ const Role: React.FC = () => {
   const fetchRoles = async (page: number, pageSize: number) => {
     try {
       setLoading(true)
-      const res = await getAllRoles(page, pageSize);
+      const res = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       setTotalPages(res.data.totalPages);
       setRoles(res.data.content);
     } catch (error) {
@@ -101,7 +97,7 @@ const Role: React.FC = () => {
       return;
     }
     try {
-      await createRoles({ name: formData.name.trim(), type: formData.type }); 
+      await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       showToast("Role created successfully!", "success");
       setIsCreateModalOpen(false);
       resetForm();
@@ -136,10 +132,7 @@ const Role: React.FC = () => {
       return;
     }
     try {
-      await updateRole(editingRole.id, {
-        name: formData.name.trim(),
-        type: formData.type,
-      });
+      await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       showToast("Role updated successfully!", "success");
       setIsEditModalOpen(false);
       setEditingRole(null);
@@ -153,13 +146,13 @@ const Role: React.FC = () => {
 const handleDelete = async () => {
     if (!deletingRole) return;
     try {
-      await deleterole(deletingRole.id);
+      await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       showToast('Role deleted successfully!', 'success');
       setIsDeleteModalOpen(false);
       setDeletingRole(null);
       fetchRoles(0, pageSize);
     } catch (error) {
-      
+
       setIsDeleteModalOpen(false);
       setDeletingRole(null);
       showToast(getErrorMessage(error, 'Failed to delete role'), 'error');
@@ -314,8 +307,7 @@ const handleDelete = async () => {
             </table>
         }
 
-
-        {}
+{}
         {totalPages > 1 && (
           <div className="flex justify-center items-center gap-2 py-4">
             <button

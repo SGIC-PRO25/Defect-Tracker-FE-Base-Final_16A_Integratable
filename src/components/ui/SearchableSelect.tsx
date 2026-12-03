@@ -32,13 +32,12 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   const searchInputRef = useRef<HTMLInputElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
+useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
       const isOutsideDropdown = dropdownRef.current && !dropdownRef.current.contains(target);
       const isOutsidePortal = portalRef.current && !portalRef.current.contains(target);
-      
+
       if (isOutsideDropdown && isOutsidePortal) {
         setIsOpen(false);
         setSearchTerm("");
@@ -53,8 +52,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     }
   }, [isOpen]);
 
-  // Calculate dropdown position when opening
-  useEffect(() => {
+useEffect(() => {
     if (isOpen && dropdownRef.current) {
       const rect = dropdownRef.current.getBoundingClientRect();
       setDropdownPosition({
@@ -65,8 +63,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     }
   }, [isOpen]);
 
-  // Update dropdown position on scroll
-  useEffect(() => {
+useEffect(() => {
     const updatePosition = () => {
       if (isOpen && dropdownRef.current) {
         const rect = dropdownRef.current.getBoundingClientRect();
@@ -88,8 +85,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     }
   }, [isOpen]);
 
-  // Focus search input when dropdown opens
-  useEffect(() => {
+useEffect(() => {
     if (isOpen && searchInputRef.current) {
       setTimeout(() => {
         searchInputRef.current?.focus();
@@ -97,19 +93,16 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     }
   }, [isOpen]);
 
-  // Filter options based on search term
-  const filteredOptions = options.filter(option => {
+const filteredOptions = options.filter(option => {
     const searchLower = searchTerm.toLowerCase();
     const labelLower = option.label.toLowerCase();
-    
-    // Search in the label (which contains name and role)
-    const matches = labelLower.includes(searchLower);
-    
-    // Debug logging
-    if (searchTerm) {
+
+const matches = labelLower.includes(searchLower);
+
+if (searchTerm) {
       console.log(`Searching for "${searchTerm}" in "${option.label}" - Match: ${matches}`);
     }
-    
+
     return matches;
   });
 
@@ -163,7 +156,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
       </div>
 
       {isOpen && createPortal(
-        <div 
+        <div
           ref={portalRef}
           className="fixed bg-white border border-gray-300 rounded-md shadow-lg z-[999999] max-h-60 overflow-hidden"
           style={{

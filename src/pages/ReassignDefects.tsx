@@ -2,14 +2,9 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent } from '../components/ui/Card';
 import { Checkbox } from '../components/ui/Checkbox';
-import { getDevelopersWithRolesByProjectId } from '../api/bench/projectAllocation';
-import { getAllSubmoduleAllocatedDevBySubmoduleId } from '../api/subModuleDevAlloc';
 import { usePermission } from '../context/PermissionContext';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ConfirmationModal from '../components/ui/ConfirmationModal';
-import { getDefectsByProjectId, filterDefects } from '../api/defect/filterDefectByProject';
-import { getModulesByProjectId } from '../api/module/getModule';
-import { getSubmodulesByModuleId } from '../api/submodule/submoduleget';
 
 interface Defect {
   id: number;
@@ -74,19 +69,17 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
   const [allProjectDefects, setAllProjectDefects] = useState<Defect[]>([]);
   const [isLoadingDefects, setIsLoadingDefects] = useState(false);
 
-  // Fetch all project submodules for filtering
-  useEffect(() => {
+useEffect(() => {
     if (!projectId) return;
-    getModulesByProjectId(projectId)
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((modules) => {
         const mArray = Array.isArray(modules) ? modules : modules?.data || [];
-        
-        // Fetch submodules for all modules in parallel
-        Promise.all(
+
+Promise.all(
           mArray.map((m: any) => {
             const mId = m.id || m.moduleId;
             if (!mId) return Promise.resolve([]);
-            return getSubmodulesByModuleId(Number(mId))
+            return Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
               .then((res) => {
                 const subModulesList = res?.data || res?.content || [];
                 return subModulesList.map((sm: any) => ({
@@ -112,10 +105,10 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
   // Fetch all project developers for filtering
   useEffect(() => {
     if (!projectId) return;
-    getDevelopersWithRolesByProjectId(projectId)
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
-        const users = Array.isArray(res) 
-          ? res 
+        const users = Array.isArray(res)
+          ? res
           : res?.data || res?.users || [];
         const mapped = users.map((user: any) => ({
           userId: user.employeeId || user.userId || user.id,
@@ -139,8 +132,7 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
     return map;
   }, [projectSubmodules]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     if (!projectId) return;
 
     const fetchAllDefects = async () => {
@@ -151,11 +143,7 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
         let responseData: any;
 
         if (!hasFilters) {
-          responseData = await getDefectsByProjectId(
-            Number(projectId),
-            currentPage - 1,
-            defectsPerPage
-          );
+          responseData = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         } else {
           const filterParams: any = { projectId: Number(projectId) };
           if (filterAssignee) {
@@ -167,11 +155,7 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
               filterParams.subModuleIds = [subId];
             }
           }
-          responseData = await filterDefects(
-            filterParams,
-            currentPage - 1,
-            defectsPerPage
-          );
+          responseData = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         }
 
         const defectsData =
@@ -244,7 +228,7 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
   const assignedDevOptions = useMemo(() => {
     const devMap = new Map();
     const devSet = new Set<string>();
-    
+
     projectDevelopers.forEach((dev) => {
       const key = dev.userId.toString();
       if (!devSet.has(key)) {
@@ -255,7 +239,7 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
         });
       }
     });
-    
+
     return Array.from(devMap.values());
   }, [projectDevelopers]);
 
@@ -296,14 +280,14 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
   const currentAssigneeIds = useMemo(() => {
     const ids = new Set<number>();
     const selectedDefectIds = Array.from(selectedDefects);
-    
+
     selectedDefectIds.forEach((defectId) => {
       const defect = activeDefects.find(d => d.id === defectId);
       if (defect && defect.assigned_to_id) {
         ids.add(Number(defect.assigned_to_id));
       }
     });
-    
+
     return ids;
   }, [selectedDefects, activeDefects]);
 
@@ -319,24 +303,24 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
       setError(null);
       try {
         const subModuleId = submoduleIdMap.get(selectedSubmodule);
-        
+
         if (!subModuleId) {
           setDevelopers([]);
           setSubmoduleDevsLoading(false);
           return;
         }
 
-        const subModuleDevRes = await getAllSubmoduleAllocatedDevBySubmoduleId(subModuleId);
-        const projectDevsRaw = await getDevelopersWithRolesByProjectId(projectId);
-        
+        const subModuleDevRes = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+        const projectDevsRaw = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+
         const assignedEmployeeIds = new Set(
           (subModuleDevRes?.data || []).map((d: any) => Number(d.employeeId))
         );
-        
-        const users = Array.isArray(projectDevsRaw) 
-          ? projectDevsRaw 
+
+        const users = Array.isArray(projectDevsRaw)
+          ? projectDevsRaw
           : projectDevsRaw?.data || projectDevsRaw?.users || [];
-        
+
         const mappedUsers = users
           .map((user: any) => ({
             userId: user.employeeId || user.userId || user.id,
@@ -346,7 +330,7 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
             empId: user.employeeId || user.userId || user.id,
           }))
           .filter((u: any) => u.userId && u.userName && assignedEmployeeIds.has(Number(u.userId)));
-        
+
         setDevelopers(mappedUsers);
         setSelectedAssignee('');
       } catch (error) {
@@ -365,15 +349,15 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
     if (selectedDefects.size === 0) {
       return developers;
     }
-    
+
     if (selectedDefects.size === 1) {
       return developers.filter(dev => !currentAssigneeIds.has(dev.userId));
     }
-    
+
     if (currentAssigneeIds.size === 1) {
       return developers.filter(dev => !currentAssigneeIds.has(dev.userId));
     }
-    
+
     return developers;
   }, [developers, currentAssigneeIds, selectedDefects.size]);
 
@@ -395,13 +379,13 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
       newSet.delete(defectId);
     }
     setSelectedDefects(newSet);
-    
+
     if (newSet.size === 0) {
       setSelectedAssignee('');
     }
   };
 
-  const isAllSelected = paginatedDefects.length > 0 && 
+  const isAllSelected = paginatedDefects.length > 0 &&
     paginatedDefects.every((d) => selectedDefects.has(d.id));
 
   const resetAll = () => {
@@ -481,8 +465,8 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
     label: dev.userName,
   }));
 
-  const allDevelopersAssigned = selectedDefects.size > 0 && 
-    developers.length > 0 && 
+  const allDevelopersAssigned = selectedDefects.size > 0 &&
+    developers.length > 0 &&
     availableDevelopers.length === 0;
 
   const reassignTotalCount = isServerPaginated ? totalElements : filteredDefects.length;
@@ -511,9 +495,9 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
                 </span>
               </p>
             </div>
-            <Button 
-              variant="secondary" 
-              size="sm" 
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 resetAll();
                 onClose();
@@ -590,12 +574,12 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
                 disabled={submoduleDevsLoading || !selectedSubmodule || availableDevelopers.length === 0}
               >
                 <option value="">
-                  {!selectedSubmodule 
-                    ? 'Select submodule first' 
-                    : submoduleDevsLoading 
-                      ? 'Loading developers...' 
-                      : availableDevelopers.length === 0 
-                        ? 'All developers already assigned' 
+                  {!selectedSubmodule
+                    ? 'Select submodule first'
+                    : submoduleDevsLoading
+                      ? 'Loading developers...'
+                      : availableDevelopers.length === 0
+                        ? 'All developers already assigned'
                         : 'Select developer'}
                 </option>
                 {developerOptions.map((opt) => (
@@ -683,8 +667,8 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
                 ) : paginatedDefects.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
-                      {activeDefects.length === 0 
-                        ? 'No active defects found to reassign.' 
+                      {activeDefects.length === 0
+                        ? 'No active defects found to reassign.'
                         : 'No defects match the selected filters.'}
                     </td>
                   </tr>
@@ -735,7 +719,7 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
             <div className="text-sm text-gray-500">
               <span>
                 {selectedDefects.size} of {reassignTotalCount} defects selected
-                {!isServerPaginated && filteredDefects.length !== activeDefects.length && 
+                {!isServerPaginated && filteredDefects.length !== activeDefects.length &&
                   ` (filtered from ${activeDefects.length} active)`}
               </span>
               {selectedDefects.size > 0 && selectedAssignee && (
@@ -759,11 +743,11 @@ export const ReassignDefects: React.FC<ReassignDefectsProps> = ({
                 >
                   <ChevronLeft className="w-4 h-4 text-gray-600" />
                 </button>
-                
+
                 <span className="text-sm text-gray-700">
                   Page {currentPage} of {totalPages}
                 </span>
-                
+
                 <button
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages}

@@ -7,9 +7,9 @@ interface ProjectCardProps {
   defectCounts: { high: number; medium: number; low: number };
   onClick: () => void;
   size?: 'small' | 'large';
-  customBgClass?: string; 
-  riskTextClass?: string; 
-  riskLabel?: string; 
+  customBgClass?: string;
+  riskTextClass?: string;
+  riskLabel?: string;
 }
 
 const riskTheme = {
@@ -40,14 +40,14 @@ const riskTheme = {
 };
 
 const ProjectCard: React.FC<ProjectCardProps & { forcedRisk?: 'high' | 'medium' | 'low' }> = ({ name, risk, defectCounts, onClick, size = 'large', forcedRisk, customBgClass, riskTextClass, riskLabel }) => {
-  
+
   const displayRisk = forcedRisk || risk;
   const theme = riskTheme[displayRisk];
   const cardSize = size === 'small' ? 'w-56 h-56' : 'w-72 h-72';
   const iconSize = size === 'small' ? 'w-8 h-8' : 'w-10 h-10';
   const nameText = size === 'small' ? 'text-xl' : 'text-2xl';
   const badgeText = size === 'small' ? 'text-xs' : 'text-sm';
-  
+
   let RiskIcon = null;
   if (displayRisk === 'high') RiskIcon = AlertCircle;
   else if (displayRisk === 'medium') RiskIcon = AlertTriangle;

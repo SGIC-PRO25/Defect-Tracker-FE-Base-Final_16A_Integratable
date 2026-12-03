@@ -1,5 +1,4 @@
   import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
-import { ENDPOINTS } from '../utils/apiendpoint';
 
   
 
@@ -101,18 +100,6 @@ import { ENDPOINTS } from '../utils/apiendpoint';
     }
   );
 
-let isRefreshing = false;
-let refreshSubscribers: ((token: string) => void)[] = [];
-
-const subscribeTokenRefresh = (cb: (token: string) => void) => {
-  refreshSubscribers.push(cb);
-};
-
-const onTokenRefreshed = (token: string) => {
-  refreshSubscribers.forEach(cb => cb(token));
-  refreshSubscribers = [];
-};
-
 apiClient.interceptors.response.use(
   (response) => {
     
@@ -126,64 +113,7 @@ apiClient.interceptors.response.use(
     return response;
   },
 
-  async (error) => {
-    const originalRequest = error.config;
-    
-    
-    if (originalRequest?.url?.includes('/refresh-token')) {
-      tokenManager.clearAuthData();
-      window.location.href = '/login';
-      return Promise.reject(error);
-    }
-    
-    if (error.response?.status === 401 && !originalRequest?._retry) {
-      originalRequest._retry = true;
-      const refreshToken = tokenManager.getRefreshToken();  
-      
-      if (!refreshToken) {
-        tokenManager.clearAuthData();
-        window.location.href = '/login';
-        return Promise.reject(error);
-      }
-      
-      if (isRefreshing) {
-        
-        return new Promise((resolve) => {
-          subscribeTokenRefresh((newToken) => {
-            originalRequest.headers.Authorization = `Bearer ${newToken}`;
-            resolve(apiClient(originalRequest));
-          });
-        });
-      }
-      
-      isRefreshing = true;
-      
-      try {
-        const response = await apiClient.post(ENDPOINTS.refreshToken, { refreshToken });  
-        const newAccessToken = response.data.data.token;
-        const newRefreshToken = response.data.data.refreshToken;
-        
-        tokenManager.setToken(newAccessToken);
-        tokenManager.setRefreshToken(newRefreshToken);
-        
-        onTokenRefreshed(newAccessToken);
-        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-        return apiClient(originalRequest);
-        
-      } catch (refreshError) {
-        tokenManager.clearAuthData();
-        window.location.href = '/login';
-        return Promise.reject(refreshError);
-      } finally {
-        isRefreshing = false;
-      }
-    }
-    
-    
-    if (error.code === 'ERR_NETWORK' || error.response?.status === 404 || error.response?.status === 500) {
-      
-    }
-    
+  (error) => {
     return Promise.reject(error);
   }
 );

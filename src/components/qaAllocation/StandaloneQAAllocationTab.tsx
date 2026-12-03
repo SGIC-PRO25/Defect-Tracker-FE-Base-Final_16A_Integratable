@@ -13,7 +13,6 @@ import {
   UserCheck,
   X,
 } from "lucide-react";
-import { mockDb } from "../../mock/mockData";
 import { Button } from "../ui/Button";
 import { Card, CardContent } from "../ui/Card";
 import { Toast } from "../ui/Toast";
@@ -71,7 +70,6 @@ interface ProjectAllocationEmployee {
   employee?: ProjectAllocationEmployee;
 }
 
-
 interface ReleaseQaTestCase {
   testcaseId: number;
   testCaseNo: string;
@@ -109,7 +107,6 @@ const unwrapList = <T,>(value: unknown): T[] => {
 
   return [];
 };
-
 
 const unwrapInfoList = <T,>(value: unknown): T[] => {
   if (value && typeof value === "object") {
@@ -278,13 +275,13 @@ export const StandaloneQAAllocationTab: React.FC<StandaloneQAAllocationTabProps>
       setMessage(null);
 
       try {
-        const releaseData = mockDb.getReleases(Number(projectIdValue)).map((release) => ({
+        const releaseData = ([] as any[]).map((release) => ({
           ...release,
           releaseName: release.name || release.releaseName,
         }));
         setReleases(releaseData);
 
-        const moduleData = mockDb.getModules(Number(projectIdValue));
+        const moduleData = ([] as any[]);
         const modulesWithSubmodules = moduleData.map((module) => ({
           id: module.id,
           name: module.name || module.moduleName || `Module ${module.id}`,
@@ -323,7 +320,7 @@ export const StandaloneQAAllocationTab: React.FC<StandaloneQAAllocationTabProps>
         const qaRoleNames = await roleTypesBasedRoleFetch(["QA_ENGINEER","QA_LEAD"]);
         const allowedRoles = new Set(qaRoleNames.map(normalizeRoleName));
 
-        const allUsers = mockDb.getUsers();
+        const allUsers = ([] as any[]);
         const employees = allUsers.map((u) => ({
           id: u.id,
           name: `${u.firstName} ${u.lastName}`,
@@ -358,7 +355,7 @@ export const StandaloneQAAllocationTab: React.FC<StandaloneQAAllocationTabProps>
     setMessage(null);
 
     try {
-      const testCases = mockDb.getTestCases();
+      const testCases = ([] as any[]);
       setAllTestCases(
         testCases.map((tc) => ({
           testcaseId: tc.id,
@@ -584,7 +581,7 @@ export const StandaloneQAAllocationTab: React.FC<StandaloneQAAllocationTabProps>
 
     try {
       selectedTestCaseIds.forEach((id) => {
-        mockDb.updateTestCase(id, { assignedQaId: Number(targetEmployeeId) });
+        undefined;
       });
 
       showToast("success", successText);
@@ -643,7 +640,7 @@ export const StandaloneQAAllocationTab: React.FC<StandaloneQAAllocationTabProps>
             </div>
 
             <div className="flex items-center gap-2">
-              {/* Assign / Reassign toggle */}
+
               <div className="inline-flex rounded-md border border-gray-300 bg-gray-100 p-0.5">
                 <button
                   type="button"
@@ -699,7 +696,7 @@ export const StandaloneQAAllocationTab: React.FC<StandaloneQAAllocationTabProps>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Release */}
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Release</label>
               <select
@@ -726,8 +723,7 @@ export const StandaloneQAAllocationTab: React.FC<StandaloneQAAllocationTabProps>
               </select>
             </div>
 
-            {/* Module */}
-            <div>
+<div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Module</label>
               <select
                 value={selectedModuleId}
@@ -747,8 +743,7 @@ export const StandaloneQAAllocationTab: React.FC<StandaloneQAAllocationTabProps>
               </select>
             </div>
 
-            {/* Submodule */}
-            <div>
+<div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Submodule</label>
               <select
                 value={selectedSubmoduleId}
@@ -766,8 +761,7 @@ export const StandaloneQAAllocationTab: React.FC<StandaloneQAAllocationTabProps>
             </div>
           </div>
 
-          {/* Target / From-To selectors */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+<div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
             {isManualMode ? (
               <>
                 <div>

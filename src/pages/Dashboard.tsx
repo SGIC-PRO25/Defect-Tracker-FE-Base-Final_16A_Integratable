@@ -30,49 +30,11 @@ import {
 
 import { ProjectSelector } from "../components/ui/ProjectSelector";
 import DefectToRemarkRatio from "../components/ui/DefectToRemarkRatio";
-import {
-  getDefectSeveritySummary,
-  getReleaseDefectsDaily,
-  getTimeToFixDefectsDaily,
-  TimeToFindDefectsResponse,
-  TimeToFixDefectsResponse,
-} from "../api/dashboard/dash_get";
-import { DefectStatus } from "../api/defectStatus";
-import { getSeverities, Severity } from "../api/severity";
-import { getDefectTypeByProjectId } from "../api/dashboard/defecttype";
-import { getDefectRemarkRatioByProjectId } from "../api/dashboard/remarkratio";
-import { getDefectSeverityIndex } from "../api/dashboard/dsi";
-import {
-  getKILOC,
-  getDefectDensity,
-  DefectDensityData,
-} from "../api/KLOC/getKLOC";
-import {
-  updateProjectKloc,
-  calculateKlocFromGithub,
-  CalculateKlocRequest,
-} from "../api/KLOC/putKLOC";
-import { getDefectsByModule } from "../api/dashboard/defectbymodule";
-import { getAllProjectsForDashbord } from "../api/projectget";
-import { getProjectCardColor } from "../api/dashboard/projectCardColor";
-import { getReopenCountSummary } from "../api/dashboard/Defectreopen";
-import {
-  projectReleaseCardView,
-  ProjectRelease,
-} from "../api/releaseView/ProjectReleaseCardView";
-
-
-import {
-  getDefectsByProjectId,
-  FilteredDefect,
-} from "../api/defect/filterDefectByProject";
-import { mockDb } from "../mock/mockData";
-
 ChartJS.register(ArcElement, ChartTooltip, ChartLegend);
 console.log("Dashboard: Initializing Prototype...");
 
 export const Dashboard: React.FC = () => {
-  
+
   const { defects, selectedProjectId, setSelectedProjectId } = useApp();
   const [projects, setProjects] = useState<any[]>([]);
   const { projects: userProjects, isAdmin, isLoading: permissionLoading } = usePermission();
@@ -83,11 +45,11 @@ const [projectRiskData, setProjectRiskData] = useState<{
 }>({});
 const [dsiStatus, setDsiStatus] = useState<string>('Healthy');
 const [loadingRiskData, setLoadingRiskData] = useState(false);
-  
+
   useEffect(() => {
     console.log("Dashboard: selectedProjectId changed to:", selectedProjectId);
   }, [selectedProjectId]);
-  
+
   const navigate = useNavigate();
   const [reopenModal, setReopenModal] = useState<{
     open: boolean;
@@ -120,28 +82,28 @@ const [loadingRiskData, setLoadingRiskData] = useState(false);
     label: string;
     defects: any[];
   } | null>(null);
-  
+
   const [hoveredReopenSegment, setHoveredReopenSegment] = useState<{
     label: string;
-    defects: FilteredDefect[];
+    defects: any[];
   } | null>(null);
-  const [allDefects, setAllDefects] = useState<FilteredDefect[]>([]);
+  const [allDefects, setAllDefects] = useState<any[]>([]);
   const [loadingDefects, setLoadingDefects] = useState(false);
-  
+
   const [defectSeveritySummary, setDefectSeveritySummary] = useState<any>(null);
   const [loadingSeveritySummary, setLoadingSeveritySummary] = useState(false);
   const [severitySummaryError, setSeveritySummaryError] = useState<
     string | null
   >(null);
-  
-  const [statusTypes, setStatusTypes] = useState<DefectStatus[]>([]);
+
+  const [statusTypes, setStatusTypes] = useState<any[]>([]);
   const [loadingStatusTypes, setLoadingStatusTypes] = useState(true);
   const [statusTypesError, setStatusTypesError] = useState<string | null>(null);
-  
-  const [severities, setSeverities] = useState<Severity[]>([]);
+
+  const [severities, setSeverities] = useState<any[]>([]);
   const [loadingSeverities, setLoadingSeverities] = useState(true);
   const [severitiesError, setSeveritiesError] = useState<string | null>(null);
-  
+
   const [defectTypeData, setDefectTypeData] = useState<{
     labels: string[];
     counts: number[];
@@ -152,7 +114,7 @@ const [loadingRiskData, setLoadingRiskData] = useState(false);
   } | null>(null);
   const [loadingDefectType, setLoadingDefectType] = useState(false);
   const [defectTypeError, setDefectTypeError] = useState<string | null>(null);
-  
+
   const [remarkRatioData, setRemarkRatioData] = useState<{
     ratio?: string;
     category?: string;
@@ -164,13 +126,13 @@ const [loadingRiskData, setLoadingRiskData] = useState(false);
   const [dsi, setDsi] = useState<string | null>(null);
   const [loadingDsi, setLoadingDsi] = useState(false);
   const [dsiError, setDsiError] = useState<string | null>(null);
-  
+
   const [klocInput, setKlocInput] = useState<number>(0.1);
-  const [defectDensity, setDefectDensity] = useState<DefectDensityData | null>(
+  const [defectDensity, setDefectDensity] = useState<any | null>(
     null,
   );
   const [showKlocModal, setShowKlocModal] = useState(false);
-  const [klocModalForm, setKlocModalForm] = useState<CalculateKlocRequest>({
+  const [klocModalForm, setKlocModalForm] = useState<any>({
     backendRepo: "",
     frontendRepo: "",
     githubUsername: "",
@@ -194,14 +156,14 @@ const refreshCombinedRiskForProject = async (projectId: string | number) => {
   try {
     let remarkCategory: 'high' | 'medium' | 'low' = 'low';
     try {
-      const remarkRes = await getDefectRemarkRatioByProjectId(projectId);
+      const remarkRes = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       const cat = remarkRes?.data?.category?.toLowerCase();
       if (cat === 'high' || cat === 'medium' || cat === 'low') remarkCategory = cat;
     } catch {}
 
     let densityRisk: 'high' | 'medium' | 'low' = 'low';
     try {
-      const densityRes = await getDefectDensity(projectId);
+      const densityRes = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       const density = densityRes?.data?.defectDensity ?? 0;
       if (density >= 10) densityRisk = 'high';
       else if (density >= 7) densityRisk = 'medium';
@@ -210,7 +172,7 @@ const refreshCombinedRiskForProject = async (projectId: string | number) => {
 
     let dsiRisk: 'high' | 'medium' | 'low' = 'low';
     try {
-      const dsiRes = await getDefectSeverityIndex(projectId);
+      const dsiRes = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       const status = dsiRes?.data?.dsiStatus || 'Healthy';
       if (status === 'Critical' || status === 'High Risk') dsiRisk = 'high';
       else if (status === 'Needs Attention') dsiRisk = 'medium';
@@ -239,7 +201,7 @@ const refreshCombinedRiskForProject = async (projectId: string | number) => {
   const [defectsByModuleError, setDefectsByModuleError] = useState<
     string | null
   >(null);
-  const [releases, setReleases] = useState<ProjectRelease[]>([]);
+  const [releases, setReleases] = useState<any[]>([]);
   const [selectedRelease, setSelectedRelease] = useState<{
     releaseId: number;
     releaseName: string;
@@ -247,12 +209,12 @@ const refreshCombinedRiskForProject = async (projectId: string | number) => {
   const [loadingReleases, setLoadingReleases] = useState(false);
   const [releasesError, setReleasesError] = useState<string | null>(null);
   const [releaseDailyDefects, setReleaseDailyDefects] = useState<
-    TimeToFindDefectsResponse["data"] | null
+    any["data"] | null
   >(null);
   const [loadingReleaseDailyDefects, setLoadingReleaseDailyDefects] =
     useState(false);
   const [releaseDailyFixedDefects, setReleaseDailyFixedDefects] = useState<
-    TimeToFixDefectsResponse["dailyData"] | null
+    any["dailyData"] | null
   >(null);
   const [loadingReleaseDailyFixedDefects, setLoadingReleaseDailyFixedDefects] =
     useState(false);
@@ -261,7 +223,7 @@ const FetchData = async () => {
   setLoadingProjects(true);
   setProjectsError(null);
   try {
-    const response: any = await getAllProjectsForDashbord();
+    const response: any = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
     let allProjects = response?.data || [];
 
     console.log("All projects from API:", allProjects);
@@ -292,7 +254,7 @@ const FetchData = async () => {
         try {
           let remarkCategory: 'high' | 'medium' | 'low' = 'low';
           try {
-            const remarkRes = await getDefectRemarkRatioByProjectId(project.id);
+            const remarkRes = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
             const cat = remarkRes?.data?.category?.toLowerCase();
             if (cat === 'high' || cat === 'medium' || cat === 'low') {
               remarkCategory = cat;
@@ -302,9 +264,9 @@ const FetchData = async () => {
           }
           let densityRisk: 'high' | 'medium' | 'low' = 'low';
           try {
-            const densityRes = await getDefectDensity(project.id);
+            const densityRes = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
             const density = densityRes?.data?.defectDensity ?? 0;
-            
+
             if (density >= 10) densityRisk = 'high';
             else if (density >= 7) densityRisk = 'medium';
             else densityRisk = 'low';
@@ -314,7 +276,7 @@ const FetchData = async () => {
 
           let dsiRisk: 'high' | 'medium' | 'low' = 'low';
           try {
-            const dsiRes = await getDefectSeverityIndex(project.id);
+            const dsiRes = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
             const status = dsiRes?.data?.dsiStatus || 'Healthy';
             if (status === 'Critical' || status === 'High Risk') {
               dsiRisk = 'high';
@@ -378,7 +340,7 @@ useEffect(() => {
 
     const numericProjectId = String(selectedProjectId).replace(/\D/g, "");
 
-    getDefectSeveritySummary(numericProjectId)
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((apiData) => {
         const dynamicSummary: any = {};
 
@@ -420,14 +382,13 @@ useEffect(() => {
       });
   }, [selectedProjectId]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     if (!selectedProjectId) {
       setAllDefects([]);
       return;
     }
     setLoadingDefects(true);
-    getDefectsByProjectId(selectedProjectId, 0, 1000000)
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((defects) => {
         setAllDefects(defects);
         setLoadingDefects(false);
@@ -439,8 +400,7 @@ useEffect(() => {
       });
   }, [selectedProjectId]);
 
-  
-  const getDefectsByReopenCount = (label: string): FilteredDefect[] => {
+const getDefectsByReopenCount = (label: string): any[] => {
     if (!allDefects.length) return [];
 
     if (label.includes("1 time")) {
@@ -452,7 +412,7 @@ useEffect(() => {
     } else if (label.includes("4+ times") || label.includes("4 or more")) {
       return allDefects.filter((d) => d.reOpenCount >= 4);
     } else {
-      
+
       const match = label.match(/(\d+)/);
       if (match) {
         const count = parseInt(match[1]);
@@ -471,7 +431,7 @@ useEffect(() => {
   }
   setLoadingDsi(true);
   setDsiError(null);
-  getDefectSeverityIndex(selectedProjectId)
+  Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
     .then((data) => {
       let value = data?.data?.dsiPercentage ?? null;
       const status = data?.data?.dsiStatus ?? 'Healthy';
@@ -488,14 +448,13 @@ useEffect(() => {
     });
 }, [selectedProjectId]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     setLoadingStatusTypes(true);
     setStatusTypesError(null);
 
     const fetchStatuses = async () => {
       try {
-        const statusData = mockDb.getStatuses();
+        const statusData = ([] as any[]);
         const mappedStatuses = statusData.map((s: any) => ({
           id: s.id,
           defectStatusName: s.name || s.statusName || s.defectStatusName,
@@ -517,11 +476,10 @@ useEffect(() => {
     fetchStatuses();
   }, []);
 
-  
-  useEffect(() => {
+useEffect(() => {
     setLoadingSeverities(true);
     setSeveritiesError(null);
-    getSeverities()
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         if (res && res.data.content) {
           setSeverities(res.data.content);
@@ -537,15 +495,13 @@ useEffect(() => {
       });
   }, []);
 
-
-  useEffect(() => {
+useEffect(() => {
     if (!selectedProjectId || !releases.length) {
       setDefectTypeData(null);
       return;
     }
 
-    
-    const activeRelease = releases.find(
+const activeRelease = releases.find(
       (r) => r.status?.toLowerCase() === "active",
     );
     const activeReleaseId = activeRelease ? Number(activeRelease.id) : null;
@@ -559,13 +515,13 @@ useEffect(() => {
     setLoadingDefectType(true);
     setDefectTypeError(null);
 
-    getDefectTypeByProjectId(selectedProjectId)
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         console.log("Defect type data received:", res);
 
        if (res?.data?.defectTypes && Array.isArray(res.data.defectTypes)) {
   setDefectTypeData({
-    labels: res.data.defectTypes.map((d: any) => d.defectTypeName), 
+    labels: res.data.defectTypes.map((d: any) => d.defectTypeName),
     counts: res.data.defectTypes.map((d: any) => d.defectCount),
     percentages: res.data.defectTypes.map((d: any) => d.percentage),
     total: res.data.totalDefectCount,
@@ -598,7 +554,7 @@ useEffect(() => {
     }
     setLoadingRemarkRatio(true);
     setRemarkRatioError(null);
-    getDefectRemarkRatioByProjectId(selectedProjectId)
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         if (!res || !res.data || Object.keys(res.data).length === 0) {
           setRemarkRatioData(null);
@@ -659,7 +615,7 @@ useEffect(() => {
     setLoadingDefectsByModule(true);
     setDefectsByModuleError(null);
 
-    getDefectsByModule(Number(selectedProjectId))
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         console.log(" Defects by Module Response:", res);
         if (res && Array.isArray(res.data)) {
@@ -687,10 +643,10 @@ useEffect(() => {
   setLoadingReopenSummary(true);
   setReopenSummaryError(null);
 
-  getReopenCountSummary(Number(selectedProjectId))
+  Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
     .then((res) => {
-      console.log("Reopen summary response:", res);  
-      
+      console.log("Reopen summary response:", res);
+
       if (res && res.data && Array.isArray(res.data)) {
         setReopenSummary(res.data);
       } else {
@@ -706,8 +662,7 @@ useEffect(() => {
     });
 }, [selectedProjectId]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     if (!selectedProjectId) {
       setReleases([]);
       setSelectedRelease(null);
@@ -720,7 +675,7 @@ useEffect(() => {
       setReleasesError(null);
 
       try {
-        const res = await projectReleaseCardView(selectedProjectId);
+        const res = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         setReleases(res.data || []);
       } catch {
         setReleases([]);
@@ -730,7 +685,7 @@ useEffect(() => {
       }
 
       try {
-        const klocRes = await getKILOC(Number(selectedProjectId));
+        const klocRes = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         if (klocRes?.data?.kloc) {
           const Kloc = klocRes.data.kloc;
           setKlocInput(Kloc);
@@ -749,14 +704,13 @@ useEffect(() => {
     fetchData();
   }, [selectedProjectId]);
 
-  
-  const handleKlocInputChange = async () => {
+const handleKlocInputChange = async () => {
     if (!selectedProjectId) return;
     const value = Number(klocInput) || 0.1;
 
     try {
-      await updateProjectKloc(Number(selectedProjectId), klocInput);
-      const klocRes = await getKILOC(Number(selectedProjectId));
+      await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+      const klocRes = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       if (klocRes?.data?.kloc) {
         const updatedKloc = klocRes.data.kloc;
         setKlocInput(updatedKloc);
@@ -797,7 +751,7 @@ useEffect(() => {
     setKlocModalError(null);
 
     try {
-      const res = await calculateKlocFromGithub(klocModalForm);
+      const res = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       if (res?.data?.totalKLOC) {
         const calculatedKloc = res.data.totalKLOC;
@@ -832,10 +786,7 @@ useEffect(() => {
   useEffect(() => {
     if (selectedProjectId && selectedRelease?.releaseId) {
       setLoadingReleaseDailyDefects(true);
-      getReleaseDefectsDaily(
-        String(selectedProjectId),
-        String(selectedRelease.releaseId),
-      )
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .then((res) => {
           setReleaseDailyDefects(res.data || []);
           setLoadingReleaseDailyDefects(false);
@@ -867,10 +818,7 @@ useEffect(() => {
         "releaseId:",
         selectedRelease.releaseId,
       );
-      getTimeToFixDefectsDaily(
-        Number(selectedProjectId),
-        selectedRelease.releaseId,
-      )
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .then((res) => {
           console.log("=== New API Response Debug ===");
           console.log("Time to fix defects response:", res);
@@ -903,8 +851,7 @@ useEffect(() => {
     }
   }, [selectedProjectId, selectedRelease]);
 
-  
-  function getProjectStatusColor(
+function getProjectStatusColor(
     projectId: string,
   ): "red" | "yellow" | "green" {
     const projectDefects = defects.filter((d) => d.projectId === projectId);
@@ -918,16 +865,14 @@ useEffect(() => {
     return "green";
   }
 
-  
-  const projectDefects = selectedProjectId
+const projectDefects = selectedProjectId
     ? defects.filter((d) => d.projectId === selectedProjectId)
     : [];
   const selectedProject = Array.isArray(projects)
     ? projects.find((p: any) => p.id === selectedProjectId)
     : null;
 
-  
-  const filteredDefects = selectedProjectId
+const filteredDefects = selectedProjectId
     ? defects.filter(
         (d) =>
           d.projectId === selectedProjectId &&
@@ -961,8 +906,7 @@ useEffect(() => {
     }
   }
 
-  
-  const riskCounts = { high: 0, medium: 0, low: 0 };
+const riskCounts = { high: 0, medium: 0, low: 0 };
 projects.forEach((project) => {
   const risk = projectRiskData[project.id] || 'low';
   riskCounts[risk]++;
@@ -974,23 +918,12 @@ projects.forEach((project) => {
       return;
     }
 
-    
-    
-    
-    
-
-    
-    
-    
-    
-    
-
-    const numericProjectId = Number(selectedProjectId);
+const numericProjectId = Number(selectedProjectId);
 
     setLoadingDefectDensity(true);
     setDefectDensityError(null);
 
-    getDefectDensity(numericProjectId)
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((apiData) => {
         console.log("Defect Density API Response:", apiData);
         if (apiData?.data) {
@@ -1014,8 +947,7 @@ projects.forEach((project) => {
       });
   }, [selectedProjectId, klocUpdated]);
 
-  
-  function getTextColorClass(bgClass: string | undefined): string {
+function getTextColorClass(bgClass: string | undefined): string {
     if (!bgClass) return "";
 
     const match = bgClass.match(/from-([a-z]+-[0-9]+)/);
@@ -1033,12 +965,12 @@ projects.forEach((project) => {
     // High (red family)
     if (/(red|rose|#ef4444|#dc2626|rgb\(\s*239\s*,\s*68\s*,\s*68)/.test(cls))
       return "High Risk";
-    
+
     if (
       /(yellow|amber|#f59e0b|#facc15|rgb\(\s*250\s*,\s*204\s*,\s*21)/.test(cls)
     )
       return "Medium Risk";
-    
+
     if (
       /(green|emerald|lime|teal|#22c55e|#10b981|#16a34a|rgb\(\s*34\s*,\s*197\s*,\s*94)/.test(
         cls,
@@ -1078,7 +1010,7 @@ projects.forEach((project) => {
   })();
 
   if (!selectedProjectId) {
-    
+
     return (
       <>
         {}
@@ -1270,8 +1202,7 @@ projects.forEach((project) => {
               const projectsWithRisk = projects.map((project: any) => {
                 const risk = projectRiskData[project.id] || 'low';
 
-                
-                const projectDefs = defects.filter(d => d.projectId === project.id);
+const projectDefs = defects.filter(d => d.projectId === project.id);
                 const highCount = projectDefs.filter(d =>
                   d.severity?.toLowerCase() === 'high' ||
                   d.severity?.toLowerCase() === 'critical'
@@ -1305,7 +1236,7 @@ projects.forEach((project) => {
                     }}
                     onClick={() => setSelectedProjectId(project.id)}
                     size="small"
-                    customBgClass={getProjectCardColor(project.id, project.risk)}
+                    customBgClass={Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))}
                     riskLabel={
                       project.risk === 'high' ? 'High Risk' :
                       project.risk === 'medium' ? 'Medium Risk' : 'Low Risk'
@@ -1321,8 +1252,7 @@ projects.forEach((project) => {
     );
   }
 
-  
-  return (
+return (
     <>
       <style>
         {`
@@ -1358,7 +1288,7 @@ projects.forEach((project) => {
             onSelect={(id: string) => setSelectedProjectId(id)}
           />
         </div>
-        {/* Project Name/Status Bar */}
+
         {selectedProject && (
           <div
             className="bg-white rounded-2xl border border-gray-200 flex items-center justify-between px-8 py-4 mb-12"
@@ -1510,8 +1440,7 @@ projects.forEach((project) => {
                         (status) => summary.statusCounts?.[status] || 0,
                       );
 
-                      
-                      const validStatusTypes = statusTypes.filter(
+const validStatusTypes = statusTypes.filter(
                         (s) => s.defectStatusName,
                       );
                       const half = Math.ceil(statusList.length / 2);
@@ -1620,7 +1549,7 @@ projects.forEach((project) => {
           pieModal.severity &&
           (() => {
             const severity = pieModal.severity;
-            
+
             const statusList = statusTypes.map((s) =>
               (s.defectStatusName || "").toLowerCase(),
             );
@@ -1861,7 +1790,7 @@ projects.forEach((project) => {
             badgeBg = '#f59e0b20';
             badgeBorder = '#f59e0b40';
             break;
-          default: 
+          default:
             barColor = '#22c55e';
             numberColor = 'text-green-600';
             badgeBg = '#22c55e20';
@@ -2155,7 +2084,7 @@ projects.forEach((project) => {
                     {
                       data: counts,
                       backgroundColor: [
-                        "#4285F4", 
+                        "#4285F4",
                         "#00B894",
                         "#FBBC05",
                         "#EA4335",
@@ -2353,7 +2282,7 @@ projects.forEach((project) => {
                         defects: defectCounts[i],
                       }));
                     }
-                    
+
                     if (!selectedRelease?.releaseName) {
                       return Array.from({ length: 7 }, (_, i) => ({
                         day: `Day ${i + 1}`,
@@ -2483,7 +2412,7 @@ projects.forEach((project) => {
                       releaseDailyFixedDefects &&
                       releaseDailyFixedDefects.length > 0
                     ) {
-                      
+
                       console.log(
                         "Processing time to fix chart data:",
                         releaseDailyFixedDefects,
@@ -2514,11 +2443,10 @@ projects.forEach((project) => {
                       console.log("Time to fix chart data:", chartData);
                       return chartData;
                     }
-                    
+
                     console.log("=== Using Fallback Logic ===");
 
-                    
-                    if (!selectedRelease?.releaseId) {
+if (!selectedRelease?.releaseId) {
                       console.log(
                         "No specific release selected, returning empty data",
                       );
@@ -2536,8 +2464,7 @@ projects.forEach((project) => {
                       .fill(null)
                       .map(() => []);
 
-                    
-                    const releaseFilteredDefects =
+const releaseFilteredDefects =
                       selectedProjectId && selectedRelease?.releaseId
                         ? defects.filter(
                             (d) =>
@@ -2586,7 +2513,7 @@ projects.forEach((project) => {
                         d.updatedAt > d.createdAt
                       ) {
                         const createdDate = new Date(d.createdAt);
-                        const dayIdx = createdDate.getDate() - 1; 
+                        const dayIdx = createdDate.getDate() - 1;
                         if (dayIdx >= 0 && dayIdx < 7) {
                           const daysToFix = Math.ceil(
                             (new Date(d.updatedAt).getTime() -
@@ -2754,8 +2681,6 @@ projects.forEach((project) => {
   );
 };
 
-
-
 function DefectDensityMeter({
   kloc,
   defectCount,
@@ -2777,19 +2702,18 @@ function DefectDensityMeter({
   klocChanged?: boolean;
   canEdit?: boolean;
 }) {
-  
+
   const density =
     typeof defectDensity === "number"
       ? defectDensity
       : kloc > 0
         ? defectCount / kloc
         : 0;
-  
-  
-  const min = 0,
+
+const min = 0,
     max = 15;
   const cappedDensity = Math.max(min, Math.min(density, max));
-  
+
   const angle = -90 + (cappedDensity / 15) * 180;
   const needleRef = useRef<SVGPolygonElement>(null);
 
@@ -2801,23 +2725,21 @@ function DefectDensityMeter({
     }
   }, [angle]);
 
-  
-  const getZoneColor = (val: number) => {
-    if (val <= 7) return "#22c55e"; 
-    if (val <= 10) return "#facc15"; 
-    return "#ef4444"; 
+const getZoneColor = (val: number) => {
+    if (val <= 7) return "#22c55e";
+    if (val <= 10) return "#facc15";
+    return "#ef4444";
   };
   const zoneColor = getZoneColor(density);
 
-  
-  function describeArc(
+function describeArc(
     cx: number,
     cy: number,
     r: number,
     startValue: number,
     endValue: number,
   ) {
-    
+
     const valueToAngle = (v: number) => -90 + (v / 15) * 180;
     const startAngle = valueToAngle(startValue);
     const endAngle = valueToAngle(endValue);
@@ -2846,16 +2768,14 @@ function DefectDensityMeter({
     };
   }
 
-  
-  const arcGreenStart = 0,
+const arcGreenStart = 0,
     arcGreenEnd = 7;
   const arcYellowStart = 7.1,
     arcYellowEnd = 10;
   const arcRedStart = 10.1,
     arcRedEnd = 15;
 
-  
-  const ticks = [0, 7, 10];
+const ticks = [0, 7, 10];
   const valueToAngle = (v: number) => -90 + (v / 15) * 180;
   const tickAngles = ticks.map(valueToAngle);
   const tickRadius = 80;

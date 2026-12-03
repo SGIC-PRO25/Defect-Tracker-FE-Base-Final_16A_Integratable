@@ -5,7 +5,6 @@ import { Input } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
 import { ChevronLeft, Plus, Edit2, Trash2, Bug } from 'lucide-react';
 import { Toast } from '../components/ui/Toast';
-import { createDefectType, deleteDefectType, getDefectTypes, updateDefectType } from '../api/defectType';
 import { usePermission } from '../context/PermissionContext';
 import { OrbitProgress } from 'react-loading-indicators';
 
@@ -23,8 +22,7 @@ const DefectType: React.FC = () => {
   const [editingDefectType, setEditingDefectType] = useState<DefectType | null>(null);
   const [deletingDefectType, setDeletingDefectType] = useState<DefectType | null>(null);
   const [formData, setFormData] = useState({ name: '' });
-  const [totalPages, setTotalPages] = useState(0)
-  const [nextId, setNextId] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(false);
 
   const [toast, setToast] = useState<{ isOpen: boolean; message: string; type: 'success' | 'error' }>({ isOpen: false, message: '', type: 'success' });
@@ -43,27 +41,21 @@ const DefectType: React.FC = () => {
 
   useEffect(() => { setToast({ isOpen: false, message: '', type: 'success' }); setCurrentPage(1); }, []);
 
-  const fetchDefectTypes = async (page: number, pageSize: number) => {
-    
-  try {
+  const loadMockDefectTypes = (page: number, size: number) => {
     setLoading(true);
-    const res = await getDefectTypes(page, pageSize);
-    setTotalPages(res.data.totalPages)
-    setDefectTypes(res.data.content);
-  } catch (error) {
-    setLoading(false)
-    showToast('Failed to fetch Defect Types', 'error');
-  } finally {
-    setLoading(false)
-  }
-};
+    const allTypes = ([] as any[]);
+    const total = Math.ceil(allTypes.length / size);
+    setTotalPages(total);
+    setDefectTypes(allTypes
+      .slice(page * size, (page + 1) * size)
+      .map((item: any) => ({ id: item.id, name: item.name || item.defectTypeName })));
+    setLoading(false);
+  };
 
-useEffect(() => {
-  fetchDefectTypes(currentPage -1 , pageSize);
-  setToast({ isOpen: false, message: '', type: 'success' });
-}, [currentPage]);
-
-
+  useEffect(() => {
+    loadMockDefectTypes(currentPage - 1, pageSize);
+    setToast({ isOpen: false, message: '', type: 'success' });
+  }, [currentPage]);
 
   const resetForm = () => setFormData({ name: '' });
 
@@ -73,24 +65,15 @@ useEffect(() => {
   const exists = defectTypes.some(res => res.name.trim().toLowerCase() === formData.name.trim().toLowerCase());
   if (exists) { showToast('Defect Type already exists', 'error'); return; }
   try {
-    await createDefectType({ name: formData.name.trim() });
+    undefined;
     showToast('Defect Type created successfully!', 'success');
     setIsCreateModalOpen(false);
     resetForm();
-    await fetchDefectTypes(0,pageSize);
+      loadMockDefectTypes(0, pageSize);
   } catch {
     showToast('Failed to create Defect Type', 'error');
   }
 };
-
-
-  
-  
-  
-  
-  
-  
-  
 
     const handleEdit = async () => {
   if (!editingDefectType) return;
@@ -100,7 +83,7 @@ useEffect(() => {
   const exists = defectTypes.some(r => r.name.trim().toLowerCase() === formData.name.trim().toLowerCase() && r.id !== editingDefectType.id);
   if (exists) { showToast('Defect Type already exists', 'error'); return; }
   try {
-    await updateDefectType(editingDefectType.id, { name: formData.name.trim() });
+    undefined;
     setDefectTypes(prev => prev.map(dt => dt.id === editingDefectType.id ? { ...dt, name: formData.name.trim() } : dt));
     showToast('Defect Type updated successfully!', 'success');
     setIsEditModalOpen(false);
@@ -110,33 +93,19 @@ useEffect(() => {
     showToast('Failed to update Defect Type', 'error');
   }
 };
-  
-  
-  
-  
-  
-  
-  
-  
 
     const handleDelete = async () => {
   if (!deletingDefectType) return;
   try {
-    await deleteDefectType(deletingDefectType.id);
+    undefined;
     showToast('Defect Type deleted successfully!', 'success');
     setIsDeleteModalOpen(false);
     setDeletingDefectType(null);
-    await fetchDefectTypes(0,pageSize);
+      loadMockDefectTypes(0, pageSize);
   } catch {
     showToast('Failed to delete Defect Type', 'error');
   }
 };
-
-  
-  
-  
-  
-  
 
   const openEditModal = (defectType: DefectType) => {
     setEditingDefectType(defectType);

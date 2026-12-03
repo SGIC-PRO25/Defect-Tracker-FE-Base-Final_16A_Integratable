@@ -44,7 +44,6 @@ import {
 } from "../services/emailConfigurationApi";
 import { usePermission } from "../context/PermissionContext";
 
-
 const EVENT_VARIABLES: Record<string, string[]> = {
 
   DEFECT_REASSIGNED: ["recipientName","recipientEmail","projectName","companyName","defectId","title","description","severity","priority","assignedBy","dueDate","defectUrl"],
@@ -74,7 +73,6 @@ const EVENT_VARIABLES: Record<string, string[]> = {
 
 const DEFAULT_VARIABLES = ["recipientName","recipientEmail","companyName"];
 
-
 const renderBody = (body: string) => {
   const isHtml = /<[a-z][\s\S]*>/i.test(body);
   if (isHtml) {
@@ -83,19 +81,17 @@ const renderBody = (body: string) => {
   return <pre style={{ fontFamily: "inherit", whiteSpace: "pre-wrap", margin: 0 }}>{body}</pre>;
 };
 
-
 interface MergedTemplate {
-  id: number;           
+  id: number;
   pointSetupId: number;
   eventType: string;
   eventLabel: string;
   subject: string;
   body: string;
   variables: string[];
-  isEnabled: boolean;   
+  isEnabled: boolean;
   updatedAt: string;
 }
-
 
 const SortableTemplateItem: React.FC<{
   template: MergedTemplate;
@@ -137,7 +133,7 @@ const SortableTemplateItem: React.FC<{
         </div>
 
         <div className="flex items-center space-x-2 ml-4">
-          {can.emailTemplate.view && 
+          {can.emailTemplate.view &&
           <Button variant="outline" size="sm" onClick={() => onPreview(template)}>
             <Eye className="w-4 h-4 mr-1" /> Preview
           </Button>}
@@ -190,7 +186,6 @@ const SortableTemplateItem: React.FC<{
   );
 };
 
-
 export const EmailTemplatesTab: React.FC = () => {
   const [templates, setTemplates] = useState<MergedTemplate[]>([]);
   const [loading, setLoading] = useState(false);
@@ -212,7 +207,7 @@ export const EmailTemplatesTab: React.FC = () => {
   );
 
   useEffect(() => { loadAll(); }, []);
-  
+
   const loadAll = async () => {
     setLoading(true);
     try {
@@ -224,8 +219,7 @@ export const EmailTemplatesTab: React.FC = () => {
       const apiTemplates: any[] = tplRes?.data || [];
       const pointSetups: any[] = psRes || [];
 
-      
-      const enabledMap: Record<number, boolean> = {};
+const enabledMap: Record<number, boolean> = {};
       pointSetups.forEach((ps: any) => {
         enabledMap[ps.id] = ps.isEnabled ?? true;
       });
@@ -251,7 +245,7 @@ export const EmailTemplatesTab: React.FC = () => {
   };
 
   const handleToggle = async (templateId: number, pointSetupId: number, enabled: boolean) => {
-    
+
     setTemplates((prev) =>
       prev.map((t) => (t.id === templateId ? { ...t, isEnabled: enabled } : t))
     );
@@ -260,7 +254,7 @@ export const EmailTemplatesTab: React.FC = () => {
       await updateEmailPointSetupStatus(pointSetupId, enabled);
       showToast(`Template ${enabled ? "enabled" : "disabled"}`, "success");
     } catch {
-      
+
       setTemplates((prev) =>
         prev.map((t) => (t.id === templateId ? { ...t, isEnabled: !enabled } : t))
       );
@@ -270,8 +264,7 @@ export const EmailTemplatesTab: React.FC = () => {
     }
   };
 
-  
-  const handleEdit = (template: MergedTemplate) => {
+const handleEdit = (template: MergedTemplate) => {
     setEditTarget(template);
     setEditForm({ subject: template.subject, body: template.body });
     setShowHtmlPreview(false);
@@ -302,8 +295,7 @@ export const EmailTemplatesTab: React.FC = () => {
     }
   };
 
-  
-  const handleReset = async (template: MergedTemplate) => {
+const handleReset = async (template: MergedTemplate) => {
     try {
       const res = await resetEmailTemplate(template.id);
       const updated = res?.data || res;
@@ -320,8 +312,7 @@ export const EmailTemplatesTab: React.FC = () => {
     }
   };
 
-  
-  const handleDragEnd = (event: DragEndEvent) => {
+const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
     const oldIndex = templates.findIndex((t) => t.id === active.id);
@@ -329,8 +320,7 @@ export const EmailTemplatesTab: React.FC = () => {
     setTemplates(arrayMove(templates, oldIndex, newIndex));
   };
 
-  
-  const copyVariable = (variable: string) => {
+const copyVariable = (variable: string) => {
     navigator.clipboard.writeText(`{{${variable}}}`);
     setCopiedVariable(variable);
     setTimeout(() => setCopiedVariable(null), 2000);
@@ -361,8 +351,7 @@ export const EmailTemplatesTab: React.FC = () => {
     setTimeout(() => setToast({ show: false, message: "", type: "success" }), 3000);
   };
 
-  
-  return (
+return (
     <div className="space-y-6">
       {}
       {toast.show && (

@@ -32,13 +32,12 @@ export const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
   const searchInputRef = useRef<HTMLInputElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
+useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
       const isOutsideDropdown = dropdownRef.current && !dropdownRef.current.contains(target);
       const isOutsidePortal = portalRef.current && !portalRef.current.contains(target);
-      
+
       if (isOutsideDropdown && isOutsidePortal) {
         setIsOpen(false);
         setSearchTerm("");
@@ -53,8 +52,7 @@ export const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
     }
   }, [isOpen]);
 
-  // Calculate dropdown position when opening
-  useEffect(() => {
+useEffect(() => {
     if (isOpen && dropdownRef.current) {
       const rect = dropdownRef.current.getBoundingClientRect();
       setDropdownPosition({
@@ -65,8 +63,7 @@ export const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
     }
   }, [isOpen]);
 
-  // Update dropdown position on scroll
-  useEffect(() => {
+useEffect(() => {
     const updatePosition = () => {
       if (isOpen && dropdownRef.current) {
         const rect = dropdownRef.current.getBoundingClientRect();
@@ -88,8 +85,7 @@ export const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
     }
   }, [isOpen]);
 
-  // Focus search input when dropdown opens
-  useEffect(() => {
+useEffect(() => {
     if (isOpen && searchInputRef.current) {
       setTimeout(() => {
         searchInputRef.current?.focus();
@@ -97,8 +93,7 @@ export const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
     }
   }, [isOpen]);
 
-  // Filter options based on search term
-  const filteredOptions = options.filter(option => {
+const filteredOptions = options.filter(option => {
     const searchLower = searchTerm?.toLowerCase();
     const labelLower = option.label?.toLowerCase();
     return labelLower?.includes(searchLower);
@@ -106,10 +101,10 @@ export const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
 
   const handleSelectAll = () => {
     if (selectedValues.length === filteredOptions.length) {
-      // If all filtered options are selected, deselect all
+
       onChange([]);
     } else {
-      // Select all filtered options
+
       const newValues = [...new Set([...selectedValues, ...filteredOptions.map(opt => opt.value)])];
       onChange(newValues);
     }
@@ -196,7 +191,7 @@ export const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
       </div>
 
                     {isOpen && createPortal(
-         <div 
+         <div
            className="fixed bg-white border border-gray-300 rounded-md shadow-lg z-[999999] max-h-80 overflow-hidden"
            style={{
              top: dropdownPosition.top,

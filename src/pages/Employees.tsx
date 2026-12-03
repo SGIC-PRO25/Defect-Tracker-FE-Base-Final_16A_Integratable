@@ -12,20 +12,13 @@ import {
 } from "../components/ui/Table";
 import { Badge } from "../components/ui/Badge";
 import { Toast } from "../components/ui/Toast";
-import { getAllUsersSimple } from "../api/users/getallusers";
-import { createUser } from "../api/users/createUser";
-import { deleteUser } from "../api/users/deleteUser";
-import { getDesignations } from "../api/designation/designation";
-import { updateUser, updateUserStatus } from "../api/users/updateuser";
 import { usePermission } from "../context/PermissionContext";
 import { useAuth } from "../context/AuthContext";
-
 
 interface LocalDesignation {
   id: number;
   name: string;
 }
-
 
 interface LocalEmployee {
   id: string;
@@ -66,23 +59,17 @@ export const Employees: React.FC = () => {
     skills: "",
   });
 
-
-  //message Box
-  const [statusModal, setStatusModal] = useState<{id: string;currentStatus: boolean | number; message: string;} | null>(null);
+const [statusModal, setStatusModal] = useState<{id: string;currentStatus: boolean | number; message: string;} | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
  const { can, allPermissions, hasPermission } = usePermission();
-  
 
-
-  // Filter state
-  const [searchTerm, setSearchTerm] = useState("");
+const [searchTerm, setSearchTerm] = useState("");
   const [isActiveFilter, setStatusFilter] = useState("");
   const [genderFilter, setGenderFilter] = useState("");
   const [nameFilter, setDesignationFilter] = useState("");
   const [allEmployees, setAllEmployees] = useState<LocalEmployee[]>([]);
 
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
+const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [savingEmployee, setSavingEmployee] = useState(false);
@@ -90,8 +77,7 @@ export const Employees: React.FC = () => {
 
   const {user} = useAuth();
 
-  // Local names state (managed separately within this page)
-  const [names , setDesignations] = useState<LocalDesignation[]>([]);
+const [names , setDesignations] = useState<LocalDesignation[]>([]);
 
   const [toast, setToast] = useState<{ isOpen: boolean; message: string; type: "success" | "error" }>({
     isOpen: false, message: "", type: "success",
@@ -104,9 +90,9 @@ export const Employees: React.FC = () => {
     !searchTerm.trim() ||
     emp.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     emp.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    emp.email.toLocaleLowerCase().includes(searchTerm.toLowerCase())||                              
+    emp.email.toLocaleLowerCase().includes(searchTerm.toLowerCase())||
     emp.contactNo.includes(searchTerm) ||
-    
+
     `EMP${String(emp.id).padStart(4, "0")}`.toLowerCase().includes(searchTerm.toLowerCase());
 
   const matchesStatus = !isActiveFilter || String(emp.isActive) === isActiveFilter;
@@ -145,13 +131,11 @@ const paginatedEmployees = filteredEmployees.slice(
           joinDate: formData.joinDate,
           designationId: Number(formData.designationId),
         };
-            const response = await updateUser( Number(editingEmployee.id), Updatepayload);
+            const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         await getAllEmployees();
         showToast(response.statusMessage);
-    
 
-
-    } else {
+} else {
         const apiPayLoad = {
         firstName: formData.firstName,
         lastName: formData.lastName,
@@ -166,8 +150,8 @@ const paginatedEmployees = filteredEmployees.slice(
         availability: formData.availability,
         currentProjects: [],
       };
-       const response = await createUser(apiPayLoad)
-      console.log(createUser);
+       const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
+      console.log(undefined);
        await getAllEmployees()
       showToast(response.statusMessage);
 
@@ -185,7 +169,7 @@ const paginatedEmployees = filteredEmployees.slice(
 
   const handleEdit = (employee: LocalEmployee) => {
     console.log('gf fbgr',employee);
-    
+
     setEditingEmployee(employee);
     setFormData({
       firstName: employee.firstName,
@@ -205,7 +189,7 @@ const paginatedEmployees = filteredEmployees.slice(
   };
 
     const getAllEmployees = async () => {
-      const response = await getAllUsersSimple(); // all employees API
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })); // all employees API
       const list = Array.isArray(response.data)
         ? response.data
         : Array.isArray(response.data?.content)
@@ -220,7 +204,7 @@ const paginatedEmployees = filteredEmployees.slice(
           setRefreshing(true);
 
            try {
-                const response = await getAllUsersSimple();
+                const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
                 const list = Array.isArray(response.data)
                   ? response.data
@@ -239,9 +223,9 @@ const paginatedEmployees = filteredEmployees.slice(
         };
 
   const getAllDesignations = async()=>{
-    const response = await getDesignations()
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
     console.log('Designation :',response.data.content);
-    
+
      const uniqueData = response.data.content.filter(
     (value, index, self) =>
       index ===
@@ -274,7 +258,7 @@ const confirmDelete = async () => {
   if (!deleteId) return;
 
   try {
-    const response = await deleteUser(Number(deleteId));
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
     await getAllEmployees();
 
@@ -314,7 +298,7 @@ const confirmDelete = async () => {
     setStatusModal(null);
     return;
   }
-        const response = await updateUserStatus(Number(statusModal.id), newStatus);
+        const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         await getAllEmployees();
         showToast(response.statusMessage || "Status Updated", "success");
         setStatusModal(null);
@@ -342,9 +326,7 @@ const confirmDelete = async () => {
   }
 };
 
-
-
-    const handleInputChange = (field: string, value: string | boolean) => {
+const handleInputChange = (field: string, value: string | boolean) => {
         if (field === "firstName" || field === "lastName") {
             const stringValue = typeof value === 'string' ? value : '';
             const formatted = stringValue.charAt(0).toUpperCase() + stringValue.slice(1).toLowerCase();
@@ -354,8 +336,7 @@ const confirmDelete = async () => {
         }
     };
 
-
-  //button disable
+//button disable
 
   const isFormChanged = () => {
   if (!editingEmployee) return true;
@@ -400,7 +381,7 @@ const confirmDelete = async () => {
         tabIndex={0}>
       <div className="flex justify-between items-center mb-6">
         <div>
-          {/* <h1 className="text-3xl font-bold text-gray-900">Employee Management</h1> */}
+
           <div className="flex items-center gap-3">
 
               <h1 className="text-3xl font-bold text-gray-900">
@@ -415,8 +396,7 @@ const confirmDelete = async () => {
 
               </button>
 
-
-              </div>
+</div>
           <p className="text-gray-600 mt-1">Manage your team members and their information</p>
         </div>
         {can.employee.create && <Button
@@ -428,8 +408,7 @@ const confirmDelete = async () => {
         </Button>}
       </div>
 
-      {/* Search and Filter Controls */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4 mt-4">
+<div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4 mt-4">
         <div className="relative w-full md:w-64">
           <input
             type="text"
@@ -464,8 +443,7 @@ const confirmDelete = async () => {
         </div>
       </div>
 
-      {/* Employee Table */}
-      <Card className="shadow-lg">
+<Card className="shadow-lg">
         <CardHeader><h3 className="text-xl font-semibold text-gray-900">Employee Directory</h3></CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
@@ -497,9 +475,8 @@ const confirmDelete = async () => {
                         <TableCell>{emp.contactNo || "-"}</TableCell>
                         <TableCell>{emp.email || "-"}</TableCell>
                         <TableCell className="text-sm">{emp.joinDate ? new Date(emp.joinDate).toLocaleDateString() : "-"}</TableCell>
-                        {/* <TableCell>{getStatusBadge(emp.isActive)}</TableCell> */}
 
-                      <TableCell>
+<TableCell>
                               <button
                                 disabled={!can.employee.statusUpdate || statusUpdating }
                                 data-modal-target="popup-modal"
@@ -510,8 +487,7 @@ const confirmDelete = async () => {
                               </button>
                             </TableCell>
 
-
-                        {(can.employee.edit || can.employee.delete) &&
+{(can.employee.edit || can.employee.delete) &&
                         <TableCell>
                           <div className="flex items-center space-x-2">
                             {can.employee.edit && <Button variant="ghost" size="sm" onClick={() => handleEdit(emp)} className="p-2 hover:bg-yellow-50 text-yellow-600" title="Edit Employee"><Edit className="w-4 h-4" /></Button>}
@@ -537,7 +513,7 @@ const confirmDelete = async () => {
                 </div>
               )}
             </div>
-            {/* Pagination Controls */}
+
             <div className="sticky bottom-0 left-0 right-0 w-full bg-white border-t z-50" style={{ boxShadow: "0 -2px 8px rgba(0,0,0,0.04)" }}>
               <div className="flex flex-col sm:flex-row items-center justify-between px-4 py-3 gap-3">
                 <div className="flex items-center gap-2">
@@ -564,10 +540,10 @@ const confirmDelete = async () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-gray-700 whitespace-nowrap">Go to</span>
-                  <input 
-  type="number" 
-  min={1} 
-  max={totalPages} 
+                  <input
+  type="number"
+  min={1}
+  max={totalPages}
   value={currentPage}
   onChange={(e) => {
     const v = Number(e.target.value);
@@ -579,9 +555,7 @@ const confirmDelete = async () => {
   className="w-12 border rounded px-1 py-1 text-center text-sm"
 />
                   <span className="text-sm text-gray-700 whitespace-nowrap">/ {totalPages}</span>
-                   {/* <span className="text-sm text-gray-700 ml-2 font-medium">
-                  (Total: {filteredEmployees.length})
-                </span> */}
+
                 </div>
               </div>
             </div>
@@ -589,8 +563,7 @@ const confirmDelete = async () => {
         </CardContent>
       </Card>
 
-      {/* Add/Edit Employee Modal */}
-      <Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setEditingEmployee(null); resetForm(); }} title={editingEmployee ? "Edit Employee" : "Add New Employee"} size="2xl">
+<Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setEditingEmployee(null); resetForm(); }} title={editingEmployee ? "Edit Employee" : "Add New Employee"} size="2xl">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-2 gap-4">
             <Input label="First Name" value={formData.firstName} onChange={(e) => handleInputChange("firstName", e.target.value)} placeholder="Enter first name" required />
@@ -735,6 +708,5 @@ const confirmDelete = async () => {
       <Toast isOpen={toast.isOpen} message={toast.message} type={toast.type} onClose={() => setToast({ ...toast, isOpen: false })} />
     </div>
 
-    
-  );
+);
 };

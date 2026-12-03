@@ -19,43 +19,11 @@ import * as XLSX from "xlsx";
 import { TestCase as TestCaseType } from "../types/index";
 import { ProjectSelector } from "../components/ui/ProjectSelector";
 import ModuleSelector from "../components/ui/ModuleSelector";
-import { getAllProjects } from "../api/projectget";
-import {
-  getTestCasesByProjectAndSubmodule,
-  getTestCasesByProjectAndModule,
-  deleteTestCase,
-} from "../api/testCase/testCaseApi";
-import { getSeverities } from "../api/severity";
-import { getDefectTypes } from "../api/defectType";
-import { updateTestCase } from "../api/testCase/updateTestCase";
-import { getModulesByProjectId } from "../api/module/getModule";
-import {
-  getSubmodulesByModule,
-  Submodule,
-} from "../api/submodule/submoduleget";
-import {
-  createTestCaseSub,
-  CreateTestCaseRequest,
-} from "../api/testCase/createTestcase";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
-
 
 import QuickAddTestCase from "./QuickAddTestCase";
 import { useApp } from "../context/AppContext";
-import { mockDb } from "../mock/mockData";
-import { importTestCases } from "../api/importTestCase";
-import { useAccessibleProjects } from "../api/useAccessibleProjects";
 import { usePermission } from "../context/PermissionContext";
-
-
-
-
-
-
-
-
-
-
 
 export const TestCase: React.FC = () => {
   const { projectId } = useParams();
@@ -70,7 +38,7 @@ export const TestCase: React.FC = () => {
   );
 
   const { can } = usePermission();
-  const { projects } = useAccessibleProjects();
+  const { projects } = ({ projects: [], switchProject: () => {}, selectedProjectId: null, isLoading: false } as any);
 
   const [testCases, setTestCases] = useState<TestCaseType[]>([]);
   const [totalPagesFromServer, setTotalPagesFromServer] = useState(1);
@@ -90,7 +58,7 @@ export const TestCase: React.FC = () => {
     return aNo.localeCompare(bNo);
   });
 };
-  // Add state for modules by project
+
   const [modulesByProject, setModulesByProject] = useState<
     Record<
       string,
@@ -99,7 +67,7 @@ export const TestCase: React.FC = () => {
   >({});
   const fetchAllTestCasesForProject = async (_projId: string) => {
     try {
-      const testCases = mockDb.getTestCases();
+      const testCases = ([] as any[]);
       const merged = testCases.map((tc: any) => ({
         ...tc,
         id: tc.id,
@@ -120,23 +88,20 @@ export const TestCase: React.FC = () => {
     }
   };
 
-  
-  useEffect(() => {
+useEffect(() => {
     setSelectedModuleId(null);
     setSelectedSubmoduleId(null);
     setCurrentPage(1);
   }, [selectedProjectId]);
 
-  
-  useEffect(() => {
-    getSeverities().then((res) => setSeverities(res.data.content));
-    getDefectTypes().then((res) => setDefectTypes(res.data.content));
+useEffect(() => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then((res) => setSeverities(res.data.content));
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then((res) => setDefectTypes(res.data.content));
   }, []);
 
-  
-  useEffect(() => {
+useEffect(() => {
     if (!selectedProjectId) return;
-    getModulesByProjectId(selectedProjectId).then((res) => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then((res) => {
       console.log("Fetched modules for project", selectedProjectId, res.data);
 
       const modules = (res.data || []).map((mod: any) => ({
@@ -155,33 +120,25 @@ export const TestCase: React.FC = () => {
   }, [selectedProjectId]);
   console.log("modulesByProject", modulesByProject);
 
-  
-  const projectModules = useMemo(() => {
+const projectModules = useMemo(() => {
     return selectedProjectId
       ? modulesByProject[selectedProjectId] || []
       : [];
   }, [modulesByProject, selectedProjectId]);
 
-  
-  
-  const [isViewStepsModalOpen, setIsViewStepsModalOpen] = useState(false);
+const [isViewStepsModalOpen, setIsViewStepsModalOpen] = useState(false);
   const [isViewTestCaseModalOpen, setIsViewTestCaseModalOpen] = useState(false);
-  
+
   const [viewingTestCase, setViewingTestCase] = useState<TestCaseType | null>(
     null,
   );
-  
+
   const [isDescriptionModalOpen, setIsDescriptionModalOpen] = useState(false);
   const [selectedDescription, setSelectedDescription] = useState("");
-  const [selectedModules] = useState<string[]>([]); // setSelectedModules unused
-  const [selectedSubmodules] = useState<string[]>([]); // setSelectedSubmodules unused
-  // const [filterText, setFilterText] = useState(""); // Unused
-  // const [filterType, setFilterType] = useState(""); // Unused
-  // const [filterSeverity, setFilterSeverity] = useState(""); // Unused
+  const [selectedModules] = useState<string[]>([]);
+  const [selectedSubmodules] = useState<string[]>([]);
 
-  // --- Multi-modal state for bulk add like QuickAddTestCase ---
-  // Extend ModalFormData to include moduleId and subModuleId
-  interface ModalFormData {
+interface ModalFormData {
     module: string;
     subModule: string;
     description: string;
@@ -224,7 +181,7 @@ export const TestCase: React.FC = () => {
         description: "",
         steps: "",
         type: "functional",
-        severity: "", // changed from "medium"
+        severity: "",
         projectId: projectId,
       },
     },
@@ -232,30 +189,20 @@ export const TestCase: React.FC = () => {
   console.log("modals", modals);
 
   const [currentModalIdx, setCurrentModalIdx] = useState(0);
-  
-  
 
-  
-  
-  
-  
+const fileInputRef = useRef<HTMLInputElement>(null);
 
-  
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  
-  const [submodules, setSubmodules] = useState<Submodule[]>([]);
+const [submodules, setSubmodules] = useState<any[]>([]);
   const [submoduleError, setSubmoduleError] = useState<string>("");
   console.log({ submodules });
 
-  // Fetch submodules when selectedModuleId changes
-  useEffect(() => {
+useEffect(() => {
     if (!selectedModuleId) {
       setSubmodules([]);
       setSubmoduleError("");
       return;
     }
-    getSubmodulesByModule(Number(selectedModuleId))
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         setSubmodules(res.data || []);
         setSubmoduleError("");
@@ -271,7 +218,7 @@ export const TestCase: React.FC = () => {
       });
   }, [selectedModuleId]);
   console.log("submodule", submodules);
-  
+
   const [severities, setSeverities] = useState<
     { id: number; name: string; color: string }[]
   >([]);
@@ -279,8 +226,7 @@ export const TestCase: React.FC = () => {
     { id: number; name: string }[]
   >([]);
 
-  
-  const [toast, setToast] = useState<{
+const [toast, setToast] = useState<{
     isOpen: boolean;
     message: string;
     type: "success" | "error";
@@ -290,8 +236,7 @@ export const TestCase: React.FC = () => {
     type: "success",
   });
 
-  
-  const [createAlert, setCreateAlert] = useState({
+const [createAlert, setCreateAlert] = useState({
     isOpen: false,
     message: "",
   });
@@ -303,13 +248,12 @@ export const TestCase: React.FC = () => {
     isOpen: false,
     message: "",
   });
-  // Pending success flags
+
   const [pendingCreateSuccess, setPendingCreateSuccess] = useState(false);
   const [pendingUpdateSuccess, setPendingUpdateSuccess] = useState(false);
   const [pendingDeleteSuccess, setPendingDeleteSuccess] = useState(false);
 
-  // Fetch test cases when project, module, submodule, page, or page size changes
-  useEffect(() => {
+useEffect(() => {
     if (selectedProjectId) {
       if (selectedModuleId) {
         refreshTestCases();
@@ -330,26 +274,16 @@ export const TestCase: React.FC = () => {
     modulesByProject,
   ]);
 
-  // Add after state declarations
-  const [allSubmoduleTestCases, setAllSubmoduleTestCases] = useState<{
+const [allSubmoduleTestCases, setAllSubmoduleTestCases] = useState<{
     [submoduleId: string]: TestCaseType[];
   }>({});
 
-  // Extract fetchAllSubmoduleTestCases as a callback
-  const fetchAllSubmoduleTestCases = React.useCallback(() => {
+const fetchAllSubmoduleTestCases = React.useCallback(() => {
     if (!selectedProjectId || !selectedModuleId || !Array.isArray(submodules) || submodules.length === 0) return;
 
     Promise.all(
       submodules.map((sm) =>
-        getTestCasesByProjectAndSubmodule(
-          selectedProjectId,
-          String(sm.id),
-          undefined,
-          undefined,
-          undefined,
-          0,
-          1 // Pass size = 1 to load counts instantly without fetching full records!
-        ).then((data) => ({ submoduleId: String(sm.id), testCases: data })),
+        Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then((data) => ({ submoduleId: String(sm.id), testCases: data })),
       ),
     ).then((results) => {
       const testCaseMap: { [submoduleId: string]: TestCaseType[] } = {};
@@ -363,11 +297,11 @@ export const TestCase: React.FC = () => {
       results.forEach(({ submoduleId, testCases }) => {
         const mappedList = (testCases as any[]).map((tc: any) => ({
           ...tc,
-          moduleId: tc.moduleId, // always keep the ID
-          module: moduleMap[tc.moduleId] || tc.moduleName || tc.module, // display name
-          subModuleId: tc.subModuleId, // always keep the ID
+          moduleId: tc.moduleId,
+          module: moduleMap[tc.moduleId] || tc.moduleName || tc.module,
+          subModuleId: tc.subModuleId,
           subModule:
-            submoduleMap[tc.subModuleId] || tc.subModuleName || tc.subModule, // display name
+            submoduleMap[tc.subModuleId] || tc.subModuleName || tc.subModule,
           severity: ((severities &&
             severities.find((s) => s.id === tc.severityId)?.name) ||
             "") as TestCaseType["severity"],
@@ -376,8 +310,7 @@ export const TestCase: React.FC = () => {
             "") as TestCaseType["type"],
         })) as TestCaseType[];
 
-        
-        (mappedList as any).totalPages = (testCases as any).totalPages;
+(mappedList as any).totalPages = (testCases as any).totalPages;
         (mappedList as any).totalElements = (testCases as any).totalElements;
         (mappedList as any).isServerPaginated = (testCases as any).isServerPaginated;
 
@@ -394,20 +327,16 @@ export const TestCase: React.FC = () => {
     defectTypes,
   ]);
 
-  
-  
-  useEffect(() => {
+useEffect(() => {
     fetchAllSubmoduleTestCases();
   }, [fetchAllSubmoduleTestCases]);
 
-
-  useEffect(() => {
+useEffect(() => {
     const handleTestCaseCreated = (event: Event) => {
       const detail = (event as CustomEvent).detail || {};
       const createdProjectId = detail.projectId;
 
-      
-      if (
+if (
         createdProjectId &&
         selectedProjectId &&
         String(createdProjectId) !== String(selectedProjectId)
@@ -418,13 +347,13 @@ export const TestCase: React.FC = () => {
       if (!selectedProjectId) return;
 
       if (selectedModuleId) {
-        
+
         refreshTestCases();
       } else {
-        
+
         fetchAllTestCasesForProject(selectedProjectId);
       }
-      
+
       fetchAllSubmoduleTestCases();
     };
 
@@ -434,8 +363,7 @@ export const TestCase: React.FC = () => {
     };
   }, [selectedProjectId, selectedModuleId, selectedSubmoduleId, fetchAllSubmoduleTestCases]);
 
-  
-  if (!selectedProjectId) {
+if (!selectedProjectId) {
     return (
       <div className="p-8 text-center text-gray-500">
         Please select a project to view its test cases.
@@ -443,8 +371,7 @@ export const TestCase: React.FC = () => {
     );
   }
 
-  
-  const selectedTestCaseIds = useMemo(() => {
+const selectedTestCaseIds = useMemo(() => {
     let ids: string[] = [];
     if (selectedModules.length > 0) {
       ids = [
@@ -476,87 +403,13 @@ export const TestCase: React.FC = () => {
     return Array.from(new Set(ids));
   }, [selectedModules, selectedSubmodules, testCases, selectedProjectId]);
 
-  // Compute filtered test cases for the table (show all for module)
-  const filteredTestCases = testCases;
+const filteredTestCases = testCases;
 
-  // Handle project selection
-  // const handleProjectSelect = (projectId: string) => {
-  //   setSelectedProjectId(projectId);
-  //   navigate(`/projects/${projectId}/test-cases`);
-  // };
-
-  // Handle module selection
-  // const handleModuleSelect = (moduleId: string) => {
-  //   setSelectedModuleId(Number(moduleId));
-  //   setSelectedSubmoduleId(null);
-  //   setSelectedTestCases([]);
-  //   fetch(`${BASE_URL}testcase/module/${moduleId}`)
-  //     .then((res) => res.json())
-  //     .then((data) => {
-  //       const mapped = (data.data || []).map((tc: any) => ({
-  //         id: tc.testCaseId || tc.id,
-  //         description: tc.description,
-  //         steps: tc.steps,
-  //         subModule: tc.subModuleId || tc.subModule,
-  //         module: tc.moduleId || tc.module,
-  //         projectId: tc.projectId,
-  //         severity: tc.severityName || tc.severityId || tc.severity,
-  //         type: tc.typeId || tc.type,
-  //       }));
-  //       setTestCases(mapped);
-  //     });
-  // };
-
-  // When selection changes, update selectedTestCases for bulk actions
-  // useEffect(() => {
-  //   if (selectedModules.length > 0 || selectedSubmodules.length > 0) {
-  //     setSelectedTestCases(selectedTestCaseIds);
-  //   }
-  // }, [selectedTestCaseIds, selectedModules, selectedSubmodules]); // Removed
-
-  // const handleInputChange = (idx: number, field: string, value: string) => {
-  //   setModals((prev) =>
-  //     prev.map((modal, i) =>
-  //       i === idx
-  //         ? { ...modal, formData: { ...modal.formData, [field]: value } }
-  //         : modal,
-  //     ),
-  //   );
-  // };
-  const handleInputChange = (field: string, value: string) => {
+const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  // const handleAddAnother = () => {
-  //   setModals((prev) => [
-  //     ...prev,
-  //     {
-  //       open: true,
-  //       formData: {
-  //         module: "",
-  //         subModule: "",
-  //         description: "",
-  //         steps: "",
-  //         type: "functional",
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  const handleImportExcelButton = () => {
+const handleImportExcelButton = () => {
     fileInputRef.current?.click();
   };
   const handleImportExcelInput = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -566,7 +419,7 @@ export const TestCase: React.FC = () => {
       showAlert("Please select a project before importing test cases.");
       return;
     }
-    
+
     const allowedTypes = [
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "application/vnd.ms-excel",
@@ -581,25 +434,11 @@ export const TestCase: React.FC = () => {
       return;
     }
     const formData = new FormData();
-    
-    formData.append("file", file); 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    setIsImporting(true);
-    importTestCases(formData, selectedProjectId)
+
+    formData.append("file", file);
+
+setIsImporting(true);
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((response) => {
         console.log("Import TestCase Response:", response);
         setCreateAlert({
@@ -608,17 +447,17 @@ export const TestCase: React.FC = () => {
         });
         if (selectedProjectId) {
           if (selectedModuleId) {
-            
+
             refreshTestCases();
           } else {
-            
+
             fetchAllTestCasesForProject(selectedProjectId);
           }
         }
         setSearchResults(null);
         setClientFilteredResults(null);
         setSearchFilters({ description: "", typeId: "", severityId: "", submoduleId: "" });
-    
+
         if (fileInputRef.current) fileInputRef.current.value = "";
       })
       .catch((error) => {
@@ -665,280 +504,10 @@ export const TestCase: React.FC = () => {
     );
   };
 
-  
-  
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  const handleSubmitAll = async (e?: React.FormEvent) => {
+const handleSubmitAll = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
 
-    
-    if (formData.id) {
+if (formData.id) {
       const severityId = severities.find(
         (s) => s.name === formData.severity,
       )?.id;
@@ -957,11 +526,7 @@ export const TestCase: React.FC = () => {
       };
 
       try {
-        const response = await updateTestCase(
-          Number(formData.subModuleId),
-          formData.id,
-          payload,
-        );
+        const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         if (response?.status === "Failure") {
           setUpdateAlert({
             isOpen: true,
@@ -1011,7 +576,7 @@ export const TestCase: React.FC = () => {
       return;
     }
 
-    const payload: CreateTestCaseRequest = {
+    const payload: any = {
       description: formData.description,
       detailsSteps: formData.steps,
       severityId,
@@ -1019,7 +584,7 @@ export const TestCase: React.FC = () => {
     };
 
     try {
-      const response = await createTestCaseSub(subModuleId, payload);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       if (response?.statusCode === 201 || response?.status === "Created") {
         setCreateAlert({
           isOpen: true,
@@ -1071,7 +636,7 @@ export const TestCase: React.FC = () => {
         : `#${severity.color}`;
       return { backgroundColor: hexColor, color: "white" };
     }
-    
+
     switch (severityName.toLowerCase()) {
       case "critical":
         return "bg-red-100 text-red-800";
@@ -1086,11 +651,10 @@ export const TestCase: React.FC = () => {
     }
   };
 
-  
-  const formatTestCaseId = (
+const formatTestCaseId = (
     testCase: TestCaseType | undefined | null,
   ): string => {
-    
+
     if (!testCase) {
       return "N/A";
     }
@@ -1126,23 +690,7 @@ export const TestCase: React.FC = () => {
     }
   };
 
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-  
-  
-  
-
-  const handleViewSteps = (testCase: TestCaseType) => {
+const handleViewSteps = (testCase: TestCaseType) => {
     setViewingTestCase(testCase);
     setIsViewStepsModalOpen(true);
   };
@@ -1151,27 +699,8 @@ export const TestCase: React.FC = () => {
     setViewingTestCase(testCase);
     setIsViewTestCaseModalOpen(true);
   };
-  
 
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-
-  
-  const [searchFilters, setSearchFilters] = useState({
+const [searchFilters, setSearchFilters] = useState({
     description: "",
     typeId: "",
     severityId: "",
@@ -1184,17 +713,14 @@ export const TestCase: React.FC = () => {
 
   const [isSearching, setIsSearching] = useState(false);
 
-  
-  const [clientFilteredResults, setClientFilteredResults] = useState<
+const [clientFilteredResults, setClientFilteredResults] = useState<
     TestCaseType[] | null
   >(null);
 
-  
-  const searchTimeoutRef = useRef<number | null>(null);
+const searchTimeoutRef = useRef<number | null>(null);
   const filterTimeoutRef = useRef<number | null>(null);
 
-  
-  useEffect(() => {
+useEffect(() => {
     return () => {
       if (searchTimeoutRef.current) {
         clearTimeout(searchTimeoutRef.current);
@@ -1205,8 +731,7 @@ export const TestCase: React.FC = () => {
     };
   }, []);
 
-  
-  const handleSubmoduleSelect = (submoduleId: string | null) => {
+const handleSubmoduleSelect = (submoduleId: string | null) => {
     setSelectedSubmoduleId(submoduleId);
     setSearchResults(null);
     setClientFilteredResults(null);
@@ -1296,14 +821,13 @@ export const TestCase: React.FC = () => {
   const getSeverityName = (value: string | number | undefined | null) =>
     getNameByIdOrValue(value, severities, "id", "name");
 
-  
-  const handleDeleteTestCase = async (
+const handleDeleteTestCase = async (
     testCaseId: string,
     subModuleId: number,
   ) => {
     console.log("Deleting test case:", { testCaseId, subModuleId });
     try {
-      const response = await deleteTestCase(subModuleId, testCaseId);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       console.log("Delete response:", response);
       return response;
     } catch (error: any) {
@@ -1312,9 +836,7 @@ export const TestCase: React.FC = () => {
     }
   };
 
-
-  
-  const tableData =
+const tableData =
     searchResults !== null
       ? searchResults
       : clientFilteredResults !== null
@@ -1331,29 +853,17 @@ export const TestCase: React.FC = () => {
         currentPage * rowsPerPage,
       );
 
-  
-  useEffect(() => {
+useEffect(() => {
     setCurrentPage(1);
   }, [searchResults, clientFilteredResults]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     setCurrentPage(1);
   }, [rowsPerPage]);
 
-  
-  
-  
-  
-  
-  
-  
-  
+console.log("paginatedTestCases", paginatedTestCases);
 
-  console.log("paginatedTestCases", paginatedTestCases);
-
-  
-  useEffect(() => {
+useEffect(() => {
     console.log("Create alert state changed:", createAlert);
   }, [createAlert]);
 
@@ -1361,8 +871,7 @@ export const TestCase: React.FC = () => {
     console.log("Update alert state changed:", updateAlert);
   }, [updateAlert]);
 
-  
-  function extractNumericId(id: string) {
+function extractNumericId(id: string) {
     return id.replace(/\D/g, "").replace(/^0+/, "");
   }
 
@@ -1390,22 +899,9 @@ export const TestCase: React.FC = () => {
     try {
       let responseArr;
       if (selectedSubmoduleId) {
-        responseArr = await getTestCasesByProjectAndSubmodule(
-          selectedProjectId,
-          String(selectedSubmoduleId),
-          undefined,
-          undefined,
-          undefined,
-          currentPage - 1,
-          rowsPerPage
-        );
+        responseArr = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       } else {
-        responseArr = await getTestCasesByProjectAndModule(
-          selectedProjectId,
-          selectedModuleId,
-          currentPage - 1,
-          rowsPerPage
-        );
+        responseArr = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       }
 
       const mappedTestCases = (responseArr as any[]).map((tc: any) => ({
@@ -1426,13 +922,10 @@ export const TestCase: React.FC = () => {
           "") as TestCaseType["type"],
       })) as TestCaseType[];
 
-      
-      const sorted = sortTestCasesByNo(mappedTestCases);
+const sorted = sortTestCasesByNo(mappedTestCases);
       setAllModuleTestCases(sorted);
 
-
-      
-      if (selectedSubmoduleId) {
+if (selectedSubmoduleId) {
         setTestCases(
           mappedTestCases.filter(
             (tc) => String(tc.subModuleId) === String(selectedSubmoduleId),
@@ -1442,8 +935,7 @@ export const TestCase: React.FC = () => {
         setTestCases(mappedTestCases);
       }
 
-      
-      setTotalPagesFromServer((responseArr as any).totalPages ?? 1);
+setTotalPagesFromServer((responseArr as any).totalPages ?? 1);
       setTotalElements((responseArr as any).totalElements ?? responseArr.length);
       setIsServerPaginated((responseArr as any).isServerPaginated ?? false);
 
@@ -1455,7 +947,7 @@ export const TestCase: React.FC = () => {
       console.error("Error refreshing test cases:", error);
     }
   };
-  
+
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [pendingDeleteSubModuleId, setPendingDeleteSubModuleId] = useState<
@@ -1474,7 +966,7 @@ export const TestCase: React.FC = () => {
 
     setIsExporting(true);
     try {
-      const testCasesList = mockDb.getTestCases();
+      const testCasesList = ([] as any[]);
       const headers = ["Test Case No", "Description", "Severity", "Defect Type", "Module", "Submodule"];
       const rows = testCasesList.map(t => [
         t.testcaseNo,
@@ -1525,8 +1017,7 @@ export const TestCase: React.FC = () => {
           }}
         />
 
-        {/* Filter Options Above Table */}
-        {selectedProjectId && (
+{selectedProjectId && (
           <div className="flex justify-end gap-2 mb-2 py-5 ">
             {can.testCase.create && (
               <button
@@ -1595,55 +1086,7 @@ export const TestCase: React.FC = () => {
                 setSearchResults(null);
                 setClientFilteredResults(null);
 
-                
-                
-                
-                
-                
-
-                
-                
-                
-                
-
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-
-                console.log(
+console.log(
                   "Module selected:",
                   id,
                   "Project:",
@@ -1758,16 +1201,8 @@ export const TestCase: React.FC = () => {
                                   //         steps: "",
                                   //         type: "",
                                   //         severity: "", // changed from "medium"
-                                  
-                                  
-                                  
-                                  
-                                  
-                                  
-                                  
-                                  
-                                  
-                                  setFormData({
+
+setFormData({
                                     module: currentModule?.name || "",
                                     subModule: x.subModuleName || x.name || "",
                                     description: "",
@@ -1820,8 +1255,7 @@ export const TestCase: React.FC = () => {
                     try {
                       setClientFilteredResults(null);
 
-                      
-                      const params = new URLSearchParams();
+const params = new URLSearchParams();
                       if (searchFilters.description)
                         params.append("description", searchFilters.description);
                       if (searchFilters.typeId)
@@ -1831,8 +1265,7 @@ export const TestCase: React.FC = () => {
                       params.append("page", "0");
                       params.append("size", "100000");
 
-                      
-                      let raw = mockDb.getTestCases(selectedSubmoduleId ? Number(selectedSubmoduleId) : undefined);
+let raw = ([] as any[]);
                       if (searchFilters.description) {
                         const term = searchFilters.description.toLowerCase();
                         raw = raw.filter(tc => (tc.description || '').toLowerCase().includes(term));
@@ -1897,27 +1330,24 @@ export const TestCase: React.FC = () => {
                           description: e.target.value,
                         }));
 
-                        
-                        if (filterTimeoutRef.current) {
+if (filterTimeoutRef.current) {
                           clearTimeout(filterTimeoutRef.current);
                         }
 
-                        
-                        if (e.target.value.trim()) {
+if (e.target.value.trim()) {
                           filterTimeoutRef.current = setTimeout(() => {
-                            
+
                             setSearchResults(null);
 
-                            
-                            const filtered = testCases.filter((tc) =>
+const filtered = testCases.filter((tc) =>
                               (tc.description || "")
                                 .toLowerCase()
                                 .includes(e.target.value.toLowerCase()),
                             );
                             setClientFilteredResults(filtered);
-                          }, 300); 
+                          }, 300);
                         } else {
-                          
+
                           setSearchResults(null);
                           setClientFilteredResults(null);
                         }
@@ -2007,7 +1437,7 @@ export const TestCase: React.FC = () => {
                       variant="secondary"
                       className="px-4 py-2 rounded"
                       onClick={() => {
-                        
+
                         setSearchFilters({
                           description: "",
                           typeId: "",
@@ -2028,10 +1458,7 @@ export const TestCase: React.FC = () => {
                         }
                         // Fallback: refresh from API if needed
                         else if (selectedProjectId && selectedModuleId) {
-                          getTestCasesByProjectAndModule(
-                            selectedProjectId,
-                            selectedModuleId,
-                          ).then((data) => {
+                          Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then((data) => {
                             const moduleMap = Object.fromEntries(
                               projectModules.map((m: any) => [m.id, m.name]),
                             );
@@ -2085,8 +1512,7 @@ export const TestCase: React.FC = () => {
             </Card>
           )}
 
-          {/* Test Cases Table - Now with dynamic height */}
-          {selectedProjectId && (
+{selectedProjectId && (
             <Card>
               <CardContent className="p-0">
                 <table className="w-full testcase-table">
@@ -2189,14 +1615,13 @@ export const TestCase: React.FC = () => {
                               <div className="flex space-x-2">
                                 {can.testCase.edit && (
                                   <button
-                                    
+
                                     onClick={() => {
                                       const subModuleId =
                                         (testCase as any).subModuleId ??
                                         testCase.subModule;
 
-                                      
-                                      let moduleId = (testCase as any).moduleId;
+let moduleId = (testCase as any).moduleId;
                                       let moduleName = testCase.moduleName;
 
                                       let subModuleName =
@@ -2315,7 +1740,7 @@ export const TestCase: React.FC = () => {
                       className="px-2 py-1 rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-50"
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                       disabled={currentPage === 1}
-                      
+
                     >
                       Previous
                     </button>
@@ -2370,11 +1795,8 @@ export const TestCase: React.FC = () => {
         size="xl"
       >
         <form
-          
-          
-          
-          
-          onSubmit={handleSubmitAll}
+
+onSubmit={handleSubmitAll}
           className="space-y-4"
         >
           <div className="flex items-center mb-2">
@@ -2405,21 +1827,15 @@ export const TestCase: React.FC = () => {
                   Type
                 </label>
                 <select
-                  
+
                   value={formData.type}
-                  
-                  
-                  
-                  onChange={(e) => handleInputChange("type", e.target.value)}
+
+onChange={(e) => handleInputChange("type", e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   required
                 >
                   <option value="">Select Type</option>
-                  {/* {defectTypes.map((type) => (
-                          <option key={type.id} value={type.name}>
-                            {type.name}
-                          </option>
-                        ))} */}
+
                   {defectTypes.map((type) => (
                     <option key={type.id} value={type.name}>
                       {type.name}
@@ -2432,11 +1848,8 @@ export const TestCase: React.FC = () => {
                   Severity
                 </label>
                 <select
-                  
-                  
-                  
-                  
-                  value={formData.severity}
+
+value={formData.severity}
                   onChange={(e) =>
                     handleInputChange("severity", e.target.value)
                   }
@@ -2479,11 +1892,8 @@ export const TestCase: React.FC = () => {
                 character (e.g., "1. Step one", "Step 1!")
               </p>
               <textarea
-                
-                
-                
-                
-                value={formData.steps}
+
+value={formData.steps}
                 onChange={(e) => handleInputChange("steps", e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 rows={4}
@@ -2498,15 +1908,8 @@ export const TestCase: React.FC = () => {
               <Button
                 type="button"
                 variant="secondary"
-                
-                
-                
-                
-                
-                
-                
-                
-                onClick={() => {
+
+onClick={() => {
                   setIsModalOpen(false);
                   setFormData(defaultFormData);
                 }}
@@ -2515,15 +1918,8 @@ export const TestCase: React.FC = () => {
               </Button>
               <Button
                 type="submit"
-                
-                
-                
-                
-                
-                
-                
-                
-                disabled={
+
+disabled={
                   !formData.description ||
                   !formData.steps ||
                   !formData.module ||
@@ -2666,8 +2062,7 @@ export const TestCase: React.FC = () => {
         </div>
       </Modal>
 
-      {/* Create Alert Modal */}
-      <AlertModal
+<AlertModal
         isOpen={createAlert.isOpen}
         message={createAlert.message}
         onClose={() => {
@@ -2675,7 +2070,7 @@ export const TestCase: React.FC = () => {
           setCreateAlert({ isOpen: false, message: "" });
         }}
       />
-      {/* Update Alert Modal */}
+
       <AlertModal
         isOpen={updateAlert.isOpen}
         message={updateAlert.message}
@@ -2684,7 +2079,7 @@ export const TestCase: React.FC = () => {
           setUpdateAlert({ isOpen: false, message: "" });
         }}
       />
-      {/* Delete Alert Modal */}
+
       <AlertModal
         isOpen={deleteAlert.isOpen}
         message={deleteAlert.message}
@@ -2727,14 +2122,14 @@ export const TestCase: React.FC = () => {
                         isOpen: true,
                         message: "Test case deleted successfully!",
                       });
-                      
+
                       setTestCases((prev) => {
                         const updated = prev.filter(
                           (tc) =>
                             String(tc.testCaseId) !== String(pendingDeleteId) &&
                             String(tc.id) !== String(pendingDeleteId),
                         );
-                        
+
                         const newTotalRows = updated.length;
                         const newTotalPages =
                           Math.ceil(newTotalRows / rowsPerPage) || 1;
@@ -2755,7 +2150,7 @@ export const TestCase: React.FC = () => {
                         });
                         return updated;
                       });
-                      
+
                       refreshTestCases();
                       fetchAllSubmoduleTestCases();
                     } catch (error: any) {
@@ -2784,13 +2179,13 @@ export const TestCase: React.FC = () => {
           selectedProjectId={selectedProjectId}
           onTestCaseAdded={() => {
             setShowQuickAdd(false);
-            
+
            if (selectedProjectId) {
               if (selectedModuleId) {
-                
+
                 refreshTestCases();
               } else {
-                
+
                 fetchAllTestCasesForProject(selectedProjectId);
               }
             }

@@ -36,8 +36,7 @@ export const ProjectSelector: React.FC<ProjectSelectorProps> = ({
   const { projects: accessibleProjects, isAdmin, isLoading } = usePermission();
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Filter projects based on user's accessible projects
-  const getFilteredProjects = () => {
+const getFilteredProjects = () => {
     if (isLoading) return [];
 
     if (isAdmin) return projects;
@@ -91,8 +90,8 @@ export const ProjectSelector: React.FC<ProjectSelectorProps> = ({
             placeholder="Search projects..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg 
-                       focus:outline-none focus:ring-2 focus:ring-blue-500 
+            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg
+                       focus:outline-none focus:ring-2 focus:ring-blue-500
                        focus:border-blue-500 transition"
           />
 

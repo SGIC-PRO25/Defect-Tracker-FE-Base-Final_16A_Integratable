@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { getEmployeeProjectHistory } from '../../api/bench/bench';
 
 interface EmployeeDetailsCardProps {
     employee: any;
@@ -20,12 +19,12 @@ export const EmployeeDetailsCard: React.FC<EmployeeDetailsCardProps> = ({ employ
     useEffect(() => {
         const fetchProjectHistory = async () => {
             if (!employee?.id) return;
-            
+
             setIsLoadingProjectHistory(true);
             setProjectHistoryError(null);
-            
+
             try {
-                const response = await getEmployeeProjectHistory(employee.id);
+                const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
 const allocations = response?.data || [];
 
@@ -74,23 +73,21 @@ setProjectHistory(history);
     if (!employee) return null;
     const initials = `${employee.firstName?.[0] || ''}${employee.lastName?.[0] || ''}`.toUpperCase();
     const experienceLabel = employee.experience === 1 ? 'year' : 'years';
-    
-    
-    const personalInfo = employee.personalInformation || {};
+
+const personalInfo = employee.personalInformation || {};
     const email = personalInfo.email || employee.email || '';
     const phone = personalInfo.contactNo || employee.contactNo || '';
     const joinedDate = personalInfo.joinDate || employee.joinDate || '';
-    
+
     return (
         <div className="relative flex flex-col gap-4 animate-fade-in-fast w-[1400px] max-w-full mx-auto">
-            
-            {/* Header */}
-            <div className="flex flex-col md:flex-row items-center md:items-center gap-6 md:gap-8 pb-2 border-b border-gray-100">
-                {/* Avatar */}
+
+<div className="flex flex-col md:flex-row items-center md:items-center gap-6 md:gap-8 pb-2 border-b border-gray-100">
+
                 <div className="flex-shrink-0 flex flex-col items-center">
                     <div className="w-24 h-24 rounded-full bg-blue-500 flex items-center justify-center text-white text-4xl font-bold border-4 border-white shadow-lg mb-2">{initials}</div>
                 </div>
-                {/* Info */}
+
                 <div className="flex-1 flex flex-col items-center md:items-start gap-1">
                     <div className="flex flex-col md:flex-row md:items-end gap-2">
                         <span className="text-3xl font-bold text-[#1a1a1a] leading-tight">{employee.firstName} {employee.lastName}</span>
@@ -100,7 +97,7 @@ setProjectHistory(history);
                         <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">{employee.isActive?'Active':''}</span>
                     </div>
                 </div>
-                {/* Availability Donut */}
+
                 <div className="flex flex-col items-center gap-1 min-w-[110px]">
                     <div className="w-16 h-16 rounded-full border-4 border-red-400 flex items-center justify-center text-2xl font-bold text-red-500 bg-white shadow-md">
                         <span>{employee.availability}%</span>
@@ -108,9 +105,9 @@ setProjectHistory(history);
                     <span className="text-xs text-gray-700 font-semibold">{employee.availability}% Available</span>
                 </div>
             </div>
-                                {/* Details Section */}
+
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        {/* Personal Info */}
+
                         <div className="bg-gray-50 rounded-xl p-4 shadow-sm flex flex-col">
                             <div className="font-semibold text-base mb-2 flex items-center gap-2">
                                 <span className="text-xl">👤</span> Personal Information
@@ -183,4 +180,4 @@ setProjectHistory(history);
             )}
         </div>
     );
-}; 
+};

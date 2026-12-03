@@ -5,7 +5,6 @@ import { Button } from '../components/ui/Button';
 import { Eye, ChevronLeft, Settings, Users } from 'lucide-react';
 import { ModuleManagement } from './ModuleManagement';
 
-
 export const ProjectManagement: React.FC = () => {
   const navigate = useNavigate();
   const { projectId } = useParams();
@@ -48,11 +47,10 @@ export const ProjectManagement: React.FC = () => {
         <Card
           hover
           className="cursor-pointer group transition-all duration-300 hover:shadow-lg hover:scale-[1.03]"
-          
+
           onClick={() => navigate(`/projects/${projectId}/project-management/module-management`)}
 
-
-        >
+>
           <CardContent className="flex flex-col items-center justify-center p-8">
             <Settings className="w-12 h-12 text-blue-500 mb-4 group-hover:text-blue-700 transition-colors" />
             <h2 className="text-xl font-semibold text-gray-900 mb-2">Module Management</h2>
@@ -72,7 +70,7 @@ export const ProjectManagement: React.FC = () => {
           </CardContent>
         </Card>
       </div>
-      
+
     </div>
   );
 };

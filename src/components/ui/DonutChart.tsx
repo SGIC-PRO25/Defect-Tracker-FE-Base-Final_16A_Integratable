@@ -25,9 +25,9 @@ export const DonutChart: React.FC<DonutChartProps> = ({
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
   const getColor = () => {
-    if (percentage >= 80) return '#EF4444'; 
-    if (percentage >= 60) return '#F59E0B'; 
-    return '#10B981'; 
+    if (percentage >= 80) return '#EF4444';
+    if (percentage >= 60) return '#F59E0B';
+    return '#10B981';
   };
 
   const finalColor = color === '#10B981' ? getColor() : color;

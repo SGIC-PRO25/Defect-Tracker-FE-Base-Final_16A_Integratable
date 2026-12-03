@@ -10,8 +10,6 @@ import {
   WorkflowStatus,
   StatusTransition
 } from "../types/index";
-import { getModulesByProjectId } from "../api/module/getModule";
-import { getAllDefectStatuses } from "../api/defectStatus";
 import { tokenManager } from "../lib/api";
 
 interface Submodule {
@@ -30,7 +28,6 @@ interface Module {
 interface ModulesByProject {
   [projectId: string]: Module[];
 }
-
 
 interface StatusType {
   id: string;
@@ -413,65 +410,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   ]);
 
   const [testCases, setTestCases] = useState<TestCase[]>([
-    
+
   ]);
 
   const [releases, setReleases] = useState<Release[]>([
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-  ]);
+
+]);
 
   const [workflowItems, setWorkflowItems] = useState<WorkflowItem[]>([]);
   const [benchAllocations, setBenchAllocations] = useState<BenchAllocation[]>(
@@ -498,8 +442,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     [testCaseId: string]: string;
   }>({});
 
-  
-  const [modulesByProject, setModulesByProject] = useState<ModulesByProject>({
+const [modulesByProject, setModulesByProject] = useState<ModulesByProject>({
     "PR0001": [
       {
         id: "auth",
@@ -541,8 +484,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     ],
   });
 
-  
-  const addModule = (projectId: string, module: Module) => {
+const addModule = (projectId: string, module: Module) => {
     setModulesByProject((prev) => ({
       ...prev,
       [projectId]: prev[projectId] ? [...prev[projectId], module] : [module],
@@ -692,16 +634,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const addRelease = (release: Release) => {
-    
+
     setReleases((prev) => [...prev, release]);
   };
 
   const updateRelease = (release: Release) => {
-    
+
   };
 
   const deleteRelease = (releaseId: string) => {
-    
+
   };
 
   const updateWorkflowItem = (id: string, updates: Partial<WorkflowItem>) => {
@@ -711,13 +653,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const moveTestCaseToRelease = (testCaseIds: string[], releaseId: string) => {
-    
+
   };
 
   const allocateEmployee = (
     allocationData: Omit<BenchAllocation, "id" | "createdAt">
   ) => {
-    
+
   };
 
   const updateWorkflowStatuses = (statuses: WorkflowStatus[]) => {
@@ -751,8 +693,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     setStatusTypes((prev) => prev.filter((status) => status.id !== id));
   };
 
-  
-  useEffect(() => {
+useEffect(() => {
     const fetchStatusTypes = async () => {
       try {
         const token = tokenManager.getToken();
@@ -760,10 +701,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           return;
         }
 
-        const response = await getAllDefectStatuses();
+        const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
-        
-        const apiStatusTypes = response.content.map((status: any) => ({
+const apiStatusTypes = response.content.map((status: any) => ({
           id: String(status.id),
           name: status.name,
           color: status.color
@@ -777,8 +717,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
     fetchStatusTypes();
 
-    
-    const handleRefreshStatusTypes = (event: CustomEvent) => {
+const handleRefreshStatusTypes = (event: CustomEvent) => {
       const { statusTypes: refreshedStatusTypes } = event.detail;
       if (refreshedStatusTypes) {
         setStatusTypes(refreshedStatusTypes);
@@ -787,22 +726,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
     window.addEventListener('refreshDefectStatuses', handleRefreshStatusTypes as EventListener);
 
-    
-    return () => {
+return () => {
       window.removeEventListener('refreshDefectStatuses', handleRefreshStatusTypes as EventListener);
     };
   }, []);
 
   useEffect(() => {
     if (!selectedProjectId) return;
-    
-    
-    if (modulesByProject[selectedProjectId] && modulesByProject[selectedProjectId].length > 0) {
+
+if (modulesByProject[selectedProjectId] && modulesByProject[selectedProjectId].length > 0) {
       console.log('AppContext: Using initial mock modules for project:', selectedProjectId);
       return;
     }
 
-    getModulesByProjectId(selectedProjectId)
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         const modules = (res?.data || []).map((mod: any) => ({
           id: String(mod.id),
@@ -820,7 +757,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       })
       .catch(error => {
         console.error('Failed to fetch modules for project:', error.message);
-        
+
       });
   }, [selectedProjectId, modulesByProject]);
 

@@ -55,7 +55,7 @@ export const WorkflowFlow: React.FC<WorkflowFlowProps> = ({
   onNodesChange,
   onEdgesChange,
 }) => {
-  
+
   const initialNodes: Node[] = useMemo(() => {
     return statuses.map((status, index) => ({
       id: status.id,
@@ -70,8 +70,7 @@ export const WorkflowFlow: React.FC<WorkflowFlowProps> = ({
     }));
   }, [statuses]);
 
-  
-  const initialEdges: Edge[] = useMemo(() => {
+const initialEdges: Edge[] = useMemo(() => {
     return transitions.map((transition) => ({
       id: transition.id,
       source: transition.fromStatus,

@@ -8,7 +8,6 @@ import { Card, CardContent } from "../components/ui/Card";
 
 import { Button } from "../components/ui/Button";
 
-
 import { usePermission } from "../context/PermissionContext";
 
 import {
@@ -23,58 +22,12 @@ import { useApp } from "../context/AppContext";
 
 import { Modal } from "../components/ui/Modal";
 
-
-
 import { ProjectSelector } from "../components/ui/ProjectSelector";
-
-
-
-import { projectReleaseCardView,getReleaseTestCaseCountsLoad  } from "../api/releaseView/ProjectReleaseCardView";
-
-import { getAllSubmoduleAllocatedDevBySubmoduleId } from "../api/subModuleDevAlloc";
-import { getDevelopersWithRolesByProjectId } from "../api/bench/projectAllocation";
 import AuthService from "../services/authService";
 
 import { Toast } from "../components/ui/Toast";
 
-import { updateReleaseStatus } from "../api/projectAllocationHistory/updateReleaseStatus";
-
-import { getModulesByProject } from "../api/module/getModuleByProject";
-
-import { getSubmodulesByModule } from "../api/submodule/getSubmodulesByModule";
-
-import { getTestCasesByFilter } from "../api/testExecution/getTestCasesByFilter";
-
 import { ImagePicker } from "../components/ui/ImagePicker";
-
-import {
-  getExecutionStatuses as getSavedExecutionStatuses,
-  setExecutionStatus as persistExecutionStatus,
-  ExecutionStatus,
-  updateReleaseTestCaseStatus,
-  updateReleaseTestCaseStatusWithImage
-} from "../api/testExecution/testExecution";
-
-import { getSeverities } from "../api/severity";
-
-import { getDefectTypes } from "../api/defectType";
-
-import { getAllPriorities } from "../api/priority";
-
-import { getAllDefectStatuses } from "../api/defectStatus";
-
-import {
-  getUsersByModuleSubmoduleAllocation,
-} from "../api/module/getUsersByAllocation";
-
-import {
-  filterDefectsForTest,
-} from "../api/defect/filterDefectByProject";
-
-import { getDefectTestCaseCounts } from "../api/releasetestcase";
-import { useAccessibleProjects } from "../api/useAccessibleProjects";
-
-
 
 interface TestCase {
   priority: string | null | undefined;
@@ -114,18 +67,9 @@ interface TestCase {
   assignedTo?: string;
 }
 
-
-
 const mockQA: any[] = [
-  
+
 ];
-
-
-
-
-
-
-
 
 const mockTestCases = [
   {
@@ -304,17 +248,14 @@ const DEV_ROLE_TYPES = [
 ];
 
 const mockReleases = (() => {
-  
 
-  try {
+try {
     const stored = localStorage.getItem("mockReleases");
 
     if (stored) return JSON.parse(stored);
   } catch (e) {}
 
-  
-
-  return [
+return [
     {
       id: "R002",
 
@@ -416,8 +357,6 @@ const mockReleases = (() => {
   ];
 })();
 
-
-
 function useMockOrApiData(apiData: any, mockData: any): any {
   if (!apiData || (Array.isArray(apiData) && apiData.length === 0)) {
     return mockData;
@@ -450,7 +389,7 @@ export const TestExecution: React.FC = () => {
     modulesByProject,
   } = useApp();
 
- const { projects, switchProject } = useAccessibleProjects();
+ const { projects, switchProject } = ({ projects: [], switchProject: () => {}, selectedProjectId: null, isLoading: false } as any);
 
   const [selectedProject, setSelectedProject] = useState<string | null>(
     projectId || null,
@@ -511,7 +450,7 @@ export const TestExecution: React.FC = () => {
     reportedBy: "",
 
     rejectionComment: "",
-    attachment: "",       
+    attachment: "",
     attachmentFile: null as File | null,
   });
 
@@ -524,62 +463,47 @@ export const TestExecution: React.FC = () => {
   const [toast, setToast] = useState<{
   isOpen: boolean;
   message: string;
-  type: "success" | "error";     
+  type: "success" | "error";
 }>({
   isOpen: false,
   message: "",
-  type: "success",               
+  type: "success",
 });
-  
 
-  const [modules, setModules] = useState<any[]>([]);
+const [modules, setModules] = useState<any[]>([]);
 
   const [modulesLoading, setModulesLoading] = useState(false);
 
   const [modulesError, setModulesError] = useState("");
 
-  // Add submodule state
-
-  const [submodules, setSubmodules] = useState<any[]>([]);
+const [submodules, setSubmodules] = useState<any[]>([]);
 
   const [submodulesLoading, setSubmodulesLoading] = useState(false);
 
   const [submodulesError, setSubmodulesError] = useState("");
 
-  // Add state for release test case counts
-
-  const [releaseTestCaseCounts, setReleaseTestCaseCounts] = useState<{
+const [releaseTestCaseCounts, setReleaseTestCaseCounts] = useState<{
     [key: string]: number;
   }>({});
 
   const [releaseTestCaseCountsLoading, setReleaseTestCaseCountsLoading] =
     useState(false);
 
-  // Add severities state
+const [severities, setSeverities] = useState<any[]>([]);
 
-  const [severities, setSeverities] = useState<any[]>([]);
-
-  // Add defect types state
-
-  const [defectTypes, setDefectTypes] = useState<
+const [defectTypes, setDefectTypes] = useState<
     { id: number; defectTypeName: string }[]
   >([]);
 
-  // Add priorities state
-
-  const [priorities, setPriorities] = useState<
+const [priorities, setPriorities] = useState<
     { id: number; name: string; color: string }[]
   >([]);
 
-  // Add defect statuses state
-
-  const [defectStatuses, setDefectStatuses] = useState<
+const [defectStatuses, setDefectStatuses] = useState<
     { id: number; defectStatusName: string; colorCode: string }[]
   >([]);
 
-  // Add allocated users state
-
-  const [allocatedUsers, setAllocatedUsers] = useState<
+const [allocatedUsers, setAllocatedUsers] = useState<
     {
       userId: number;
       userName: string;
@@ -590,91 +514,71 @@ export const TestExecution: React.FC = () => {
 
   const [allocatedUsersLoading, setAllocatedUsersLoading] = useState(false);
 
-  // Add defect submission state
+const [defectSubmitting, setDefectSubmitting] = useState(false);
 
-  const [defectSubmitting, setDefectSubmitting] = useState(false);
-
-  // Add state for existing defects
-
-  const [existingDefects, setExistingDefects] = useState<any[]>([]);
+const [existingDefects, setExistingDefects] = useState<any[]>([]);
 
   const [defectsLoading, setDefectsLoading] = useState(false);
 
-  // Add state to track test case that needs status update after defect creation
-
-  const [pendingStatusUpdate, setPendingStatusUpdate] = useState<{
+const [pendingStatusUpdate, setPendingStatusUpdate] = useState<{
     testCase: any;
 
     status: TestCase["executionStatus"];
   } | null>(null);
 
-  
-
-  const [previousStatusBeforeFail, setPreviousStatusBeforeFail] = useState<{
+const [previousStatusBeforeFail, setPreviousStatusBeforeFail] = useState<{
     testCaseId: string;
 
     previousStatus: TestCase["executionStatus"];
   } | null>(null);
 
-  
-
-  const [editingDefect, setEditingDefect] = useState<any | null>(null);
+const [editingDefect, setEditingDefect] = useState<any | null>(null);
 
   const [isEditingDefect, setIsEditingDefect] = useState(false);
   const currentUser = AuthService.getCurrentUser();
   const currentUserId = currentUser?.userId || currentUser?.employeeId || null;
-  console.log("Current User ID:", currentUserId); 
+  console.log("Current User ID:", currentUserId);
 
   const canUserExecute = (testCase: any): boolean => {
     if (!currentUserId) {
       console.log("No current user ID found");
       return false;
     }
-    
+
     if (!testCase.assignedToId) {
       console.log("Test case not assigned to anyone");
       return false;
     }
-    
+
     const canExecute = Number(currentUserId) === Number(testCase.assignedToId);
     console.log(`User ${currentUserId} vs Assigned ${testCase.assignedToId}: ${canExecute}`);
     return canExecute;
   };
 
-  
-
-  useEffect(() => {
+useEffect(() => {
     console.log("Pending status update changed:", pendingStatusUpdate);
   }, [pendingStatusUpdate]);
 
-  
-
-  const [defectAssignments, setDefectAssignments] = useState<{
+const [defectAssignments, setDefectAssignments] = useState<{
     [key: string]: string;
   }>({});
 
-  
-
-  const allocatedTestCasesMap = JSON.parse(
+const allocatedTestCasesMap = JSON.parse(
     localStorage.getItem("qaAllocatedTestCases") || "{}",
   );
 
   const qaAllocationsMap = JSON.parse(
     localStorage.getItem("qaAllocations") || "{}",
   );
-  
+
   const submoduleHandledRef = useRef(false);
  const skipEffectUntilRef = useRef<number>(0);
 
-  
-
-  const [localTestCaseDefectMap, setLocalTestCaseDefectMap] = useState<{
+const [localTestCaseDefectMap, setLocalTestCaseDefectMap] = useState<{
     [key: string]: string;
   }>({});
 
-  
-
-  function getAssignedQAForRelease(testCaseId: string) {
+function getAssignedQAForRelease(testCaseId: string) {
     const allocations = qaAllocationsMap[selectedRelease || ""] || {};
 
     for (const [qaId, ids] of Object.entries(allocations)) {
@@ -766,9 +670,8 @@ export const TestExecution: React.FC = () => {
     });
 
     const match = existingDefects.find((defect: any) => {
-      
 
-      const dModule = normalize(
+const dModule = normalize(
         extractFieldValue(defect, ["module_name", "moduleName", "module"]),
       );
 
@@ -788,9 +691,7 @@ export const TestExecution: React.FC = () => {
         ]),
       );
 
-      
-
-      const descMatches =
+const descMatches =
         dDesc === tcDesc ||
         (dDesc &&
           tcDesc &&
@@ -829,9 +730,7 @@ export const TestExecution: React.FC = () => {
     return match || null;
   }
 
-  
-
-  const safeProjectId = selectedProject || projectId || "";
+const safeProjectId = selectedProject || projectId || "";
 
   // Fetch modules when project changes
 
@@ -841,7 +740,7 @@ export const TestExecution: React.FC = () => {
 
       setModulesError("");
 
-      getModulesByProject(Number(selectedProject))
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .then((data) => setModules(data.data))
 
         .catch((err) => {
@@ -879,9 +778,7 @@ export const TestExecution: React.FC = () => {
 
   const effectiveQA = storedMockQA || mockQA;
 
-  
-
-  const testCaseIdToQA: Record<string, string> = {};
+const testCaseIdToQA: Record<string, string> = {};
 
   if (qaAllocationsMap && Array.isArray(qaAllocationsMap.allocations)) {
     qaAllocationsMap.allocations.forEach((alloc: any) => {
@@ -899,16 +796,9 @@ export const TestExecution: React.FC = () => {
 
   const [filteredTestCases, setFilteredTestCases] = useState<any[]>([]);
 
-  
-
-  
-
- 
-  
-
-  useEffect(() => {
+useEffect(() => {
     if (selectedProject && selectedRelease) {
-      const saved = getSavedExecutionStatuses(selectedProject, selectedRelease);
+      const saved = Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       setExecutionStatuses(
         saved as Record<string, TestCase["executionStatus"]>,
@@ -918,9 +808,7 @@ export const TestExecution: React.FC = () => {
     }
   }, [selectedProject, selectedRelease]);
 
-  
-
-  const [moduleTestCaseCounts, setModuleTestCaseCounts] = useState<{
+const [moduleTestCaseCounts, setModuleTestCaseCounts] = useState<{
     [key: string]: number;
   }>({});
 
@@ -930,13 +818,9 @@ export const TestExecution: React.FC = () => {
 
   const [countsLoading, setCountsLoading] = useState(false);
 
-  
+const [testCasesLoading, setTestCasesLoading] = useState(false);
 
-  const [testCasesLoading, setTestCasesLoading] = useState(false);
-
-  
-
-  useEffect(() => {
+useEffect(() => {
     const fetchModuleTestCaseCounts = async () => {
       if (selectedProject && selectedRelease && modules.length > 0) {
         setCountsLoading(true);
@@ -944,16 +828,9 @@ export const TestExecution: React.FC = () => {
         const counts: { [key: string]: number } = {};
 
         try {
-          
 
-          for (const module of modules) {
-            const testCases = await getTestCasesByFilter({
-              projectId: parseInt(selectedProject),
-
-              releaseId: parseInt(selectedRelease),
-
-              moduleId: module.id,
-            });
+for (const module of modules) {
+            const testCases = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
             console.log(`Module ${module.moduleName} test cases:`, testCases);
 
@@ -974,9 +851,7 @@ export const TestExecution: React.FC = () => {
     fetchModuleTestCaseCounts();
   }, [selectedProject, selectedRelease, modules]);
 
-  
-
-  useEffect(() => {
+useEffect(() => {
     const fetchSubmoduleTestCaseCounts = async () => {
       if (
         selectedProject &&
@@ -987,18 +862,9 @@ export const TestExecution: React.FC = () => {
         const counts: { [key: string]: number } = {};
 
         try {
-          
 
-          for (const submodule of submodules) {
-            const testCases = await getTestCasesByFilter({
-              projectId: parseInt(selectedProject),
-
-              releaseId: parseInt(selectedRelease),
-
-             moduleId: modules.find((m: any) => m.moduleName === selectedModule || m.name === selectedModule)?.id,
-
-              subModuleId: submodule.id,
-            });
+for (const submodule of submodules) {
+            const testCases = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
             console.log(
               `Submodule ${submodule.subModuleName || submodule.name} test cases:`,
@@ -1033,7 +899,7 @@ useEffect(() => {
     setReleaseError("");
     setReleaseTestCaseCounts({});
 
-    projectReleaseCardView(selectedProject)
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((releasesRes) => {
         if (releasesRes.status === "Success" || releasesRes.statusCode === "200") {
           const releaseList = releasesRes.data || [];
@@ -1050,7 +916,7 @@ useEffect(() => {
             .map(Number);
 
           if (releaseIds.length > 0) {
-            getReleaseTestCaseCountsLoad(releaseIds)
+            Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
               .then((countsRes) => {
                 if (countsRes.status === "Success" || countsRes.statusCode === 200) {
                   const countsMap: { [key: string]: number } = {};
@@ -1078,20 +944,20 @@ useEffect(() => {
           setReleaseError(releasesRes.message || "No releases found");
           setProjectReleaseCard([]);
           setReleaseTestCaseCounts({});
-          setReleaseLoading(false); 
+          setReleaseLoading(false);
         }
       })
       .catch((error) => {
         console.error("Error fetching releases:", error);
         setReleaseError("Failed to fetch releases. Please try again.");
         setReleaseTestCaseCounts({});
-        setReleaseLoading(false); 
+        setReleaseLoading(false);
       })
       .finally(() => setReleaseLoading(false));
   }
 }, [selectedProject]);
   useEffect(() => {
-    getSeverities()
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => setSeverities(res.data.content))
 
       .catch((error) => {
@@ -1101,10 +967,8 @@ useEffect(() => {
       });
   }, []);
 
-  
-
-  useEffect(() => {
-    getDefectTypes()
+useEffect(() => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         console.log("Fetched defect types:", res.data);
 
@@ -1118,10 +982,8 @@ useEffect(() => {
       });
   }, []);
 
-  
-
-  useEffect(() => {
-    getAllPriorities()
+useEffect(() => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         console.log("Fetched priorities:", res.data.content);
         setPriorities(res.data.content);
@@ -1134,10 +996,8 @@ useEffect(() => {
       });
   }, []);
 
-  
-
-  useEffect(() => {
-    getAllDefectStatuses()
+useEffect(() => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
       .then((res) => {
         console.log("Fetched defect statuses:", res.data);
 
@@ -1151,7 +1011,6 @@ useEffect(() => {
       });
   }, []);
 
-
 useEffect(() => {
   if (!selectedProject) {
     setAllocatedUsers([]);
@@ -1160,7 +1019,7 @@ useEffect(() => {
 
   setAllocatedUsersLoading(true);
 
-  getUsersByModuleSubmoduleAllocation(parseInt(selectedProject))
+  Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
     .then((response: any) => {
       console.log("response:", JSON.stringify(response, null, 2));
 
@@ -1230,9 +1089,7 @@ useEffect(() => {
       }
     }
 
-    
-
-    const savedAssignments = localStorage.getItem("defectAssignments");
+const savedAssignments = localStorage.getItem("defectAssignments");
 
     if (savedAssignments) {
       try {
@@ -1253,32 +1110,23 @@ useEffect(() => {
     }
   }, []);
 
-  
-
-  useEffect(() => {
+useEffect(() => {
     if (Object.keys(testCaseDefectMap).length > 0) {
       console.log("Global test case defect map updated:", testCaseDefectMap);
 
       setLocalTestCaseDefectMap(testCaseDefectMap);
 
-      
-
-      localStorage.setItem(
+localStorage.setItem(
         "testCaseDefectMapping",
         JSON.stringify(testCaseDefectMap),
       );
     }
   }, [testCaseDefectMap]);
 
-  
-
-  useEffect(() => {
+useEffect(() => {
     return () => {
-      
 
-      
-
-      setLocalTestCaseDefectMap({});
+setLocalTestCaseDefectMap({});
 
       setDefectAssignments({});
 
@@ -1288,9 +1136,7 @@ useEffect(() => {
     };
   }, []);
 
-  
-
-  useEffect(() => {
+useEffect(() => {
     const fetchExistingDefects = async () => {
       if (selectedProject) {
         setDefectsLoading(true);
@@ -1301,20 +1147,13 @@ useEffect(() => {
             selectedProject,
           );
 
-          
-
-          const defects = await filterDefectsForTest({
-            projectId: String(selectedProject),
-            releaseId: selectedRelease ? parseInt(selectedRelease) : undefined,
-          });
+const defects = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
           console.log("Fetched existing defects:", defects);
 
           console.log("First defect full object:", defects[0]);
 
-          
-
-          defects.forEach((defect: any, index: number) => {
+defects.forEach((defect: any, index: number) => {
             console.log(`Defect ${index + 1}:`, {
               id: defect.id,
 
@@ -1344,11 +1183,8 @@ useEffect(() => {
 
           setExistingDefects(Array.isArray(defects) ? defects : []);
           console.log('wawa',defects);
-          
 
-          
-
-          const extractReleaseTestCaseIdFromDefect = (defect: any) =>
+const extractReleaseTestCaseIdFromDefect = (defect: any) =>
             defect.testCaseId ||
             defect.ReleaseTestCaseId ||
             defect.releaseTestCaseId ||
@@ -1357,16 +1193,13 @@ useEffect(() => {
             defect.release_test_case_id ||
             defect.test_case_id;
 
-          
-
-          const defectMappings: { [key: string]: string } = {};
+const defectMappings: { [key: string]: string } = {};
 
           const defectUserAssignments: { [key: string]: string } = {};
 
           defects.forEach((defect: any) => {
-            
 
-            let testCaseId =
+let testCaseId =
               defect.testCaseId ||
               defect.ReleaseTestCaseId ||
               defect.releaseTestCaseId;
@@ -1385,16 +1218,13 @@ useEffect(() => {
               assignedToName: defect.assignedToName,
             });
 
-            
-
-            if (
+if (
               !testCaseId &&
               (defect.module_name || defect.moduleName) &&
               (defect.sub_module_name || defect.subModuleName)
             ) {
-              
 
-              const matchingTestCase = filteredTestCases.find((tc: any) => {
+const matchingTestCase = filteredTestCases.find((tc: any) => {
                 const tcModule = tc.module || tc.moduleName;
 
                 const tcSubmodule = tc.subModule || tc.subModuleName;
@@ -1447,15 +1277,12 @@ useEffect(() => {
             }
 
             if (testCaseId) {
-              
 
-              const defectId =defect.defectNo ||`DEF-${defect.id.toString().padStart(4, "0")}`;
+const defectId =defect.defectNo ||`DEF-${defect.id.toString().padStart(4, "0")}`;
 
               defectMappings[testCaseId] = defectId;
 
-              
-
-              const assignedUser =
+const assignedUser =
                 defect.assigned_to_name || defect.assignedToName;
 
               if (assignedUser) {
@@ -1468,9 +1295,7 @@ useEffect(() => {
             }
           });
 
-          
-
-          if (Object.keys(defectMappings).length > 0) {
+if (Object.keys(defectMappings).length > 0) {
             console.log(
               "Merging defect mappings from backend:",
               defectMappings,
@@ -1490,9 +1315,7 @@ useEffect(() => {
             });
           }
 
-          
-
-          console.log(
+console.log(
             "Current defect assignments before merge:",
             defectAssignments,
           );
@@ -1503,9 +1326,8 @@ useEffect(() => {
           );
 
           setDefectAssignments((prev) => {
-            
 
-            const merged = { ...(prev || {}), ...defectUserAssignments };
+const merged = { ...(prev || {}), ...defectUserAssignments };
 
             localStorage.setItem("defectAssignments", JSON.stringify(merged));
 
@@ -1514,9 +1336,8 @@ useEffect(() => {
             return merged;
           });
         } catch (error: any) {
-          
 
-          setExistingDefects([]);
+setExistingDefects([]);
         } finally {
           setDefectsLoading(false);
         }
@@ -1528,63 +1349,52 @@ useEffect(() => {
     fetchExistingDefects();
   }, [selectedProject, selectedRelease, filteredTestCases]);
 
-  
-
-  useEffect(() => {
+useEffect(() => {
     if (selectedProject && selectedRelease && filteredTestCases.length > 0) {
-      
 
-      const timer = setTimeout(() => {
-        refreshDefectData(false); 
+const timer = setTimeout(() => {
+        refreshDefectData(false);
       }, 500);
 
       return () => clearTimeout(timer);
     }
   }, [selectedProject, selectedRelease, filteredTestCases.length]);
 
-  
-
-  useEffect(() => {
+useEffect(() => {
     if (selectedProject && selectedRelease) {
-      
 
-      const interval = setInterval(() => {
+const interval = setInterval(() => {
         if (filteredTestCases.length > 0) {
-          refreshDefectData(false); 
+          refreshDefectData(false);
         }
-      }, 30000); 
+      }, 30000);
 
       return () => clearInterval(interval);
     }
   }, [selectedProject, selectedRelease, filteredTestCases.length]);
 
-  
-
- const safeReleases = Array.isArray(projectReleaseCard) ? projectReleaseCard : [];
+const safeReleases = Array.isArray(projectReleaseCard) ? projectReleaseCard : [];
 
   const projectReleases = safeReleases.filter(
   (r: any) =>
     String(r.project_id) === String(selectedProject) ||
     String(r.projectId) === String(selectedProject)
 );
-  
 
-  
-
-  const handleProjectSelect = (projectId: string) => {
+const handleProjectSelect = (projectId: string) => {
     setSelectedProject(projectId);
 
-    setSelectedProjectId(projectId); 
+    setSelectedProjectId(projectId);
 
     setSelectedRelease(null);
 
     setSelectedModule("");
 
     setSelectedSubmodule("");
-    setSubmodules([]);                    
-    setSubmoduleTestCaseCounts({});       
-    setModuleTestCaseCounts({});          
-    setFilteredTestCases([]);    
+    setSubmodules([]);
+    setSubmoduleTestCaseCounts({});
+    setModuleTestCaseCounts({});
+    setFilteredTestCases([]);
 
     // Clear test case defect mapping when changing projects
 
@@ -1605,19 +1415,17 @@ useEffect(() => {
     localStorage.removeItem("defectAssignments");
   };
 
-  
-
-  const handleReleaseSelect = (releaseId: string) => {
+const handleReleaseSelect = (releaseId: string) => {
     setSelectedRelease(releaseId);
 
     setSelectedModule("");
 
     setSelectedSubmodule("");
 
-    setSubmodules([]);                    
-    setSubmoduleTestCaseCounts({});       
-    setModuleTestCaseCounts({});         
-    setFilteredTestCases([]);    
+    setSubmodules([]);
+    setSubmoduleTestCaseCounts({});
+    setModuleTestCaseCounts({});
+    setFilteredTestCases([]);
     // Clear test case defect mapping when changing releases
 
     // (defects from different releases shouldn't be mixed)
@@ -1637,12 +1445,10 @@ useEffect(() => {
     localStorage.removeItem("defectAssignments");
   };
 
-  
-
-  const handleModuleSelect = async (moduleName: string) => {
+const handleModuleSelect = async (moduleName: string) => {
     skipEffectUntilRef.current = Date.now() + 5000;
     setSelectedModule(moduleName);
-    
+
     setSelectedSubmodule("");
 
     setSubmodules([]);
@@ -1659,28 +1465,24 @@ useEffect(() => {
 
       if (moduleObj && moduleObj.id) {
         // Fetch submodules
-        const response = await getSubmodulesByModule(Number(moduleObj.id));
+        const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         const submods = response?.data;
         console.log("getSubmodulesByModule",submods);
-        
+
         setSubmodules(Array.isArray(submods) ? submods : []);
-        
+
         if (selectedProject && selectedRelease) {
           setTestCasesLoading(true);
 
           try {
-            const testCases = await getTestCasesByFilter({
-              projectId: parseInt(selectedProject),
-              releaseId: parseInt(selectedRelease),
-              moduleId: moduleObj.id,
-            });
+            const testCases = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
             console.log("Raw module test cases from API:", testCases);
 
           const mappedTestCases = testCases.map((tc: any) => {
               return {
                 ...tc,
-                backendId: tc.id,          
+                backendId: tc.id,
                 id: tc.id?.toString(),
                 testCaseId: tc.no || tc.testCaseId,
                 description: tc.description || "",
@@ -1691,9 +1493,9 @@ useEffect(() => {
                 subModule: tc.subModuleName || "",
                 executionStatus: tc.status || "",
                 assignedTo: tc.assignedTo || null,
-                assignedToId: tc.assignedToId || null,      
-                defectId: tc.defectNo || null,          
-                priority: tc.priorityName || null,      
+                assignedToId: tc.assignedToId || null,
+                defectId: tc.defectNo || null,
+                priority: tc.priorityName || null,
                 projectId: String(selectedProject),
                 releaseId: selectedRelease,
               };
@@ -1734,15 +1536,13 @@ useEffect(() => {
     }
   };
 
-  
-
-  const handleSubmoduleSelect = async (submoduleName: string) => {
+const handleSubmoduleSelect = async (submoduleName: string) => {
     skipEffectUntilRef.current = Date.now() + 5000;
     setSelectedSubmodule(submoduleName);
 
     setFilteredTestCases([]);
     setExecutionStatuses({});
-    
+
     const moduleObj = modules.find((m: any) => m.name === selectedModule);
 
     const submoduleObj = submodules.find(
@@ -1751,24 +1551,14 @@ useEffect(() => {
 
     if (moduleObj && moduleObj.id && submoduleObj && submoduleObj.id) {
       if (selectedProject && selectedRelease) {
-        const testCases = await getTestCasesByFilter({
-          projectId: parseInt(selectedProject),
-
-          releaseId: parseInt(selectedRelease),
-
-          moduleId: moduleObj.id,
-
-          subModuleId: submoduleObj.id,
-        });
+        const testCases = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
         console.log("Raw submodule test cases from API:", testCases);
 
-        
-
-       const mappedTestCases = testCases.map((tc: any) => {
+const mappedTestCases = testCases.map((tc: any) => {
           return {
             ...tc,
-            backendId: tc.id,             
+            backendId: tc.id,
             id: tc.id?.toString(),
             testCaseId: tc.no || tc.testCaseId,
             description: tc.description || "",
@@ -1779,9 +1569,9 @@ useEffect(() => {
             subModule: tc.subModuleName || "",
             executionStatus: tc.status,
             assignedTo: tc.assignedTo || null,
-            assignedToId: tc.assignedToId || null,      
-            defectId: tc.defectNo || null,          
-            priority: tc.priorityName || null,     
+            assignedToId: tc.assignedToId || null,
+            defectId: tc.defectNo || null,
+            priority: tc.priorityName || null,
             projectId: String(selectedProject),
             releaseId: selectedRelease,
           };
@@ -1807,13 +1597,13 @@ useEffect(() => {
   };
 
    useEffect(() => {
-    
+
      if (Date.now() < skipEffectUntilRef.current) {
     return;
     }
-      
+
     const fetchTestCases = async () => {
-      setFilteredTestCases([]); 
+      setFilteredTestCases([]);
 
       if (selectedProject && selectedRelease && selectedModule) {
         setTestCasesLoading(true);
@@ -1828,24 +1618,13 @@ useEffect(() => {
               )
             : null;
 
-          const testCases = await getTestCasesByFilter({
-            projectId: parseInt(selectedProject),
-
-            releaseId: parseInt(selectedRelease),
-
-            moduleId: moduleObj?.id,
-
-            subModuleId: submoduleObj?.id,
-          });
+          const testCases = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
           console.log("Raw test cases from API:", testCases);
 
-          
+const enhancedTestCases = testCases.map((tc: any) => {
 
-          const enhancedTestCases = testCases.map((tc: any) => {
-            
-
-            const mapBackendStatusToFrontend = (
+const mapBackendStatusToFrontend = (
               backendStatus: string,
             ): TestCase["executionStatus"] => {
               if (!backendStatus) return "not-started";
@@ -1866,9 +1645,7 @@ useEffect(() => {
                   }
             };
 
-            
-
-            const backendStatus =
+const backendStatus =
               tc.testCaseStatus ||
               tc.status ||
               tc.executionStatus ||
@@ -1906,18 +1683,13 @@ useEffect(() => {
             }
           });
 
-          
-
-          let localStorageStatuses: Record<
+let localStorageStatuses: Record<
             string,
             TestCase["executionStatus"]
           > = {};
 
           if (selectedProject && selectedRelease) {
-            const saved = getSavedExecutionStatuses(
-              selectedProject,
-              selectedRelease,
-            );
+            const saved = Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
             if (saved && Object.keys(saved).length > 0) {
               localStorageStatuses = saved as Record<
@@ -1927,9 +1699,7 @@ useEffect(() => {
             }
           }
 
-          
-
-          const mergedStatuses = {
+const mergedStatuses = {
             ...localStorageStatuses,
             ...databaseStatuses,
           };
@@ -1943,8 +1713,7 @@ useEffect(() => {
 
           setFilteredTestCases(enhancedTestCases);
 
-          
-          try {
+try {
             console.log(
               "🔴 DEBUG: Calling getDefectTestCaseCounts API with releaseId:",
               selectedRelease,
@@ -1952,7 +1721,7 @@ useEffect(() => {
 
             if (selectedRelease) {
               console.log("🔴 DEBUG: Calling getDefectTestCaseCounts API...");
-              const defectInfo = await getDefectTestCaseCounts(selectedRelease);
+              const defectInfo = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
               console.log(
                 "🔴 DEBUG: Received response from new API:",
                 defectInfo.data,
@@ -1960,7 +1729,7 @@ useEffect(() => {
 
               const testCasesWithDefectInfo = enhancedTestCases.map(
                 (tc: any) => {
-                  
+
                   const defectData = defectInfo.data?.find(
                     (d: any) => d.testCaseId === (tc.testCaseId || tc.id),
                   );
@@ -2017,18 +1786,11 @@ useEffect(() => {
 
         setDefectsLoading(true);
 
-        
-
-        const defects = await filterDefectsForTest({
-          projectId: String(selectedProject),
-          releaseId: selectedRelease ? parseInt(selectedRelease) : undefined,
-        });
+const defects = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
         setExistingDefects(Array.isArray(defects) ? defects : []);
 
-        
-
-        const defectMappings: { [key: string]: string } = {};
+const defectMappings: { [key: string]: string } = {};
 
         const defectUserAssignments: { [key: string]: string } = {};
 
@@ -2053,16 +1815,13 @@ useEffect(() => {
             assignedToName: defect.assignedToName,
           });
 
-          
-
-          if (
+if (
             !testCaseId &&
             (defect.module_name || defect.moduleName) &&
             (defect.sub_module_name || defect.subModuleName)
           ) {
-            
 
-            const matchingTestCase = filteredTestCases.find((tc: any) => {
+const matchingTestCase = filteredTestCases.find((tc: any) => {
               const tcModule = tc.module || tc.moduleName;
 
               const tcSubmodule = tc.subModule || tc.subModuleName;
@@ -2113,9 +1872,8 @@ useEffect(() => {
           }
 
           if (testCaseId) {
-            
 
-            const defectId =
+const defectId =
               defect.defectId || `DEF-${defect.id.toString().padStart(4, "0")}`;
 
             defectMappings[testCaseId] = defectId;
@@ -2135,9 +1893,7 @@ useEffect(() => {
           }
         });
 
-        
-
-        if (Object.keys(defectMappings).length > 0) {
+if (Object.keys(defectMappings).length > 0) {
           console.log("Merging defect mappings from backend:", defectMappings);
 
           setTestCaseDefectMap((prev: any) => {
@@ -2154,9 +1910,7 @@ useEffect(() => {
           });
         }
 
-        
-
-        if (Object.keys(defectUserAssignments).length > 0) {
+if (Object.keys(defectUserAssignments).length > 0) {
           console.log(
             "Merging defect assignments from backend:",
             defectUserAssignments,
@@ -2171,9 +1925,7 @@ useEffect(() => {
           });
         }
 
-        
-
-        if (showToast) {
+if (showToast) {
           setToast({
             isOpen: true,
 
@@ -2200,9 +1952,7 @@ useEffect(() => {
     }
   };
 
-  
-
-  const handleExecutionStatusChange = (
+const handleExecutionStatusChange = (
     testCaseId: string,
 
     status: TestCase["executionStatus"],
@@ -2211,26 +1961,15 @@ useEffect(() => {
       const updated = { ...prev, [testCaseId]: status };
 
       if (selectedProject && selectedRelease) {
-        
 
-        persistExecutionStatus(
-          selectedProject,
-
-          selectedRelease,
-
-          testCaseId,
-
-          status as ExecutionStatus,
-        );
+Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       }
 
       return updated;
     });
   };
 
-  
-
-  const getDefaultPriorityId = (): number => {
+const getDefaultPriorityId = (): number => {
     const medium = priorities.find(
       (p) => (p.name || "").toLowerCase() === "medium",
     );
@@ -2247,7 +1986,7 @@ useEffect(() => {
   };
 
   const getReleaseTestCaseId = (tc: any): string | number => {
-    
+
     if (tc && tc.backendId != null) return tc.backendId;
     return tc?.releaseTestCaseId || tc?.ReleaseTestCaseId;
   };
@@ -2265,7 +2004,7 @@ useEffect(() => {
     if (status !== "passed" && status !== "failed") {
       console.log("Status not supported by API:", status);
 
-      return; 
+      return;
     }
 
     try {
@@ -2307,7 +2046,7 @@ useEffect(() => {
 
       console.log("API payload:", payload);
 
-      await updateReleaseTestCaseStatus(releaseTestCaseId, payload);
+      await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       console.log("Status update successful for:", releaseTestCaseId);
 
@@ -2337,18 +2076,15 @@ useEffect(() => {
     }
   };
 
-  
-
-  const renderColoredSpan = (
+const renderColoredSpan = (
     text: string | undefined | null,
     colorResult: string | React.CSSProperties,
   ) => {
     const displayText = text || "-";
 
     if (typeof colorResult === "string") {
-      
 
-      return (
+return (
         <span
           className={`px-2 py-1 rounded-full text-xs font-medium ${colorResult}`}
         >
@@ -2356,9 +2092,8 @@ useEffect(() => {
         </span>
       );
     } else {
-      
 
-      return (
+return (
         <span
           className="px-2 py-1 rounded-full text-xs font-medium"
           style={colorResult}
@@ -2377,18 +2112,15 @@ useEffect(() => {
     );
 
     if (severity && severity.color) {
-      
 
-      const hexColor = severity.color.startsWith("#")
+const hexColor = severity.color.startsWith("#")
         ? severity.color
         : `#${severity.color}`;
 
       return { backgroundColor: hexColor, color: "white" };
     }
 
-    
-
-    switch (severityName.toLowerCase()) {
+switch (severityName.toLowerCase()) {
       case "critical":
         return "bg-red-100 text-red-800";
 
@@ -2437,9 +2169,7 @@ useEffect(() => {
     setIsViewTestCaseModalOpen(true);
   };
 
-  
-
-  const getNextDefectId = () => {
+const getNextDefectId = () => {
     const projectDefects = defects.filter(
       (d) => d.projectId === selectedProject,
     );
@@ -2542,393 +2272,7 @@ useEffect(() => {
   //       let item = array.find(
   //         (item) =>
   //           item[nameField] === name || item[`${nameField}Name`] === name,
-  
 
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-  
-
-  
-  
-
-  
-  
-
-  
-
-  
-
-  
-
-  
-  
-
-  
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-  
-  
-  
-
-  
-
-  
-
-  
-  
-  
-  
-
-  
-  
-  
-  
-
-  
-
-  
-  
-  
-  
-  
-
-  
-
-  
-
-  
-  
-  
-
-  
-  
-  
-
-  
-  
-
-  
-
-  
-  
-
-  
-
-  
-  
-
-  
-
-  
-
-  
-
-  
-  
-
-  
-
-  
-
-  
-
-  
-  
-
-  
-  
-
-  
-
-  
-
-  
-  
-
-  
-
-  
-
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-
-  
-
-  
-  
-
-  
-  
-  
-  
-  
-
-  
-
-  
-
-  
-
-  
-  
-
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-
-  
-
-  
-  
-  
-
-  
-
-  
-
-  
-  
-
-  
-  
-  
-
-  
-  
-
-  
-
-  
-  
-  
-
-  
-  
-
-  
-
-  
-  
-  
-
-  
-
-  
-
-  
-  
-  
-  
-  
-
-  
-  
-
-  
-  
-
-  
-
-  
-  
-  
-
-  
-
-  
-
-  
-  
-  
-  
-
-  
-
-  
-
-  
-
-  
-  
-  
-  
-  
-  
-
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-
-  
-
-  
-
-  
-  
-
-  
-
-  
-  
-  
-
-  
-
-  
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-  
-  
-  
-  
-
-  
-
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-
-  
-  
-
-  
-
-  
-  
-  
-  
-  
-  
 const handleDefectFormSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
   setDefectSubmitting(true);
@@ -2937,8 +2281,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
     const tc = pendingStatusUpdate?.testCase;
     if (!tc) throw new Error("No test case selected.");
 
-    
-    const priorityObj = priorities.find(
+const priorityObj = priorities.find(
       (p: any) =>
         (p.priority || p.name || "").toLowerCase() ===
         defectFormData.priority.toLowerCase()
@@ -2972,11 +2315,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
       formData.append("attachmentFile", attachmentFile);
     }
 
-    const response = await updateReleaseTestCaseStatusWithImage(
-      releaseId,
-      releaseTestCaseId,
-      formData
-    );
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
     console.log("Status update response:", response);
 
@@ -3000,12 +2339,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
 
     setExecutionStatuses((prev) => ({ ...prev, [tc.id]: "failed" }));
     if (selectedProject && selectedRelease) {
-      persistExecutionStatus(
-        selectedProject,
-        selectedRelease,
-        tc.id,
-        "failed" as ExecutionStatus
-      );
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
     }
 
     if (defectNo) {
@@ -3040,8 +2374,8 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
       assignedTo: 0,
       reportedBy: "",
       rejectionComment: "",
-      attachment: "",        
-      attachmentFile: null, 
+      attachment: "",
+      attachmentFile: null,
     });
 
   } catch (error: any) {
@@ -3057,7 +2391,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
 };
 
   const handleFailClick = async (testCase: any) => {
-  
+
   const existingDefectId = testCaseDefectMap[testCase.id];
   let existingDefect = null;
 
@@ -3068,12 +2402,10 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
     console.log("Found existing defect for test case:", testCase.id, existingDefect);
   }
 
-  
-  setIsEditingDefect(!!existingDefect);
+setIsEditingDefect(!!existingDefect);
   setEditingDefect(existingDefect);
 
-  
-  const mapTestCaseTypeToDefectType = (testCaseType: string) => {
+const mapTestCaseTypeToDefectType = (testCaseType: string) => {
     if (defectTypes.length > 0) {
       const testCaseTypeLower = (testCaseType || "").toLowerCase();
       let defectType = defectTypes.find((dt) =>
@@ -3184,7 +2516,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
       projectId: String(selectedProject) || "",
       releaseId: selectedRelease || "",
       testCaseId: testCase.id,
-      assignedTo: 0, 
+      assignedTo: 0,
       reportedBy: "",
       rejectionComment: "",
       attachment:"",
@@ -3198,8 +2530,8 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
     setDefectAllocatedUsersLoading(true);
     try {
       const [subModuleDevRes, projectDevsRaw] = await Promise.all([
-        getAllSubmoduleAllocatedDevBySubmoduleId(Number(subModuleId)).catch(() => ({ data: [] })),
-        getDevelopersWithRolesByProjectId(selectedProject).catch(() => []),
+        Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).catch(() => ({ data: [] })),
+        Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).catch(() => []),
       ]);
 
       const assignedEmployeeIds = new Set(
@@ -3234,18 +2566,14 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
   setDefectModalOpen(testCase.id);
 };
 
-  
-
-  if (selectedRelease) {
+if (selectedRelease) {
     const currentRelease =
       releases && releases.find((r) => r.id === selectedRelease);
 
     const currentProject =
       projects && projects.find((p) => p.id === selectedProject);
 
-    
-
-    const allocatedIds = allocatedTestCasesMap[selectedRelease || ""] || [];
+const allocatedIds = allocatedTestCasesMap[selectedRelease || ""] || [];
 
     let allocatedTestCases = effectiveTestCases.filter((tc: any) =>
       allocatedIds.includes(tc.id),
@@ -3417,7 +2745,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                   ) : submodulesToShow.length > 0 ? (
                     submodulesToShow.map((submodule: any) => {
                       console.log("submodulesToShow",submodule);
-                      
+
                       const submoduleTestCaseCount =
                         submoduleTestCaseCounts[
                           submodule.name
@@ -3583,9 +2911,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                             fallbackDefect.assignedToName
                           : undefined;
 
-                      
-
-                      if (isFailed) {
+if (isFailed) {
                         console.log(
                           `Debug for failed test case ${testCase.id}:`,
                           {
@@ -3694,21 +3020,15 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                                     }
                                     setPreviousStatusBeforeFail(null);
 
-                                    
-                                    setExecutionStatuses((prev) => ({ ...prev, [testCase.id]: "passed" }));
+setExecutionStatuses((prev) => ({ ...prev, [testCase.id]: "passed" }));
                                     if (selectedProject && selectedRelease) {
-                                      persistExecutionStatus(selectedProject, selectedRelease, testCase.id, "passed" as ExecutionStatus);
+                                      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                                     }
                                     setDefectModalOpen(null);
 
-                                    
-                                    try {
+try {
                                       const releaseTestCaseId = testCase.backendId || Number(testCase.id);
-                                      await updateReleaseTestCaseStatus(
-                                        Number(selectedRelease),
-                                        releaseTestCaseId,
-                                        { status: "PASSED" }
-                                      );
+                                      await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                                       setToast({ isOpen: true, message: "Test case passed!", type: "success" });
                                     } catch (e: any) {
                                       setToast({ isOpen: true, message: e?.response?.data?.message || "Failed to update status", type: "error" });
@@ -3744,9 +3064,8 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                                     return;
                                   }
                                   if (!isFailed) {
-                                    
 
-                                    const currentStatus = status;
+const currentStatus = status;
 
                                     console.log(
                                       "Storing previous status before fail:",
@@ -3769,15 +3088,10 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                                       previousStatus: currentStatus,
                                     });
 
-                                    
-
-                                    
-
-                                    handleFailClick(testCase);
+handleFailClick(testCase);
                                   } else {
-                                    
 
-                                    handleFailClick(testCase);
+handleFailClick(testCase);
                                   }
                                 }}
                                 disabled={isFailed}
@@ -3789,7 +3103,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {(() => {
-                              
+
                               const defectIdToShow = testCase.defectId || computedDefectId;
                               const defectData = existingDefects.find(
                                   (d: any) => d.defectNo === defectIdToShow || String(d.id) === String(defectIdToShow));
@@ -3801,7 +3115,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                                      if (defectData?.id) {
                                       navigate(`/projects/${selectedProject}/defects?view=${defectData.id}`);
                                     } else {
-                                      
+
                                       navigate(`/projects/${selectedProject}/defects?view=${defectIdToShow}`);
                                     }
                                   }}
@@ -3848,7 +3162,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
             setIsViewStepsModalOpen(false);
 
             setViewingTestCase(null);
-            
+
           }}
           title={`Test Steps - ${viewingTestCase?.no ? formatTestCaseId(viewingTestCase.no) : "N/A"}`}
         >
@@ -3974,9 +3288,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
             setDefectAllocatedUsers([]);
             setDefectAllocatedUsersLoading(false);
 
-            
-
-            if (previousStatusBeforeFail) {
+if (previousStatusBeforeFail) {
               console.log(
                 "Modal close - Reverting status from failed to:",
                 previousStatusBeforeFail.previousStatus,
@@ -3989,30 +3301,16 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                   previousStatusBeforeFail.previousStatus,
               }));
 
-              
-
-              if (selectedProject && selectedRelease) {
-                persistExecutionStatus(
-                  selectedProject,
-
-                  selectedRelease,
-
-                  previousStatusBeforeFail.testCaseId,
-
-                  previousStatusBeforeFail.previousStatus as ExecutionStatus,
-                );
+if (selectedProject && selectedRelease) {
+                Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
               }
 
-              
-
-              setPreviousStatusBeforeFail(null);
+setPreviousStatusBeforeFail(null);
             }
 
             setDefectModalOpen(null);
 
-            
-
-            console.log("Clearing pending status update - modal closed");
+console.log("Clearing pending status update - modal closed");
 
             setPendingStatusUpdate(null);
 
@@ -4044,7 +3342,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
               reportedBy: "",
 
               rejectionComment: "",
-              attachment: "",         
+              attachment: "",
               attachmentFile: null
             });
           }}
@@ -4221,9 +3519,8 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                 type="button"
                 variant="secondary"
                 onClick={() => {
-                  
 
-                  console.log(
+console.log(
                     "Cancel button clicked. Previous status data:",
                     previousStatusBeforeFail,
                   );
@@ -4246,38 +3543,22 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                         previousStatusBeforeFail.previousStatus,
                     }));
 
-                    
-
-                    if (selectedProject && selectedRelease) {
-                      persistExecutionStatus(
-                        selectedProject,
-
-                        selectedRelease,
-
-                        previousStatusBeforeFail.testCaseId,
-
-                        previousStatusBeforeFail.previousStatus as ExecutionStatus,
-                      );
+if (selectedProject && selectedRelease) {
+                      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                     }
 
-                    
-
-                    setPreviousStatusBeforeFail(null);
+setPreviousStatusBeforeFail(null);
                   }
 
                   setDefectModalOpen(null);
 
-                  
-
-                  console.log(
+console.log(
                     "Clearing pending status update - cancel clicked",
                   );
 
                   setPendingStatusUpdate(null);
 
-                  
-
-                  setIsEditingDefect(false);
+setIsEditingDefect(false);
 
                   setEditingDefect(null);
 
@@ -4339,9 +3620,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
     );
   }
 
-  
-
-  return (
+return (
     <div className="max-w-6xl mx-auto">
       {}
 
@@ -4412,9 +3691,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
 
                 const isActive = release.status === "Active" || release.status === "ACTIVE" || release.status === true;
 
-                
-
-                console.log("Release data:", {
+console.log("Release data:", {
                   releaseId: release.releaseId,
 
                   id: release.id,
@@ -4439,9 +3716,8 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                         : "cursor-default border-gray-200"
                     }`}
                     onClick={() => {
-                      
 
-                      if (isActive) {
+if (isActive) {
                         handleReleaseSelect(release.id || release.releaseId);
                       }
                     }}
@@ -4530,7 +3806,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
 
                       {}
 
-                      {can.release.statusUpdate && 
+                      {can.release.statusUpdate &&
                       <div className="flex gap-2 mt-4">
                         <button
                           type="button"
@@ -4566,10 +3842,10 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                             }
 
                            try {
-                              await updateReleaseStatus(parseInt(release.id || release.releaseId), "ACTIVE");
+                              await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                               setReleaseLoading(true);
 
-                              const res = await projectReleaseCardView(selectedProject);
+                              const res = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                               if (res.status === "Success" || res.statusCode === "200") {
                                 const releaseList = res.data || [];
                                 const filtered = releaseList.filter(
@@ -4585,7 +3861,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                                   .map(Number);
 
                                 if (releaseIds.length > 0) {
-                                  const countsRes = await getReleaseTestCaseCountsLoad(releaseIds);
+                                  const countsRes = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                                   if (countsRes.status === "Success" || countsRes.statusCode === 200) {
                                     const countsMap: { [key: string]: number } = {};
                                     (countsRes.data || []).forEach((item: any) => {
@@ -4632,13 +3908,11 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                           onClick={async (e) => {
                             e.stopPropagation();
 
-                            
-
-                             try {
-                              await updateReleaseStatus(parseInt(release.id || release.releaseId), "HOLD");
+try {
+                              await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                               setReleaseLoading(true);
 
-                              const res = await projectReleaseCardView(selectedProject);
+                              const res = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                               if (res.status === "Success" || res.statusCode === "200") {
                                 const releaseList = res.data || [];
                                 const filtered = releaseList.filter(
@@ -4654,7 +3928,7 @@ const handleDefectFormSubmit = async (e: React.FormEvent) => {
                                   .map(Number);
 
                                 if (releaseIds.length > 0) {
-                                  const countsRes = await getReleaseTestCaseCountsLoad(releaseIds);
+                                  const countsRes = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
                                   if (countsRes.status === "Success" || countsRes.statusCode === 200) {
                                     const countsMap: { [key: string]: number } = {};
                                     (countsRes.data || []).forEach((item: any) => {

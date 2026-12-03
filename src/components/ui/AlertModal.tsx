@@ -4,7 +4,7 @@ interface AlertModalProps {
   isOpen: boolean;
   message: string;
   onClose: () => void;
-  title?: string; 
+  title?: string;
 }
 
 const AlertModal: React.FC<AlertModalProps> = ({ isOpen, message, onClose }) => {
@@ -16,12 +16,12 @@ const AlertModal: React.FC<AlertModalProps> = ({ isOpen, message, onClose }) => 
         className="mt-8 bg-[#444] text-white rounded-lg shadow-2xl min-w-[400px] max-w-[95vw]"
         style={{ boxShadow: '0 8px 24px rgba(0,0,0,0.25)' }}
       >
-        {/* Removed the title section */}
+
         <div className="px-6 pb-4 pt-5 text-base text-white">
            {lines.map((line, index) => (
-            <div 
-              key={index} 
-              style={{ 
+            <div
+              key={index}
+              style={{
                 marginBottom: index < lines.length - 1 ? '6px' : '0',
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word'

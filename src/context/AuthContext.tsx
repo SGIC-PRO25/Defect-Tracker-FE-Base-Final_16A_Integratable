@@ -28,7 +28,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     } catch {
       console.error('Failed to initialize auth:');
-      
+
     }
     return null;
   });
@@ -75,7 +75,7 @@ const login = async (email: string, password: string): Promise<boolean> => {
 
     return false;
   } catch (error: any) {
-    
+
     throw new Error(error.message || 'Login failed. Please try again.');
   }
 };

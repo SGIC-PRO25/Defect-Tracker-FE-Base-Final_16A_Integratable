@@ -4,7 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Lock, User, Eye, EyeOff } from 'lucide-react';
-import { testAuthHeader } from '../api/importTestCase';
 
 export const Login: React.FC = () => {
   const [username, setUsername] = useState('');
@@ -18,7 +17,7 @@ export const Login: React.FC = () => {
   useEffect(() => {
   localStorage.removeItem("selectedProjectId");
 }, []);
-  // Redirect if user is already logged in
+
   useEffect(() => {
     if (user) {
       navigate('/dashboard', { replace: true });
@@ -38,7 +37,7 @@ export const Login: React.FC = () => {
 
       if (success) {
         console.log('Login: Success! Redirecting to dashboard...');
-        // Small delay to ensure state is updated
+
         setTimeout(() => {
          navigate(
   sessionStorage.getItem("redirectUrl") || "/dashboard",
@@ -59,9 +58,7 @@ sessionStorage.removeItem("redirectUrl");
     }
   };
 
-
-
-  return (
+return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center px-4">
       <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-8">
         <div className="text-center mb-8">
@@ -131,7 +128,7 @@ sessionStorage.removeItem("redirectUrl");
           {user && (
             <Button
               type="button"
-              onClick={testAuthHeader}
+              onClick={undefined}
               className="w-full mt-2 bg-green-500 hover:bg-green-600"
             >
               Test Authorization Header

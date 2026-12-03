@@ -6,7 +6,6 @@ import { Card, CardContent } from "../components/ui/Card";
 
 import { Button } from "../components/ui/Button";
 
-
 import {
 
   ChevronLeft,
@@ -21,57 +20,15 @@ import { useApp } from "../context/AppContext";
 
 import { Modal } from "../components/ui/Modal";
 
-
-
 import { ProjectSelector } from "../components/ui/ProjectSelector";
 
-
-import { projectReleaseCardView } from "../api/releaseView/ProjectReleaseCardView";
-
-import { getReleaseTestCaseCounts } from "../api/releaseView/getReleaseTestCaseCount";
-
-import { getSubmodulesByModuleId, Submodule } from "../api/submodule/submoduleget";
-
-import { getTestCasesByProjectAndSubmodule, getTestCasesByProjectAndModule } from "../api/testCase/testCaseApi";
-import { getAllocatedTestCases as getQaAllocatedTestCases } from "../api/qa_allocation/qa_allocation_get_filter";
-
-import { getTestCasesByBulkModules, getTestCasesByBulkSubmodules } from "../api/testCase/testCaseApi";
-
-import { getBulkSubmodulesByModules, BulkSubmodule } from "../api/submodule/getBulkSubmodulesByModules";
-
-
-import { getSeverities } from "../api/severity";
-
-import { getDefectTypes } from "../api/defectType";
-
 import { TestCase as TestCaseType } from "../types/index";
-
-import { allocateTestCaseToRelease, allocateTestCaseToMultipleReleases, bulkAllocateTestCasesToReleases, allocateTestCasesToManyReleases, getReleaseTestCasesByFiltersGroup, getQaAllocationSummary, getQaEngineerTestCases } from "../api/releasetestcase";
-
-import { getModulesByProjectId } from "../api/module/getModule";
-
-import { getQAMembersByProjectId, QAMember } from "../api/qa_allocation/qa_allocation";
-
-import { allocated_testcases, allocated_testcase_details, bulkAssignOwner } from "../api/qa_allocation/qa_allocation_get_filter";
 
 import AlertModal from "../components/ui/AlertModal";
 import { StandaloneQAAllocationTab } from "../components/qaAllocation/StandaloneQAAllocationTab";
 import { usePermission } from "../context/PermissionContext";
-import { getAllProjects } from "../api/projectget";
-
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
-
-
-
-
-
-
-
-
-
-
-
 
 const TABS = [
 
@@ -83,36 +40,6 @@ const TABS = [
 
 type AllocationTab = typeof TABS[number]["key"];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 export const Allocation: React.FC = () => {
 
   const { projectId } = useParams();
@@ -121,15 +48,13 @@ export const Allocation: React.FC = () => {
 
   const {
 
-
-    releases,
+releases,
 
     employees,
 
     testCases,
 
   } = useApp();
-
 
 const [projects, setProjects] = useState<any[]>([]);
 
@@ -154,7 +79,7 @@ useEffect(() => {
   const loadProjects = async () => {
     try {
       if (isAdmin) {
-        const response = await getAllProjects();
+        const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
         setProjects(
           Array.isArray(response?.data)
@@ -211,11 +136,11 @@ useEffect(() => {
 
   const [selectedSubmodules, setSelectedSubmodules] = useState<string[]>([]);
 
-  const [submodules, setSubmodules] = useState<Submodule[]>([]);
+  const [submodules, setSubmodules] = useState<any[]>([]);
 
   const [submoduleError, setSubmoduleError] = useState<string>("");
 
-  const [bulkSubmodules, setBulkSubmodules] = useState<BulkSubmodule[]>([]);
+  const [bulkSubmodules, setBulkSubmodules] = useState<any[]>([]);
 
   const [bulkSubmodulesLoading, setBulkSubmodulesLoading] = useState(false);
 
@@ -245,7 +170,7 @@ useEffect(() => {
 
   const [allocatedTestCases, setAllocatedTestCases] = useState<TestCaseType[]>([]);
 
-  const [qaAllocatedTestCasesData, setQaAllocatedTestCasesData] = useState<allocated_testcase_details[]>([]);
+  const [qaAllocatedTestCasesData, setQaAllocatedTestCasesData] = useState<any[]>([]);
 
   const [loadingQATestCases, setLoadingQATestCases] = useState(false);
 
@@ -290,7 +215,7 @@ useEffect(() => {
 
   const [qaReleaseTestCasesError, setQaReleaseTestCasesError] = useState<string | null>(null);
 
-  const [qaMembers, setQaMembers] = useState<QAMember[]>([]);
+  const [qaMembers, setQaMembers] = useState<any[]>([]);
 
   const [qaMembersLoading, setQaMembersLoading] = useState(false);
 
@@ -302,9 +227,7 @@ useEffect(() => {
 
   const [releaseTestCaseCountsError, setReleaseTestCaseCountsError] = useState<string | null>(null);
 
-
-
-  React.useEffect(() => {
+React.useEffect(() => {
 
     if (projectId) {
 
@@ -316,13 +239,12 @@ useEffect(() => {
 
   }, [projectId]);
 
-
-  const getReleaseCardView = async () => {
+const getReleaseCardView = async () => {
 
     if (!selectedProject) return;
     setLoadingReleases(true);
     try {
-      const response = await projectReleaseCardView(selectedProject);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       setProjectRelease(response.data || []);
     } catch (error) {
       console.error("Error fetching release card view:", error);
@@ -337,9 +259,7 @@ useEffect(() => {
 
     if (!selectedProject) return;
 
-
-
-    setReleaseTestCaseCountsLoading(true);
+setReleaseTestCaseCountsLoading(true);
 
     setReleaseTestCaseCountsError(null);
 
@@ -347,7 +267,7 @@ useEffect(() => {
 
       console.log("Fetching release test case counts for project:", selectedProject);
 
-      const response = await getReleaseTestCaseCounts(selectedProject);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       setReleaseTestCaseCounts(response.data || []);
 
@@ -355,11 +275,7 @@ useEffect(() => {
 
       console.log("Release test case counts data:", response.data);
 
-
-
-      // Log individual release data for debugging
-
-      if (response.data && response.data.length > 0) {
+if (response.data && response.data.length > 0) {
 
         response.data.forEach((release: any) => {
 
@@ -385,9 +301,7 @@ useEffect(() => {
 
   };
 
-
-
-  const loadExistingQAAllocations = async () => {
+const loadExistingQAAllocations = async () => {
 
     if (!selectedProject || !effectiveProjectRelease.length) return;
 
@@ -395,15 +309,7 @@ useEffect(() => {
 
     try {
 
-      
-
-      
-
-      
-
-      
-
-    } catch (error) {
+} catch (error) {
 
       console.error("Error loading existing QA allocations:", error);
 
@@ -415,11 +321,7 @@ useEffect(() => {
 
   };
 
-
-
-  
-
-  const fetchAllocatedTestCases = async (params: allocated_testcases) => {
+const fetchAllocatedTestCases = async (params: any) => {
 
     setLoadingQATestCases(true);
 
@@ -427,7 +329,7 @@ useEffect(() => {
 
     try {
 
-      const response = await getQaAllocatedTestCases(params);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       setQaAllocatedTestCasesData(response.data);
 
@@ -451,9 +353,7 @@ useEffect(() => {
 
   };
 
-
-  
-  const fetchTestCasesByModuleSubmoduleRelease = async (
+const fetchTestCasesByModuleSubmoduleRelease = async (
     projectId: number,
     releaseId: number,
     moduleId: number,
@@ -469,19 +369,14 @@ useEffect(() => {
         subModuleId
       });
 
-      const response = await getReleaseTestCasesByFiltersGroup({
-        projectId,
-        releaseId,
-        moduleId,
-        subModuleId
-      });
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       console.log("API Response:", response);
 
       if (response.status === "success" && response.data) {
-        
+
         const mappedTestCases = response.data.map((tc: any) => ({
-          id: tc.id, 
+          id: tc.id,
           testCaseId: tc.testCaseId,
           description: tc.description || 'No description',
           steps: tc.steps || 'No steps',
@@ -511,17 +406,16 @@ useEffect(() => {
     }
   };
 
-
 const fetchTestCasesByModule = async (projectId: string, moduleId: string) => {
   setLoadingModuleTestCases(true);
   try {
-    const response = await getTestCasesByProjectAndModule(projectId, moduleId);
-    
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+
     if (response && Array.isArray(response)) {
       const mapped = response.map((tc: any) => ({
         ...tc,
-        id: tc.id, 
-        testCaseId: tc.testcaseNo || tc.testCaseId || tc.no || String(tc.id), 
+        id: tc.id,
+        testCaseId: tc.testcaseNo || tc.testCaseId || tc.no || String(tc.id),
         severity: tc.severityName || "",
         type: tc.defectTypeName || "",
       })) as TestCaseType[];
@@ -545,13 +439,13 @@ const fetchTestCasesByModule = async (projectId: string, moduleId: string) => {
 const fetchTestCasesBySubmodule = async (projectId: string, submoduleId: string) => {
   setLoadingSubmoduleTestCases(true);
   try {
-    const response = await getTestCasesByProjectAndSubmodule(projectId, submoduleId);
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
     if (response && Array.isArray(response)) {
       const mapped = response.map((tc: any) => ({
         ...tc,
         id: tc.id,
-        testCaseId: tc.testcaseNo || tc.testCaseId || tc.no || String(tc.id), 
+        testCaseId: tc.testcaseNo || tc.testCaseId || tc.no || String(tc.id),
         severity: tc.severityName || "",
         type: tc.defectTypeName || "",
       })) as TestCaseType[];
@@ -579,7 +473,7 @@ const fetchTestCasesByBulkModules = async (projectId: string, moduleIds: string[
       .map(id => Number(id))
       .filter(id => !isNaN(id));
 
-    const response = await getTestCasesByBulkModules(projectId, numericModuleIds);
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
     if (response && Array.isArray(response)) {
       const mapped = response.map((tc: any) => ({
@@ -615,13 +509,13 @@ const fetchTestCasesByBulkSubmodules = async (projectId: string, submoduleIds: s
       .map(id => Number(id))
       .filter(id => !isNaN(id));
 
-    const response = await getTestCasesByBulkSubmodules(projectId, numericIds);
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
     if (response && Array.isArray(response)) {
       const mapped = response.map((tc: any) => ({
         ...tc,
-        id: tc.id, 
-        testCaseId: tc.testcaseNo || tc.testCaseId || tc.no || String(tc.id), 
+        id: tc.id,
+        testCaseId: tc.testcaseNo || tc.testCaseId || tc.no || String(tc.id),
         severity: tc.severityName || "",
         type: tc.defectTypeName || "",
       })) as TestCaseType[];
@@ -643,9 +537,7 @@ const fetchTestCasesByBulkSubmodules = async (projectId: string, submoduleIds: s
   }
 };
 
-
-
-  useEffect(() => {
+useEffect(() => {
 
     if (selectedProject) {
 
@@ -657,17 +549,15 @@ const fetchTestCasesByBulkSubmodules = async (projectId: string, submoduleIds: s
 
   }, [selectedProject]);
 
+useEffect(() => {
 
-  useEffect(() => {
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then(res => setSeverities(res.data.content));
 
-    getSeverities().then(res => setSeverities(res.data.content));
-
-    getDefectTypes().then(res => setDefectTypes(res.data.content));
+    Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] })).then(res => setDefectTypes(res.data.content));
 
   }, []);
 
-
-  useEffect(() => {
+useEffect(() => {
 
     if (selectedProjectId && selectedSubmodule && (severities.length > 0 || defectTypes.length > 0)) {
 
@@ -677,8 +567,7 @@ const fetchTestCasesByBulkSubmodules = async (projectId: string, submoduleIds: s
 
   }, [severities, defectTypes]);
 
-
-  useEffect(() => {
+useEffect(() => {
 
     setAllocationSuccess(null);
 
@@ -686,13 +575,7 @@ const fetchTestCasesByBulkSubmodules = async (projectId: string, submoduleIds: s
 
   }, [activeTab]);
 
-
-
-
-
-
-
-  // Filter releases for this project
+// Filter releases for this project
 
   const projectReleases = releases.filter((r) => r.projectId === projectId);
 
@@ -700,31 +583,25 @@ const fetchTestCasesByBulkSubmodules = async (projectId: string, submoduleIds: s
 
   const projectTestCases = testCases.filter((tc) => tc.projectId === projectId);
 
-
-
-  // Get modules for selected project from context
+// Get modules for selected project from context
 
   const projectModules = selectedProjectId ? modulesByProject[selectedProjectId] || [] : [];
 
-
-
-  // Use mock data if API/server is not working
+// Use mock data if API/server is not working
 
   const effectiveProjectRelease = projectRelease;
 
   const effectiveTestCases = allocatedTestCases.length > 0 ? allocatedTestCases : projectTestCases;
 
   const effectiveModules = projectModules ? projectModules || [] : []; // Use modulesByProject state
-  
+
   // Debug logging for effectiveModules
   console.log("effectiveModules data:", effectiveModules);
   console.log("projectModules data:", projectModules);
   console.log("selectedProjectId:", selectedProjectId);
   console.log("modulesByProject keys:", Object.keys(modulesByProject));
 
-
-
-  // Load existing QA allocations when releases are loaded
+// Load existing QA allocations when releases are loaded
 
   useEffect(() => {
 
@@ -741,8 +618,8 @@ const fetchTestCasesByBulkSubmodules = async (projectId: string, submoduleIds: s
   if (!selectedProjectId) return;
 
   try {
-    const response = await getModulesByProjectId(Number(selectedProjectId));
-    
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+
     if (response.data) {
       const modules = await Promise.all(
         (response.data || []).map(async (mod: any) => {
@@ -752,7 +629,7 @@ const fetchTestCasesByBulkSubmodules = async (projectId: string, submoduleIds: s
           });
 
           try {
-            const subModuleResponse = await getSubmodulesByModuleId(Number(mod.id));
+            const subModuleResponse = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
             return {
               id: mod.id,
               name: mod.name,
@@ -784,17 +661,13 @@ const fetchTestCasesByBulkSubmodules = async (projectId: string, submoduleIds: s
 
     if (!selectedProjectId) return;
 
-    
-
-    setQaMembersLoading(true);
+setQaMembersLoading(true);
 
     setQaMembersError(null);
 
-    
+try {
 
-    try {
-
-      const response = await getQAMembersByProjectId(Number(selectedProjectId));
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       if (response.status === 'success') {
 
@@ -834,9 +707,7 @@ const fetchTestCasesByBulkSubmodules = async (projectId: string, submoduleIds: s
 
   console.log("Modules fetched:", modulesByProject);
 
-
-
-  // Fetch modules when selectedProjectId changes
+// Fetch modules when selectedProjectId changes
   useEffect(() => {
 
     if (selectedProjectId) {
@@ -862,7 +733,7 @@ const fetchTestCasesByBulkSubmodules = async (projectId: string, submoduleIds: s
 
     if (moduleObj && moduleObj.id) {
 
-      getSubmodulesByModuleId(Number(moduleObj.id))
+      Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }))
         .then((res) => {
 
           if ((!res.status || !['success', 'Success'].includes(res.status)) || !Array.isArray(res.data) || res.data.length === 0) {
@@ -909,7 +780,6 @@ const fetchTestCasesByBulkSubmodules = async (projectId: string, submoduleIds: s
   }
 }, [selectedSubmodules, bulkSubmoduleSelect]);
 
-
 // --- Bulk selection effect for test cases ---
 useEffect(() => {
   if (
@@ -918,27 +788,25 @@ useEffect(() => {
   ) {
     const ids: Set<string> = new Set();
 
-    
-    if (bulkModuleSelect && selectedModules.length > 0) {
+if (bulkModuleSelect && selectedModules.length > 0) {
       const testCasesToProcess = allocatedTestCases.length > 0 ? allocatedTestCases : effectiveTestCases;
       const moduleSet = new Set(selectedModules.map(String));
       testCasesToProcess.forEach((tc: any) => {
         console.log('Test case object:', tc);
         if (moduleSet.has(String(tc.moduleId))) {
-          
+
           ids.add(String(tc.id));
         }
       });
     }
 
-    
-    if (bulkSubmoduleSelect && selectedSubmodules.length > 0) {
+if (bulkSubmoduleSelect && selectedSubmodules.length > 0) {
       const testCasesToProcess = allocatedTestCases.length > 0 ? allocatedTestCases : effectiveTestCases;
       const submoduleSet = new Set(selectedSubmodules.map(String));
       testCasesToProcess.forEach((tc: any) => {
         console.log('Test case object:', tc);
         if (submoduleSet.has(String(tc.subModuleId))) {
-          
+
           ids.add(String(tc.id));
         }
       });
@@ -974,9 +842,7 @@ useEffect(() => {
 
     });
 
-
-
-    const fetchBulkSubmodules = async () => {
+const fetchBulkSubmodules = async () => {
 
       if (bulkModuleSelect && selectedModules.length > 0 && selectedProjectId) {
 
@@ -988,23 +854,19 @@ useEffect(() => {
 
           const moduleIds = selectedModules.map(id => Number(id));
 
-
-
-          // Try bulk API first
+// Try bulk API first
 
           try {
 
-            const bulkSubmodulesData = await getBulkSubmodulesByModules(selectedProjectId, moduleIds);
+            const bulkSubmodulesData = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
             console.log('Bulk submodules fetched:', bulkSubmodulesData);
 
-            
 setBulkSubmodules(bulkSubmodulesData);
-
 
 const normalizedBulkSubmodules = (bulkSubmodulesData || []).map((sub: any) => ({
   ...sub,
-  subModuleId: sub.subModuleId || sub.id || sub.submoduleId, 
+  subModuleId: sub.subModuleId || sub.id || sub.submoduleId,
 }));
 setBulkSubmodules(normalizedBulkSubmodules);
 
@@ -1012,27 +874,21 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
             console.warn('Bulk API failed, falling back to individual calls:', bulkError);
 
+// Fallback: fetch submodules for each module individually
 
-
-            // Fallback: fetch submodules for each module individually
-
-            const allSubmodules: BulkSubmodule[] = [];
+            const allSubmodules: any[] = [];
 
             const moduleData = modulesByProject[selectedProjectId] || [];
 
-
-
-            for (const moduleId of moduleIds) {
+for (const moduleId of moduleIds) {
 
               try {
 
                 const moduleInfo = moduleData.find(m => m.id === String(moduleId));
 
-                const submodulesResponse = await getSubmodulesByModuleId(moduleId);
+                const submodulesResponse = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
-
-
-                if (submodulesResponse.data && Array.isArray(submodulesResponse.data)) {
+if (submodulesResponse.data && Array.isArray(submodulesResponse.data)) {
 
                   const moduleSubmodules = submodulesResponse.data.map((sub: any) => ({
 
@@ -1058,9 +914,7 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
             }
 
-
-
-            console.log('Fallback submodules fetched:', allSubmodules);
+console.log('Fallback submodules fetched:', allSubmodules);
 
             setBulkSubmodules(allSubmodules);
 
@@ -1086,9 +940,7 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
     };
 
-
-
-    fetchBulkSubmodules();
+fetchBulkSubmodules();
 
   }, [bulkModuleSelect, selectedModules, selectedProjectId]);
 
@@ -1119,9 +971,8 @@ setBulkSubmodules(normalizedBulkSubmodules);
   // --- Fetch test cases when bulk submodules are selected ---
 
   useEffect(() => {
-  
 
-    if (bulkSubmoduleSelect && selectedSubmodules.length > 0 && selectedProjectId) {
+if (bulkSubmoduleSelect && selectedSubmodules.length > 0 && selectedProjectId) {
 
       console.log('Bulk submodules selected, fetching test cases for submodules:', selectedSubmodules);
 
@@ -1141,11 +992,7 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
   }, [bulkSubmoduleSelect, selectedSubmodules, selectedProjectId]);
 
-
-
-
-
-  // useEffect(() => {
+// useEffect(() => {
 
   //   if (!selectedProjectId || selectedSubmoduleId === null) return;
 
@@ -1187,9 +1034,7 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
     if (selectedReleaseForQA) {
 
-      
-
-      const allocatedTestCaseIds = qaAllocatedTestCases[selectedReleaseForQA] || [];
+const allocatedTestCaseIds = qaAllocatedTestCases[selectedReleaseForQA] || [];
 
       const alreadyAllocatedTestCaseIds = Object.values(qaAllocations[selectedReleaseForQA] || {}).flat();
 
@@ -1199,11 +1044,7 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
       );
 
-
-
-      
-
-      const allocatedTestCases = effectiveTestCases.filter((tc: any) => allocatedTestCaseIds.includes(tc.id));
+const allocatedTestCases = effectiveTestCases.filter((tc: any) => allocatedTestCaseIds.includes(tc.id));
 
       filteredTestCases = allocatedTestCases.filter((tc: any) => unallocatedTestCaseIds.includes(tc.id));
 
@@ -1227,19 +1068,13 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
     if (bulkModuleSelect && selectedModules.length > 0) {
 
-      
+if (allocatedTestCases.length > 0) {
 
-      if (allocatedTestCases.length > 0) {
-
-        
-
-        filteredTestCases = allocatedTestCases;
+filteredTestCases = allocatedTestCases;
 
       } else {
 
-        
-
-        effectiveTestCases.forEach((tc: any) => {
+effectiveTestCases.forEach((tc: any) => {
 
           if (selectedModules.includes(String(tc.moduleId))) ids.add(tc.id);
 
@@ -1253,19 +1088,13 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
     if (bulkSubmoduleSelect && selectedSubmodules.length > 0) {
 
-      
+if (allocatedTestCases.length > 0) {
 
-      if (allocatedTestCases.length > 0) {
-
-        
-
-        filteredTestCases = allocatedTestCases;
+filteredTestCases = allocatedTestCases;
 
       } else {
 
-        
-
-        effectiveTestCases.forEach((tc: any) => {
+effectiveTestCases.forEach((tc: any) => {
 
           if (selectedSubmodules.includes(String(tc.subModuleId))) ids.add(tc.id);
 
@@ -1279,15 +1108,11 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
   } else if (selectedSubmodule) {
 
-    
-
-    filteredTestCases = allocatedTestCases;
+filteredTestCases = allocatedTestCases;
 
   } else if (selectedModule) {
 
-    
-
-    if (allocatedTestCases.length > 0) {
+if (allocatedTestCases.length > 0) {
 
       filteredTestCases = allocatedTestCases;
 
@@ -1303,11 +1128,7 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
   }
 
-
-
-  
-
-  const getAllocatedTestCasesForQA = (qaId: string) => {
+const getAllocatedTestCasesForQA = (qaId: string) => {
 
     if (!selectedReleaseForQA) return [];
 
@@ -1315,9 +1136,7 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
   };
 
-
-
-  const isTestCaseAllocated = (testCaseId: string) => {
+const isTestCaseAllocated = (testCaseId: string) => {
 
     if (!selectedReleaseForQA) return false;
 
@@ -1329,45 +1148,27 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
   };
 
-
-
-  const allocateTestCasesToQA = async (qaId: string, testCaseIds: string[]) => {
+const allocateTestCasesToQA = async (qaId: string, testCaseIds: string[]) => {
 
     if (!selectedReleaseForQA) return;
 
-
-
-    setQaAllocationLoading(true);
+setQaAllocationLoading(true);
 
     setQaAllocationError(null);
 
     setQaAllocationSuccess(null);
 
+try {
 
+const testCaseIdsAsNumbers = testCaseIds.map(id => {
 
-    try {
+if (typeof id === 'number') return id;
 
-      
+return parseInt(String(id), 10);
 
-      
+      }).filter(id => !isNaN(id));
 
-      const testCaseIdsAsNumbers = testCaseIds.map(id => {
-
-        
-
-        if (typeof id === 'number') return id;
-
-
-
-        
-
-        return parseInt(String(id), 10);
-
-      }).filter(id => !isNaN(id)); 
-
-
-
-      console.log("Calling bulk assign owner API with:", {
+console.log("Calling bulk assign owner API with:", {
 
         ownerId: Number(qaId),
 
@@ -1379,17 +1180,11 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
       console.log("Converted releaseTestCase IDs for API:", testCaseIdsAsNumbers);
 
+const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
+if (response.status === "success" || response.statusCode === 2000) {
 
-      const response = await bulkAssignOwner(Number(qaId), testCaseIdsAsNumbers);
-
-
-
-      if (response.status === "success" || response.statusCode === 2000) {
-
-        
-
-        setQaAllocations(prev => ({
+setQaAllocations(prev => ({
 
           ...prev,
 
@@ -1433,9 +1228,7 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
   };
 
-
-
-  const removeAllocationFromQA = (qaId: string, testCaseId: string) => {
+const removeAllocationFromQA = (qaId: string, testCaseId: string) => {
 
     if (!selectedReleaseForQA) return;
 
@@ -1455,11 +1248,7 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
   };
 
-
-
-  
-
-  const handleProjectSelect = (id: string) => {
+const handleProjectSelect = (id: string) => {
 
     setSelectedProjectId(id);
 
@@ -1521,28 +1310,19 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
     setQaAllocationSuccess(null);
 
-    
-    setQaReleaseTestCases([]);
+setQaReleaseTestCases([]);
     setQaReleaseTestCasesError(null);
 
-    
-    setLoadingModuleTestCases(false);
+setLoadingModuleTestCases(false);
     setLoadingSubmoduleTestCases(false);
 
-    
-    setBulkModuleSelect(false);
+setBulkModuleSelect(false);
     setBulkSubmoduleSelect(false);
     setSelectedModules([]);
     setSelectedSubmodules([]);
   };
 
-
-
-
-
-  
-
-  const ProjectSelectionPanel = () => (
+const ProjectSelectionPanel = () => (
 
     <ProjectSelector
 
@@ -1560,16 +1340,13 @@ setBulkSubmodules(normalizedBulkSubmodules);
 
         }
 
-
-
-      }
+}
 
       className="mb-4"
 
     />
 
   );
-
 
 const handleAllocate = async () => {
   if (selectedReleaseIds.length === 0 || selectedTestCases.length === 0) {
@@ -1589,28 +1366,28 @@ if (allocationMode === "one-to-one") {
   let totalAllocated = 0;
   let totalFailed = 0;
   const failedDetails: { testCaseId: string; testCaseNo: string; releaseId: number; error: string }[] = [];
-  
+
   const releaseNames = selectedIds.map(id => {
     const release = effectiveProjectRelease.find(r => (r.releaseId || r.id) === Number(id));
     return release?.releaseName || release?.name || `Release ${id}`;
   });
-  
+
   const releaseNameMap = new Map<number, string>();
   selectedIds.forEach((id, index) => {
     releaseNameMap.set(Number(id), releaseNames[index]);
   });
-  
+
   const testCaseMap = new Map<string, string>();
   effectiveTestCases.forEach((tc: any) => {
     testCaseMap.set(String(tc.id), tc.testcaseNo || tc.testCaseId || String(tc.id));
   });
-  
+
   for (const releaseId of selectedIds) {
     for (const testCaseId of selectedTestCases) {
       const testCaseNo = testCaseMap.get(String(testCaseId)) || testCaseId;
-      
+
       try {
-        const response = await allocateTestCaseToRelease(Number(releaseId), Number(testCaseId));
+        const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         const allocated = response?.data?.data || response?.data || response || [];
         if (Array.isArray(allocated) && allocated.length > 0) {
           totalAllocated++;
@@ -1618,9 +1395,9 @@ if (allocationMode === "one-to-one") {
       } catch (error: any) {
         totalFailed++;
         let errorMessage = error?.response?.data?.message || error?.message || 'Unknown error';
-        
+
         errorMessage = errorMessage.replace(/Test case \d+/, `Test case ${testCaseNo}`);
-        
+
         failedDetails.push({
           testCaseId: String(testCaseId),
           testCaseNo: String(testCaseNo),
@@ -1632,7 +1409,7 @@ if (allocationMode === "one-to-one") {
       setAllocationProgress({ current: completed, total });
     }
   }
-  
+
   let message = '';
   if (totalAllocated > 0 && totalFailed === 0) {
     message = `✅ ${totalAllocated} allocation(s) completed successfully!`;
@@ -1651,7 +1428,7 @@ if (allocationMode === "one-to-one") {
   } else {
     message = `❌ No test cases were allocated. All selected test cases may already be allocated.`;
   }
-  
+
   if (totalAllocated === 0) {
     showAlert(message);
     setAllocationLoading(false);
@@ -1666,32 +1443,32 @@ if (allocationMode === "one-to-one") {
   let totalAllocated = 0;
   let totalFailed = 0;
   const failedDetails: { testCaseId: string; testCaseNo: string; releaseId: number; error: string }[] = [];
-  
+
   const releaseNames = selectedIds.map(id => {
     const release = effectiveProjectRelease.find(r => (r.releaseId || r.id) === Number(id));
     return release?.releaseName || release?.name || `Release ${id}`;
   });
-  
+
   const releaseNameMap = new Map<number, string>();
   selectedIds.forEach((id, index) => {
     releaseNameMap.set(Number(id), releaseNames[index]);
   });
-  
+
   // Create a map to get testCaseNo from testCaseId
   const testCaseMap = new Map<string, string>();
   effectiveTestCases.forEach((tc: any) => {
     testCaseMap.set(String(tc.id), tc.testcaseNo || tc.testCaseId || String(tc.id));
   });
-  
+
   for (const testCaseId of selectedTestCases) {
     const testCaseNo = testCaseMap.get(String(testCaseId)) || testCaseId;
-    
+
     try {
-      const response = await allocateTestCaseToMultipleReleases(testCaseId, selectedIds);
-      
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+
       totalAllocated += response.results.length;
       totalFailed += response.failed.length;
-      
+
       response.failed.forEach(f => {
         // Extract testCaseNo from error message if available
         let errorMsg = f.error;
@@ -1701,7 +1478,7 @@ if (allocationMode === "one-to-one") {
           // Replace the numeric ID with testCaseNo in the error message
           errorMsg = errorMsg.replace(/Test case \d+/, `Test case ${testCaseNo}`);
         }
-        
+
         failedDetails.push({
           testCaseId: String(testCaseId),
           testCaseNo: String(testCaseNo),
@@ -1709,7 +1486,7 @@ if (allocationMode === "one-to-one") {
           error: errorMsg // Use modified error message
         });
       });
-      
+
     } catch (error) {
       console.error(`Failed to allocate test case ${testCaseId}:`, error);
       totalFailed += selectedIds.length;
@@ -1717,7 +1494,7 @@ if (allocationMode === "one-to-one") {
     completed++;
     setAllocationProgress({ current: completed, total });
   }
-  
+
   // Build message
   let message = '';
   if (totalAllocated > 0 && totalFailed === 0) {
@@ -1737,7 +1514,7 @@ if (allocationMode === "one-to-one") {
   } else {
     message = `❌ No test cases were allocated. All selected test cases may already be allocated.`;
   }
-  
+
   if (totalAllocated === 0) {
     showAlert(message);
     setAllocationLoading(false);
@@ -1748,22 +1525,19 @@ if (allocationMode === "one-to-one") {
   }
 }else if (allocationMode === "bulk") {
       setAllocationProgress({ current: 0, total: 1 });
-      
+
       const releaseName = selectedIds.map(id => {
         const release = effectiveProjectRelease.find(r => (r.releaseId || r.id) === Number(id));
         return release?.releaseName || release?.name || `Release ${id}`;
       })[0];
-      
-      const response = await bulkAllocateTestCasesToReleases(
-        selectedTestCases,
-        selectedIds[0]
-      );
+
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       const allocatedTestCases = response?.data?.data || response?.data || response || [];
       const totalRequested = selectedTestCases.length;
       const successfullyAllocated = Array.isArray(allocatedTestCases) ? allocatedTestCases.length : 0;
       const skipped = totalRequested - successfullyAllocated;
-      
+
       let message = "";
       if (successfullyAllocated === 0 && skipped > 0) {
         message = `📊 Allocation Summary:\n\n`;
@@ -1777,7 +1551,7 @@ if (allocationMode === "one-to-one") {
       } else {
         message = `❌ No test cases were allocated. Please check your selection.`;
       }
-      
+
       showAlert(message);
       setAllocationProgress({ current: 1, total: 1 });
 
@@ -1790,7 +1564,7 @@ if (allocationMode === "one-to-one") {
     // MANY-TO-MANY: Multiple Releases, Multiple Test Cases
     } else if (allocationMode === "many-to-many") {
       setAllocationProgress({ current: 0, total: 1 });
-      
+
       const getReleaseNames = () => {
         return selectedIds.map(id => {
           const release = effectiveProjectRelease.find(r => (r.releaseId || r.id) === Number(id));
@@ -1798,34 +1572,30 @@ if (allocationMode === "one-to-one") {
         });
       };
 
-      const response = await allocateTestCasesToManyReleases(
-        selectedIds,
-        getReleaseNames(),
-        selectedTestCases
-      );
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
 
       const results = Array.isArray(response) ? response : [response];
-      
+
       let totalAllocated = 0;
       const failedReleases: { name: string; error: string }[] = [];
-      
+
       const releaseDetails: { name: string; allocated: number; skipped: number; allocatedTestCases: string[] }[] = [];
-      
+
       results.forEach((result: any) => {
         const releaseName = result.releaseName || `Release ${result.releaseId}`;
-        
+
         if (result.status === 'fulfilled' && result.data) {
           const allocated = result.data?.data || result.data || [];
           const allocatedCount = Array.isArray(allocated) ? allocated.length : 0;
           totalAllocated += allocatedCount;
-          
+
           const allocatedTestCasesForRelease: string[] = [];
           if (Array.isArray(allocated)) {
             allocated.forEach((tc: any) => {
               allocatedTestCasesForRelease.push(String(tc.testCaseId || tc.id));
             });
           }
-          
+
           const skippedForRelease = selectedTestCases.length - allocatedCount;
           releaseDetails.push({
             name: releaseName,
@@ -1833,10 +1603,10 @@ if (allocationMode === "one-to-one") {
             skipped: skippedForRelease,
             allocatedTestCases: allocatedTestCasesForRelease
           });
-          
+
         } else if (result.status === 'rejected') {
-          const errorMessage = result.error?.response?.data?.message || 
-                              result.error?.message || 
+          const errorMessage = result.error?.response?.data?.message ||
+                              result.error?.message ||
                               'Unknown error occurred';
           failedReleases.push({
             name: releaseName,
@@ -1850,12 +1620,12 @@ if (allocationMode === "one-to-one") {
           });
         }
       });
-      
+
       let message = '';
-      
+
       if (failedReleases.length === 0 && totalAllocated > 0) {
         message = `📊 Allocation Summary:\n\n`;
-        
+
         releaseDetails.forEach(detail => {
           if (detail.allocated > 0 && detail.skipped > 0) {
             message += `✅ Release "${detail.name}": ${detail.allocated} new test case(s) successfully allocated, ${detail.skipped} already existed.\n`;
@@ -1867,14 +1637,14 @@ if (allocationMode === "one-to-one") {
             message += `ℹ️ Release "${detail.name}": No changes made.\n`;
           }
         });
-        
+
       } else if (failedReleases.length === 0 && totalAllocated === 0) {
         message = `📊 Allocation Summary:\n\n`;
         message += `ℹ️ No new test cases allocated.\n\n`;
         releaseDetails.forEach(detail => {
           message += `ℹ️ Release "${detail.name}": 0 new test cases allocated, ${detail.skipped} already existed.\n`;
         });
-        
+
       } else if (failedReleases.length > 0 && totalAllocated > 0) {
         message = `⚠️ Partial Success:\n\n`;
         releaseDetails.forEach(detail => {
@@ -1891,7 +1661,7 @@ if (allocationMode === "one-to-one") {
             message += `ℹ️ Release "${detail.name}": No changes made.\n`;
           }
         });
-        
+
       } else if (failedReleases.length > 0 && totalAllocated === 0) {
         message = `❌ Allocation failed for all releases:\n\n`;
         failedReleases.forEach(fr => {
@@ -1900,10 +1670,10 @@ if (allocationMode === "one-to-one") {
       } else {
         message = `ℹ️ No changes made. All test cases were already allocated.`;
       }
-      
+
       showAlert(message);
       setAllocationProgress({ current: 1, total: 1 });
-      
+
       if (totalAllocated === 0) {
         setAllocationLoading(false);
         setAllocationProgress(null);
@@ -1944,9 +1714,7 @@ if (allocationMode === "one-to-one") {
     }
   };
 
-
-
-  const ReleaseCardsPanel = () => (
+const ReleaseCardsPanel = () => (
 
     <div className="mb-4">
 
@@ -1958,7 +1726,7 @@ if (allocationMode === "one-to-one") {
 
           const ids = release.id;
           console.log("effectiveProjectReleaseqqqqqq",release);
-          
+
           const isSelected = selectedReleaseIds.includes(ids);
 
           return (
@@ -2047,9 +1815,7 @@ if (allocationMode === "one-to-one") {
 
   );
 
-
-
-  const ModuleSelectionPanel = () => (
+const ModuleSelectionPanel = () => (
 
     <Card className="mb-4">
 
@@ -2164,12 +1930,11 @@ if (allocationMode === "one-to-one") {
 
                           : [...prev, String(module.id)];
 
-                        
-                        // Clear test cases when modules are deselected in bulk mode
+// Clear test cases when modules are deselected in bulk mode
                         if (newSelection.length === 0) {
                           setAllocatedTestCases([]);
                         }
-                        
+
                         return newSelection;
                       });
 
@@ -2186,12 +1951,12 @@ if (allocationMode === "one-to-one") {
                       // Clear QA allocated test cases when module changes
                       setQaAllocatedTestCasesData([]);
                       setQaTestCasesError(null);
-                      
+
                       // Fetch test cases for the selected module
                       if (selectedProjectId && module.id) {
-                        console.log("Module clicked:", { 
-                          name: module.name, 
-                          id: module.id, 
+                        console.log("Module clicked:", {
+                          name: module.name,
+                          id: module.id,
                           type: typeof module.id,
                           selectedProjectId: selectedProjectId,
                           typeOfProjectId: typeof selectedProjectId,
@@ -2200,8 +1965,8 @@ if (allocationMode === "one-to-one") {
                         });
                         fetchTestCasesByModule(selectedProjectId, String(module.id));
                       } else {
-                        console.warn("Missing required data for module selection:", { 
-                          selectedProjectId, 
+                        console.warn("Missing required data for module selection:", {
+                          selectedProjectId,
                           moduleId: module.id,
                           moduleName: module.name,
                           effectiveModulesLength: effectiveModules.length
@@ -2251,9 +2016,7 @@ if (allocationMode === "one-to-one") {
 
   );
 
-
-
-  const SubmoduleSelectionPanel = () => {
+const SubmoduleSelectionPanel = () => {
   console.log('SubmoduleSelectionPanel render:', {
     bulkModuleSelect,
     selectedModules,
@@ -2314,7 +2077,7 @@ if (allocationMode === "one-to-one") {
                   </div>
                 </div>
               )}
-              
+
               {bulkSubmoduleSelect && selectedSubmodules.length > 0 && (
                 <div className="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
                   <div className="text-sm text-blue-800">
@@ -2322,7 +2085,7 @@ if (allocationMode === "one-to-one") {
                   </div>
                 </div>
               )}
-              
+
               <div className="space-y-3">
                 {selectedModules.map(moduleId => {
                   const moduleSubmodules = bulkSubmodules.filter(sub => sub.moduleId === Number(moduleId));
@@ -2355,13 +2118,13 @@ if (allocationMode === "one-to-one") {
                                     } else {
                                       newSelection = [...prev, submoduleId];
                                     }
-                                    
+
                                     // If no submodules selected, clear test cases
                                     if (newSelection.length === 0) {
                                       setAllocatedTestCases([]);
                                       setSelectedTestCases([]);
                                     }
-                                    
+
                                     return newSelection;
                                   });
                                 } else {
@@ -2406,7 +2169,7 @@ if (allocationMode === "one-to-one") {
                 setSelectedTestCases([]);
                 setAllocatedTestCases([]);
               }}
-            
+
             >
               {bulkSubmoduleSelect ? "Cancel Bulk" : "Bulk Select"}
             </Button>
@@ -2452,12 +2215,12 @@ if (allocationMode === "one-to-one") {
                         } else {
                           newSelection = [...prev, submoduleId];
                         }
-                        
+
                         if (newSelection.length === 0) {
                           setAllocatedTestCases([]);
                           setSelectedTestCases([]);
                         }
-                        
+
                         return newSelection;
                       });
                     } else {
@@ -2489,9 +2252,7 @@ if (allocationMode === "one-to-one") {
   );
 };
 
-
-
-  // Helper function to format test case ID with abbreviation
+// Helper function to format test case ID with abbreviation
 
   const formatTestCaseId = (id: string | number): string => {
 
@@ -2503,23 +2264,13 @@ if (allocationMode === "one-to-one") {
 
   };
 
+const getSeverityColor = (severity: string): { className: string; style: React.CSSProperties } => {
 
+const severityConfig = severities.find(s => s.name.toLowerCase() === severity.toLowerCase());
 
-  
+if (severityConfig && severityConfig.color) {
 
-  const getSeverityColor = (severity: string): { className: string; style: React.CSSProperties } => {
-
-    
-
-    const severityConfig = severities.find(s => s.name.toLowerCase() === severity.toLowerCase());
-
-
-
-    if (severityConfig && severityConfig.color) {
-
-      
-
-      return {
+return {
 
         className: "px-2 py-1 rounded-full text-xs font-medium",
 
@@ -2527,7 +2278,7 @@ if (allocationMode === "one-to-one") {
 
           backgroundColor: severityConfig.color,
 
-          color: '#ffffff' 
+          color: '#ffffff'
 
         }
 
@@ -2535,11 +2286,7 @@ if (allocationMode === "one-to-one") {
 
     }
 
-
-
-    
-
-    let className = "px-2 py-1 rounded-full text-xs font-medium ";
+let className = "px-2 py-1 rounded-full text-xs font-medium ";
 
     switch (severity.toLowerCase()) {
 
@@ -2575,9 +2322,7 @@ if (allocationMode === "one-to-one") {
 
     }
 
-
-
-    return {
+return {
 
       className,
 
@@ -2586,10 +2331,6 @@ if (allocationMode === "one-to-one") {
     };
 
   };
-
-
-
-  
 
 const handleSelectAll = (checked: boolean, displayTestCases: any[]) => {
   if (activeTab === "qa") {
@@ -2606,10 +2347,10 @@ const handleSelectAll = (checked: boolean, displayTestCases: any[]) => {
       }));
     }
   } else {
-    
+
     if (allocationMode === "bulk" || allocationMode === "many-to-many") {
       if (checked) {
-        
+
         const allIds = displayTestCases.map((tc: any) => String(tc.id));
         console.log('Selecting all test case IDs:', allIds);
         setSelectedTestCases(allIds);
@@ -2617,7 +2358,7 @@ const handleSelectAll = (checked: boolean, displayTestCases: any[]) => {
         setSelectedTestCases([]);
       }
     } else {
-      
+
       if (checked && displayTestCases.length > 0) {
         setSelectedTestCases([String(displayTestCases[0].id)]);
       } else {
@@ -2642,10 +2383,10 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
       }));
     }
   } else {
-    
+
     if (allocationMode === "one-to-one" || allocationMode === "one-to-many") {
       if (checked) {
-        setSelectedTestCases([testCaseId]); 
+        setSelectedTestCases([testCaseId]);
       } else {
         setSelectedTestCases([]);
       }
@@ -2659,23 +2400,15 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
   }
 };
 
+const TestCaseTable = ({ testCases }: { testCases?: any[] }) => {
 
-
-  
-
-  const TestCaseTable = ({ testCases }: { testCases?: any[] }) => {
-
-    
-
-    const displayTestCases = (() => {
+const displayTestCases = (() => {
 
       if (activeTab === "qa" && qaAllocatedTestCasesData.length > 0) {
 
-        
+return qaAllocatedTestCasesData.map((tc: any) => ({
 
-        return qaAllocatedTestCasesData.map((tc: allocated_testcase_details) => ({
-
-          id: tc.id, 
+          id: tc.id,
 
           testCaseId: tc.testCaseId,
 
@@ -2695,9 +2428,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
     })();
 
-
-
-    return (
+return (
 
       <Card>
 
@@ -2756,9 +2487,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
                 </th>
 
-
-
-              </tr>
+</tr>
 
             </thead>
 
@@ -2797,7 +2526,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
                         onChange={(e) =>
 
-                           handleSelectTestCase(String(tc.id), e.target.checked) 
+                           handleSelectTestCase(String(tc.id), e.target.checked)
 
                         }
 
@@ -2877,9 +2606,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
                     </td>
 
-
-
-                  </tr>
+</tr>
 
                 );
 
@@ -2897,15 +2624,9 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
   };
 
+const releasesForQAAllocation = (() => {
 
-
-  
-
-  const releasesForQAAllocation = (() => {
-
-    
-
-    if (releaseTestCaseCounts.length > 0) {
+if (releaseTestCaseCounts.length > 0) {
 
       return releaseTestCaseCounts
 
@@ -2913,17 +2634,13 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
         .map(apiRelease => {
 
-          
-
-          const existingRelease = effectiveProjectRelease.find(r =>
+const existingRelease = effectiveProjectRelease.find(r =>
 
             (r.releaseId || r.id) === apiRelease.releaseId
 
           );
 
-
-
-          return existingRelease || {
+return existingRelease || {
 
             releaseId: apiRelease.releaseId,
 
@@ -2941,11 +2658,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
     }
 
-
-
-    
-
-    return effectiveProjectRelease.filter((release: any) => {
+return effectiveProjectRelease.filter((release: any) => {
 
       const releaseId = release.releaseId || release.id;
 
@@ -2955,15 +2668,9 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
   })();
 
+const QASelectionPanel = () => {
 
-
-  
-
-  const QASelectionPanel = () => {
-
-    
-
-    let allocatedRelease: any = null;
+let allocatedRelease: any = null;
 
     if (selectedReleaseForQA) {
 
@@ -2975,11 +2682,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
     }
 
-
-
-    
-
-    const effectiveQAEngineers = qaMembers.map(qa => ({
+const effectiveQAEngineers = qaMembers.map(qa => ({
 
       id: String(qa.userId),
 
@@ -2991,25 +2694,17 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
     }));
 
+const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false);
 
-
-    
-
-    const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false);
-    
-    
-    const [qaAllocationSummary, setQaAllocationSummary] = useState<any>(null);
+const [qaAllocationSummary, setQaAllocationSummary] = useState<any>(null);
     const [qaAllocationSummaryLoading, setQaAllocationSummaryLoading] = useState(false);
     const [qaAllocationSummaryError, setQaAllocationSummaryError] = useState<string | null>(null);
-    
-    
-    const [qaEngineerTestCases, setQaEngineerTestCases] = useState<any[]>([]);
+
+const [qaEngineerTestCases, setQaEngineerTestCases] = useState<any[]>([]);
     const [qaEngineerTestCasesLoading, setQaEngineerTestCasesLoading] = useState(false);
     const [qaEngineerTestCasesError, setQaEngineerTestCasesError] = useState<string | null>(null);
 
-
-
-    const handleSelectReleaseForQA = async (release: any) => {
+const handleSelectReleaseForQA = async (release: any) => {
 
       const releaseId = release.releaseId || release.id;
 
@@ -3021,18 +2716,13 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
       try {
 
-        
-
-        const moduleId = selectedModule ? Number(effectiveModules.find((m: any) => m.name === selectedModule)?.id) : 0;
+const moduleId = selectedModule ? Number(effectiveModules.find((m: any) => m.name === selectedModule)?.id) : 0;
 
         const subModuleId = selectedSubmodule ? Number(selectedSubmodule) : 0;
 
         const projectId = Number(selectedProjectId);
 
-
-
-        
-        if (moduleId && subModuleId && projectId) {
+if (moduleId && subModuleId && projectId) {
           console.log("Fetching test cases for release with filters:", {
           projectId,
 
@@ -3041,10 +2731,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
             subModuleId
         });
 
-
-
-          
-          await fetchTestCasesByModuleSubmoduleRelease(
+await fetchTestCasesByModuleSubmoduleRelease(
             projectId,
 
             Number(releaseId),
@@ -3059,7 +2746,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
             subModuleId,
             projectId
           });
-          
+
           setQaAllocatedTestCasesData([]);
         }
 
@@ -3078,8 +2765,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
     };
 
-    
-    const fetchQaAllocationSummary = async () => {
+const fetchQaAllocationSummary = async () => {
       if (!selectedProjectId || qaMembers.length === 0) {
         setQaAllocationSummaryError("No project selected or no QA members found");
         return;
@@ -3089,11 +2775,11 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
       setQaAllocationSummaryError(null);
 
       try {
-        
+
         const qaEngineerIds = qaMembers.map(qa => qa.userId).join(',');
-        
-        const response = await getQaAllocationSummary(qaEngineerIds);
-        
+
+        const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+
         if (response.status === "Success" && response.data?.allocationSummary) {
           setQaAllocationSummary(response.data.allocationSummary);
         } else {
@@ -3107,8 +2793,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
       }
     };
 
-    
-    const fetchQaEngineerTestCases = async () => {
+const fetchQaEngineerTestCases = async () => {
       if (!selectedProjectId || !selectedModule || !selectedSubmodule || !selectedReleaseForQA) {
         setQaEngineerTestCasesError("Missing required parameters for fetching test cases");
         return;
@@ -3128,8 +2813,8 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
           return;
         }
 
-        const response = await getQaEngineerTestCases(projectId, releaseId, moduleId, subModuleId);
-        
+        const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
+
         if (response.status === "success" && response.data) {
           setQaEngineerTestCases(response.data);
         } else {
@@ -3143,11 +2828,10 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
       }
     };
 
-    
-    useEffect(() => {
+useEffect(() => {
       if (isSummaryModalOpen && selectedProjectId && qaMembers.length > 0) {
         fetchQaAllocationSummary();
-        
+
         if (selectedModule && selectedSubmodule && selectedReleaseForQA) {
           fetchQaEngineerTestCases();
         }
@@ -3190,11 +2874,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
             )}
 
-
-
-
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
               <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
 
@@ -3270,9 +2950,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
         </Card>
 
-
-
-        {}
+{}
 
         <Card>
 
@@ -3306,19 +2984,13 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
                 const allocatedToQA = Object.values(qaAllocations[releaseId] || {}).flat().length;
 
-
-
-                
-
-                const releaseTestCaseData = releaseTestCaseCounts.find(r => r.releaseId === releaseId);
+const releaseTestCaseData = releaseTestCaseCounts.find(r => r.releaseId === releaseId);
 
                 const totalTestCases = releaseTestCaseData?.testCaseCount || allocatedTestCases.length;
 
                 const remainingTestCases = totalTestCases - allocatedToQA;
 
-                
-
-                return (
+return (
 
                   <div
 
@@ -3410,9 +3082,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
         </Card>
 
-
-
-        {}
+{}
 
         {selectedReleaseForQA && (
 
@@ -3459,8 +3129,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
               </div>
 
-
-              {}
+{}
               {(!selectedModule || !selectedSubmodule) && (
                 <div className="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
                   <div className="text-sm font-medium text-blue-900 mb-2">
@@ -3483,8 +3152,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
                 </div>
               )}
 
-
-              {}
+{}
 
               {allocatedRelease && (
 
@@ -3534,17 +3202,13 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
               )}
 
-
-
-              {}
+{}
 
               <div className="mb-6">
 
                 <h4 className="text-md font-semibold text-gray-800 mb-3">Select QA Engineer:</h4>
 
-                
-
-                {qaMembersLoading ? (
+{qaMembersLoading ? (
 
                   <div className="text-center py-4">
 
@@ -3622,12 +3286,11 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
               </div>
 
-
-              {}
+{}
               {selectedReleaseForQA && selectedModule && selectedSubmodule && (
                 <div className="mb-6">
                   {}
-                  
+
                   {}
                   {}
 
@@ -3639,7 +3302,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
                       </div>
                     </div>
                   )}
-                  
+
                   {loadingQATestCases ? (
                     <div className="text-center py-4">
                       <div className="text-sm text-gray-500">Loading test cases for selected filters...</div>
@@ -3657,7 +3320,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
                           const moduleId = Number(effectiveModules.find((m: any) => m.name === selectedModule)?.id);
                           const subModuleId = Number(selectedSubmodule);
                           const projectId = Number(selectedProjectId);
-                          
+
                           if (moduleId && subModuleId && projectId) {
                             fetchTestCasesByModuleSubmoduleRelease(
                               projectId,
@@ -3694,8 +3357,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
                 </div>
               )}
 
-
-              {}
+{}
 
               {selectedQA && selectedReleaseForQA && qaAllocatedTestCasesData.length > 0 && (selectedTestCasesForQA[selectedReleaseForQA]?.length ?? 0) > 0 && effectiveQAEngineers.length > 0 && (
                 <div className="p-4 bg-green-50 rounded-lg border border-green-200">
@@ -3712,9 +3374,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
                   </div>
 
-
-
-                  {}
+{}
 
                   {qaAllocationSuccess && (
 
@@ -3726,9 +3386,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
                   )}
 
-
-
-                  {}
+{}
 
                   {qaAllocationError && (
 
@@ -3740,9 +3398,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
                   )}
 
-
-
-                  <div className="flex gap-3">
+<div className="flex gap-3">
 
                     <Button
 
@@ -3810,9 +3466,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
         )}
 
-
-
-        {}
+{}
 
         {selectedReleaseForQA && (() => {
 
@@ -3902,9 +3556,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
                         if (!currentProjectId) return;
 
-                        
-
-                        localStorage.setItem("mockModules", JSON.stringify(effectiveModules));
+localStorage.setItem("mockModules", JSON.stringify(effectiveModules));
 
                         navigate(`/projects/${currentProjectId}/releases/test-execution`);
 
@@ -3928,9 +3580,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
         )}
 
-
-
-        {}
+{}
 
         <Modal
 
@@ -4030,9 +3680,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
             {}
             {}
 
-
-
-            {}
+{}
 
             <div className="space-y-4">
 
@@ -4142,9 +3790,8 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
                               <span className="w-2 h-2 bg-blue-400 rounded-full mr-2"></span>
                               Assigned Test Cases:
                             </div>
-                            
-                            {/* Show detailed test case information if available */}
-                            {qaEngineerTestCasesLoading ? (
+
+{qaEngineerTestCasesLoading ? (
                               <div className="text-center py-2">
                                 <div className="text-xs text-gray-500">Loading test case details...</div>
                               </div>
@@ -4167,18 +3814,18 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
                                   const filteredTestCases = qaEngineerTestCases.filter((testCase: any) => {
                                     const qaName = qa.name.toLowerCase();
                                     const assignedTo = testCase.assignedTo?.toLowerCase();
-                                    
+
                                     // Try to match by first name or full name
                                     const qaFirstName = qaName.split(' ')[0];
                                     const qaLastName = qaName.split(' ')[1];
-                                    
+
                                     return assignedTo && (
-                                      assignedTo.includes(qaFirstName) || 
+                                      assignedTo.includes(qaFirstName) ||
                                       (qaLastName && assignedTo.includes(qaLastName)) ||
                                       assignedTo.includes(qaName.replace(/\s+/g, ''))
                                     );
                                   });
-                                  
+
                                   // If no test cases found in detailed data, show test case IDs from allocation summary
                                   if (filteredTestCases.length === 0 && qa.testCaseIds && qa.testCaseIds.length > 0) {
                                     return qa.testCaseIds.map((testCaseId: string) => (
@@ -4197,7 +3844,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
                                       </div>
                                     ));
                                   }
-                                  
+
                                   // Show filtered test cases with details
                                   return filteredTestCases.map((testCase: any) => (
                                     <div key={testCase.id} className="bg-white p-2 rounded border text-xs">
@@ -4281,9 +3928,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
             </div>
 
-
-
-            <div className="flex justify-end pt-4">
+<div className="flex justify-end pt-4">
 
               <Button
 
@@ -4309,9 +3954,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
   };
 
-
-
-  // useEffect(() => {
+// useEffect(() => {
 
   //   if (activeTab === "release" && selectedReleaseIds.length === 1) {
 
@@ -4337,9 +3980,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
   // }, [activeTab, selectedReleaseIds]);
 
-
-
-  // Save mock test cases and mock QA to localStorage on mount (for cross-page use)
+// Save mock test cases and mock QA to localStorage on mount (for cross-page use)
 
   // useEffect(() => {
 
@@ -4347,9 +3988,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
   // }, []);
 
-
-
-  // Save allocations to localStorage whenever they change
+// Save allocations to localStorage whenever they change
 
   useEffect(() => {
 
@@ -4357,21 +3996,13 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
   }, [qaAllocatedTestCases]);
 
-
-
-  
-
-  useEffect(() => {
+useEffect(() => {
 
     localStorage.setItem('qaAllocations', JSON.stringify(qaAllocations));
 
   }, [qaAllocations]);
 
-
-
-  
-
-  useEffect(() => {
+useEffect(() => {
 
     if (activeTab === "qa" && selectedReleaseForQA && selectedProjectId && selectedModule && selectedSubmodule) {
 
@@ -4381,9 +4012,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
       const projectId = Number(selectedProjectId);
 
-
-
-      if (moduleId && subModuleId && projectId) {
+if (moduleId && subModuleId && projectId) {
 
         console.log("Module/Submodule selection changed, fetching test cases with filters:", {
           projectId,
@@ -4396,9 +4025,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
         });
 
-        
-        
-        fetchTestCasesByModuleSubmoduleRelease(
+fetchTestCasesByModuleSubmoduleRelease(
           projectId,
           Number(selectedReleaseForQA),
           moduleId,
@@ -4410,11 +4037,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
   }, [activeTab, selectedReleaseForQA, selectedProjectId, selectedModule, selectedSubmodule, effectiveModules]);
 
-
-
-  
-
-  useEffect(() => {
+useEffect(() => {
 
     if (allocationMode === "one-to-one" || allocationMode === "bulk") {
 
@@ -4432,25 +4055,16 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
     }
 
-    
+}, [allocationMode]);
 
-    
+useEffect(() => {
 
-     
-
-  }, [allocationMode]);
-
-  
-  useEffect(() => {
-    
     setSelectedTestCases([]);
-    
+
     setModeRefreshKey((k) => k + 1);
   }, [allocationMode]);
 
-
-  
-  useEffect(() => {
+useEffect(() => {
     const isBulkLikeMode = allocationMode === "bulk" || allocationMode === "many-to-many";
     const isReleaseTab = activeTab === "release";
 
@@ -4465,9 +4079,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
     }
   }, [allocationMode, activeTab]);
 
-
-  
-  useEffect(() => {
+useEffect(() => {
     if (activeTab === "qa" && selectedReleaseForQA && selectedProjectId && selectedModule && selectedSubmodule) {
       const moduleId = Number(effectiveModules.find((m: any) => m.name === selectedModule)?.id);
       const subModuleId = Number(selectedSubmodule);
@@ -4480,7 +4092,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
           moduleId,
           subModuleId
         });
-        
+
         fetchTestCasesByModuleSubmoduleRelease(
           projectId,
           Number(selectedReleaseForQA),
@@ -4491,13 +4103,12 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
     }
   }, [selectedReleaseForQA, selectedProjectId, selectedModule, selectedSubmodule, effectiveModules]);
 
-  
-  useEffect(() => {
+useEffect(() => {
     if (activeTab === "qa") {
       console.log("Module or submodule changed, clearing test cases");
       setQaAllocatedTestCasesData([]);
       setQaTestCasesError(null);
-      
+
       if (selectedReleaseForQA) {
         setSelectedTestCasesForQA(prev => ({
           ...prev,
@@ -4507,10 +4118,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
     }
   }, [selectedModule, selectedSubmodule, activeTab, selectedReleaseForQA]);
 
-
-  
-
-  useEffect(() => {
+useEffect(() => {
 
     if (selectedProjectId && selectedModule && !selectedSubmodule) {
       console.log("useEffect triggered for module selection:", {
@@ -4521,16 +4129,12 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
         effectiveModules: effectiveModules
       });
 
-      
-
-      const moduleObj = effectiveModules.find((m: any) => m.name === selectedModule);
+const moduleObj = effectiveModules.find((m: any) => m.name === selectedModule);
       console.log("Found module object:", moduleObj);
 
       if (moduleObj && moduleObj.id) {
 
-        
-
-        console.log("Calling fetchTestCasesByModule from useEffect:", { projectId: selectedProjectId, moduleId: moduleObj.id });
+console.log("Calling fetchTestCasesByModule from useEffect:", { projectId: selectedProjectId, moduleId: moduleObj.id });
         fetchTestCasesByModule(selectedProjectId, String(moduleObj.id));
 
       } else {
@@ -4541,23 +4145,15 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
   }, [selectedProjectId, selectedModule, effectiveModules, severities, defectTypes]);
 
-
-
-  
-
-  useEffect(() => {
+useEffect(() => {
 
     if (!selectedProjectId || !selectedSubmodule) return;
 
-    
-
-    fetchTestCasesBySubmodule(selectedProjectId, selectedSubmodule);
+fetchTestCasesBySubmodule(selectedProjectId, selectedSubmodule);
 
   }, [selectedProjectId, selectedSubmodule, effectiveModules, severities, defectTypes]);
 
-
-
-  return (
+return (
 
     <div className="max-w-5xl mx-auto py-8">
 
@@ -4583,9 +4179,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
       {ProjectSelectionPanel()}
 
-
-
-      {}
+{}
 
       {selectedProject && activeTab === "release" && (
 
@@ -4697,13 +4291,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
                       </div>
 
-
-
-                      
-
-
-
-                      {}
+{}
 
                       <div className="flex justify-end">
 
@@ -4753,9 +4341,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
       )}
 
-
-
-      {}
+{}
 
       {allocationSuccess && (
 
@@ -4785,9 +4371,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
       )}
 
-
-
-      {allocationError && (
+{allocationError && (
 
         <div className="mb-4">
 
@@ -4815,9 +4399,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
       )}
 
-
-
-      {}
+{}
 
       {allocationProgress && (
 
@@ -4865,9 +4447,7 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
 
       )}
 
-
-
-      {}
+{}
 
       {activeTab === "release" && selectedReleaseIds.length === 1 && (
 
@@ -5017,9 +4597,8 @@ const handleSelectTestCase = (testCaseId: string, checked: boolean) => {
           )}
 
           {}
-          
 
-          {loadingModuleTestCases || loadingSubmoduleTestCases ? (
+{loadingModuleTestCases || loadingSubmoduleTestCases ? (
             <Card className="mb-4">
               <CardContent className="p-8 text-center">
                 <div className="text-gray-500">

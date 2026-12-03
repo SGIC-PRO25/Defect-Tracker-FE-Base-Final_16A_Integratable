@@ -23,15 +23,7 @@ import { Modal } from "../components/ui/Modal";
 import { useApp } from "../context/AppContext";
 import { useNavigate } from "react-router-dom";
 import { Toast } from "../components/ui/Toast";
-import {
-  createProject,
-  deleteProject,
-  getAllProjects,
-  updateProject,
-} from "../api/projectget";
-import { getAllDesignations } from "../api/designation/designation";
 import { usePermission } from "../context/PermissionContext";
-import { getAvailableManagers, getAvailableManagersForUpdate, AvailableManager } from "../api/projectget";
 import { OrbitProgress } from "react-loading-indicators";
 
 interface LocalProject {
@@ -159,7 +151,7 @@ export const Projects: React.FC = () => {
   } = usePermission();
   const navigate = useNavigate();
   const [designations, setDesignations] = useState<any[]>([]);
-  const [users, setUsers] = useState<AvailableManager[]>([]);
+  const [users, setUsers] = useState<any[]>([]);
   const [projects, setProjects] = useState<LocalProject[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<LocalProject | null>(
@@ -201,7 +193,7 @@ export const Projects: React.FC = () => {
   };
 
   const loadDesignations = async () => {
-    const response = await getAllDesignations();
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
     const designationList =
       response?.data?.content || response?.data?.data || response?.data || [];
     setDesignations(Array.isArray(designationList) ? designationList : []);
@@ -213,11 +205,11 @@ const handleDesignationChange = async (value: string) => {
     setUsers([]);
     if (value) {
       try {
-        let managers: AvailableManager[];
+        let managers: any[];
         if (editingProject) {
-          managers = await getAvailableManagersForUpdate(Number(value), Number(editingProject.id));
+          managers = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         } else {
-          managers = await getAvailableManagers(Number(value));
+          managers = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         }
         setUsers(managers);
       } catch (err) {
@@ -236,7 +228,7 @@ const handleProjectManagerSelect = (e: React.ChangeEvent<HTMLSelectElement>) => 
       const selectedUser = users.find((u) => String(u.employeeId) === managerId);
       if (selectedUser) {
         const managerName = `${selectedUser.firstName} ${selectedUser.lastName}`;
-        const isSameAsCurrentPm = editingProject 
+        const isSameAsCurrentPm = editingProject
           ? String(selectedUser.employeeId) === String(editingProject.managerId)
           : false;
 
@@ -284,7 +276,7 @@ const handleAllocateManager = async () => {
         // New PM (create flow or different PM in update flow) — store in formData
         handleInputChange("managerAllocation", String(allocationPercentage));
         setCurrentPmAllocation(allocationPercentage);
-        
+
         setIsUpdatingAllocation(true);
       }
       setShowAllocationPopup(false);
@@ -301,11 +293,11 @@ const handleAllocateManager = async () => {
     setShowAllocationPopup(false);
 
     if (isSamePm) {
-      
+
       setIsUpdatingAllocation(true);
       setAllocationPercentage(0);
     } else {
-      
+
       handleInputChange("projectManagerId", "");
       setAllocatingManagerId("");
       setAllocatingManagerName("");
@@ -348,7 +340,7 @@ const handleAllocateManager = async () => {
   const getAllProject = async () => {
   try {
     setLoading(true);
-    const response = await getAllProjects();
+    const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
     const mappedProjects: LocalProject[] = response.map((project: any) => ({
       id: String(project.id),
       name: project.name || "",
@@ -414,7 +406,7 @@ const handleAllocateManager = async () => {
       });
       return;
     }
-  
+
     if (!formData.name.trim()) {
       setToast({
         isOpen: true,
@@ -445,8 +437,7 @@ const handleAllocateManager = async () => {
       return;
     }
 
-
-    const resolvedAllocation = isUpdatingAllocation
+const resolvedAllocation = isUpdatingAllocation
       ? currentPmAllocation
       : formData.managerAllocation
         ? Number(formData.managerAllocation)
@@ -478,14 +469,14 @@ const handleAllocateManager = async () => {
 
     try {
       if (editingProject) {
-        await updateProject(Number(editingProject.id), apiData);
+        await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         setToast({
           isOpen: true,
           message: "Project updated successfully!",
           type: "success",
         });
       } else {
-        await createProject(apiData);
+        await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         setToast({
           isOpen: true,
           message: "Project created successfully!",
@@ -517,7 +508,7 @@ const handleAllocateManager = async () => {
     // Show allocation update field immediately when edit modal opens
     setIsUpdatingAllocation(true);
     setAllocatingManagerName(project.projectManagerName || "");
-    
+
     if (designations.length === 0) {
       await loadDesignations();
     }
@@ -549,10 +540,7 @@ const handleAllocateManager = async () => {
     });
 if (desId) {
       try {
-        const managers = await getAvailableManagersForUpdate(
-          Number(desId),
-          Number(project.id)
-        );
+        const managers = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
         // Always include the current PM even if they're at 100% (they're already in this project)
         const currentPmInList = managers.find(
           (m) => String(m.employeeId) === String(project.managerId)
@@ -560,7 +548,7 @@ if (desId) {
         if (!currentPmInList && project.managerId) {
           // Fetch current PM separately to show in dropdown
           try {
-            const allManagers = await getAvailableManagers(Number(desId));
+            const allManagers = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
             const currentPm = allManagers.find(
               (m) => String(m.employeeId) === String(project.managerId)
             );
@@ -613,7 +601,7 @@ const isFormChanged = (): boolean => {
   const confirmDelete = async () => {
     if (!deleteConfirmProject) return;
     try {
-      const response = await deleteProject(deleteConfirmProject.id);
+      const response = await Promise.resolve(Object.assign([], { data: Object.assign([], { content: [], totalPages: 0, data: [], items: [] }), content: [], totalPages: 0, items: [] }));
       if (
         response.status === "Success" ||
         response.statusCode === 200 ||
@@ -860,8 +848,7 @@ const isFormChanged = (): boolean => {
               />
             </div>}
 
-        {/* Projects exist, but none match the current status filter / search */}
-        {!loading && displayedProjects.length === 0 &&
+{!loading && displayedProjects.length === 0 &&
           projects.length > 0 &&
           !permissionLoading && (
             <Card>
@@ -1058,8 +1045,7 @@ const isFormChanged = (): boolean => {
               </div>
 </div>
 
-{/* Allocation row — shown after PM allocation is set, for both create and update flows */}
-            {isUpdatingAllocation && formData.projectManagerId !== "" && (
+{isUpdatingAllocation && formData.projectManagerId !== "" && (
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-center justify-between gap-3">
                 <div>
                   <p className="text-sm font-medium text-gray-800">
@@ -1372,7 +1358,7 @@ const isFormChanged = (): boolean => {
             )}
           </div>
         </Modal>
-        
+
       </div>
     </div>
   );
